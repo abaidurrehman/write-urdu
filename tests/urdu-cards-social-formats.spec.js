@@ -58,7 +58,7 @@ test('ready-made card continues into the WhatsApp Status Maker with its text, ba
   })).toBeNull();
 });
 
-test('custom own-words text continues into Instagram while keeping the chosen design and square preset', async ({ page }) => {
+test('custom own-words text continues into Instagram while keeping the chosen design and portrait preset (WU-UXR-002 Slice M default)', async ({ page }) => {
   await openCards(page);
   await page.locator('[data-urdu-cards-start-choice="own-words"]').click();
   const custom = 'اللہ آپ کے ہر نئے دن کو خوشیوں، آسانیوں اور محبت سے بھر دے۔';
@@ -75,7 +75,7 @@ test('custom own-words text continues into Instagram while keeping the chosen de
   expect(new URL(page.url()).search).toBe('');
   expect(page.url()).not.toContain(encodeURIComponent(custom));
 
-  await expectSocialSeed(page, 'instagram-post', custom, 'square', 'instagram', sourceCard.backgroundId);
+  await expectSocialSeed(page, 'instagram-post', custom, 'portrait', 'instagram', sourceCard.backgroundId);
   await expect.poll(() => page.evaluate(() => {
     const api = window.WriteUrduWorkspaceHandoff;
     return api && typeof api.peek === 'function' ? api.peek('instagram-post') : undefined;
@@ -140,7 +140,7 @@ test('shared creation shell carries one edited project Card Studio → WhatsApp 
 
   state = await page.evaluate(() => window.WriteUrduCardStudioApp && window.WriteUrduCardStudioApp.getState());
   expect(state).toMatchObject({
-    presetId: 'square',
+    presetId: 'portrait',
     socialMode: 'instagram',
     text: { value: secondText, fontFamily: 'Amiri', color: '#654321', align: 'right' },
     background: { type: 'solid', color: '#f1e9d8' },
@@ -154,7 +154,7 @@ test('shared creation shell carries one edited project Card Studio → WhatsApp 
   await expect(page.locator('html')).toHaveAttribute('data-wu-create-continuity-restored', 'true', { timeout: 15000 });
 
   state = await page.evaluate(() => window.WriteUrduCardStudioApp && window.WriteUrduCardStudioApp.getState());
-  expect(state.presetId).toBe('square');
+  expect(state.presetId).toBe('portrait');
   expect(state.socialMode).toBeNull();
   expect(state.text).toMatchObject({ value: secondText, fontFamily: 'Amiri', color: '#654321', align: 'right' });
   expect(state.background).toMatchObject({ type: 'solid', color: '#f1e9d8' });

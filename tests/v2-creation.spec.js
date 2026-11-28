@@ -70,7 +70,7 @@ test('Instagram owns direct Square, Portrait and Story workspaces', async ({ pag
   await expect(page.locator('.social-maker-workspace iframe')).toHaveCount(0);
   await expect(page.locator('#cardCanvas')).toBeVisible();
   await expect(page.locator('[data-instagram-preset]')).toHaveCount(3);
-  await expect.poll(() => directSocialState(page), { timeout: 20000 }).toEqual(['instagram','square',1080,1080]);
+  await expect.poll(() => directSocialState(page), { timeout: 20000 }).toEqual(['instagram','portrait',1080,1350]);
 
   await page.locator('[data-instagram-preset="portrait"]').click();
   await expect(page.locator('[data-instagram-preset="portrait"]')).toHaveAttribute('aria-pressed','true');

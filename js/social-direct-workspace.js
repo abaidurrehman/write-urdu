@@ -115,7 +115,12 @@
             var pending = state && state.background && state.background.pendingLibraryId;
             var library = window.WriteUrduCardStudioBackgroundLibrary;
             if (!pending || state.background.type === 'image' || !library || typeof library.applyById !== 'function') return false;
-            library.applyById(pending);
+            library.applyById(pending, {
+                onlyIf: function () {
+                    var now = app.getState();
+                    return Boolean(now && now.background && now.background.pendingLibraryId === pending && now.background.type !== 'image');
+                }
+            });
             return true;
         }
         if (!apply()) document.addEventListener('write-urdu:card-background-library-ready', apply, { once: true });

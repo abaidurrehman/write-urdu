@@ -23,7 +23,7 @@ test('direct Instagram journey reaches a portrait-safe JPEG export', async ({ pa
     const app = window.WriteUrduSocialDirectApp.getWorkspaceApp();
     const c = app.getCanvas(); const state = app.getState();
     return [state.socialMode, state.presetId, c.width, c.height];
-  })).toEqual(['instagram','square',1080,1080]);
+  })).toEqual(['instagram','portrait',1080,1350]);
 
   const postText = 'خوشی بانٹیں اور مسکراتے رہیں';
   await text.fill(postText);
