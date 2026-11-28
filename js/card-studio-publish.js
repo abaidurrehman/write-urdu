@@ -508,6 +508,7 @@
           verticalAlign: text.verticalAlign,
           lineHeight: text.lineHeight,
           shadow: text.shadow,
+          emphasis: text.emphasis,
           transform: text.transform
         },
         attribution: {

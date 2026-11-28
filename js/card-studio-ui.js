@@ -16,7 +16,9 @@
         quote: { template: 'classic-nastaliq', preset: 'square' },
         social: { template: 'minimal-white', preset: 'square' },
         story: { template: 'midnight', preset: 'story' },
-        announcement: { template: 'botanical-frame', preset: 'landscape' }
+        // Phone-friendly defaults with a heading first line (WU-UXR-002 Slice L, CARD-UX-026/027).
+        greeting: { template: 'classic-nastaliq', preset: 'square', font: 'Noto Nastaliq Urdu', emphasis: 'first-line', backgroundId: 'royal-mughal-emerald' },
+        notice: { template: 'minimal-white', preset: 'portrait', font: 'Noto Naskh Arabic', emphasis: 'first-line' }
     };
     // Workflow labels in both languages (WU-UXR-002 Slice K, CARD-UX-023). The card's own fields keep their
     // tables in card-studio.js; this layer owns the steps, modes, toolbar groups, use cases and announcements.
@@ -28,7 +30,7 @@
             groupHistory: 'History', groupWorkspace: 'Workspace', groupExport: 'Export',
             undo: 'Undo', redo: 'Redo', undoTitle: 'Undo last change', redoTitle: 'Redo last change', browseTemplates: 'Browse templates',
             formatEyebrow: 'Start with a strong direction', formatTitle: 'What are you making?', formatIntro: 'Choose a starting point and we’ll set a useful size, layout and style for you.',
-            useCases: { quote: ['Quote / Poetry', 'Balanced square card'], social: ['Social post', 'Shareable square design'], story: ['Status / Story', 'Tall mobile-first layout'], announcement: ['Greeting / Announcement', 'Clear, readable hierarchy'], facebook: ['Facebook post', '1200 × 630 wide layout'] },
+            useCases: { quote: ['Quote / Poetry', 'Balanced square card'], social: ['Social post', 'Shareable square design'], story: ['Status / Story', 'Tall mobile-first layout'], greeting: ['Greeting', 'Square card for Eid, birthdays and good wishes'], notice: ['Notice', 'Tall card with a clear heading'], facebook: ['Facebook post', '1200 × 630 wide layout'] },
             useCaseApplied: 'Recommended {name} layout applied.',
             sample: 'Use sample text', clear: 'Clear text', sampleAdded: 'Sample Urdu text added.', cleared: 'Card text cleared.',
             shareImageOnly: 'Send picture', shareImageTitle: 'Send the picture file — no link is created'
@@ -40,7 +42,7 @@
             groupHistory: 'تبدیلیاں', groupWorkspace: 'مزید', groupExport: 'محفوظ کریں',
             undo: 'واپس', redo: 'دوبارہ', undoTitle: 'آخری تبدیلی واپس لیں', redoTitle: 'آخری تبدیلی دوبارہ کریں', browseTemplates: 'ٹیمپلیٹس دیکھیں',
             formatEyebrow: 'اچھی شروعات', formatTitle: 'آپ کیا بنا رہے ہیں؟', formatIntro: 'ایک انتخاب کریں، سائز، ترتیب اور انداز ہم خود موزوں رکھ دیں گے۔',
-            useCases: { quote: ['اقتباس / شاعری', 'متوازن چوکور کارڈ'], social: ['سوشل پوسٹ', 'شیئر کے لیے چوکور ڈیزائن'], story: ['اسٹیٹس / اسٹوری', 'فون کے لیے لمبا ڈیزائن'], announcement: ['مبارکباد / اعلان', 'صاف اور آسانی سے پڑھا جانے والا'], facebook: ['فیس بک پوسٹ', '1200 × 630 چوڑا ڈیزائن'] },
+            useCases: { quote: ['اقتباس / شاعری', 'متوازن چوکور کارڈ'], social: ['سوشل پوسٹ', 'شیئر کے لیے چوکور ڈیزائن'], story: ['اسٹیٹس / اسٹوری', 'فون کے لیے لمبا ڈیزائن'], greeting: ['مبارکباد / سلام', 'عید، سالگرہ اور نیک خواہشات کے لیے چوکور کارڈ'], notice: ['اعلان / نوٹس', 'واضح سرخی والا لمبا کارڈ'], facebook: ['فیس بک پوسٹ', '1200 × 630 چوڑا ڈیزائن'] },
             useCaseApplied: '{name} کے لیے موزوں ترتیب لگ گئی۔',
             sample: 'نمونے کا متن لگائیں', clear: 'متن صاف کریں', sampleAdded: 'نمونے کا اردو متن لگ گیا۔', cleared: 'کارڈ کا متن صاف ہو گیا۔',
             shareImageOnly: 'تصویر بھیجیں', shareImageTitle: 'صرف تصویر کی فائل بھیجیں، کوئی لنک نہیں بنتا'
@@ -178,8 +180,14 @@
         if (core.keepUserPhoto) next = core.keepUserPhoto(before, next);
         next = core.applyPreset(next, preset.preset);
         next.useCase = useCase;
+        if (preset.font) next.text.fontFamily = preset.font;
+        if (preset.emphasis) next.text.emphasis = preset.emphasis;
         app.replaceState(next);
         if (interaction && interaction.recordHistory) interaction.recordHistory(before);
+        // Greeting starts on a designer background, unless the person has put in their own photo.
+        var ownPhoto = before.background && before.background.type === 'image' && !before.background.libraryId;
+        var backgrounds = window.WriteUrduCardStudioBackgroundLibrary;
+        if (preset.backgroundId && !ownPhoto && backgrounds && typeof backgrounds.applyById === 'function') backgrounds.applyById(preset.backgroundId);
         root.querySelectorAll('[data-card-use-case]').forEach(function (item) {
             var selected = item.dataset.cardUseCase === useCase;
             item.classList.toggle('is-selected', selected);

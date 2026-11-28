@@ -107,6 +107,7 @@ jobs:
           tests/curated-share-consent.spec.js
           tests/card-share-sheet.spec.js
           tests/share-edit-design.spec.js
+          tests/card-emphasis.spec.js
           tests/card-studio-history.spec.js
           tests/card-studio-urdu-ui.spec.js
           tests/card-studio-a11y.spec.js
