@@ -1,3 +1,5 @@
+import { CARD_BACKGROUND_IDS } from './card-background-ids.js';
+
 const PRESETS = new Set(['square', 'landscape', 'facebook', 'portrait', 'story']);
 const TEMPLATES = new Set(['classic-nastaliq', 'midnight', 'minimal-white', 'emerald', 'paper', 'photo-quote', 'sunflower-bloom', 'golden-mandala', 'botanical-frame']);
 const FONTS = new Set(['Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Amiri', 'Lateef', 'Scheherazade New', 'Tajawal']);
@@ -49,7 +51,11 @@ function sanitizeProject(raw, publicText, publicAttribution) {
   const background = raw.background;
   const watermark = raw.watermark;
   if (!text || !attribution || !background || !watermark) return null;
-  if (background.type !== 'solid' && background.type !== 'gradient') return null;
+  // A designer background is a public static asset, so it may travel by registry id (WU-UXR-002 Slice J).
+  // A person's own photo (type 'image') never enters the payload.
+  if (background.type !== 'solid' && background.type !== 'gradient' && background.type !== 'library') return null;
+  const libraryId = background.type === 'library' && CARD_BACKGROUND_IDS.has(String(background.id)) ? String(background.id) : null;
+  if (background.type === 'library' && !libraryId) return null;
 
   const presetId = enumValue(raw.presetId, PRESETS);
   const templateId = enumValue(raw.templateId, TEMPLATES);
@@ -113,6 +119,7 @@ function sanitizeProject(raw, publicText, publicAttribution) {
       type: background.type,
       color: backgroundColor,
       gradientId,
+      ...(libraryId ? { id: libraryId } : {}),
       fit: background.fit === 'contain' ? 'contain' : 'cover',
       positionX,
       positionY,

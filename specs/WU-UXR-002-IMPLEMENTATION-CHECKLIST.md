@@ -192,11 +192,11 @@ checklist/BACKLOG, commit, stop, and list the manual WhatsApp checks I must do a
 ```
 
 ## Slice J — Re-editable links & "Your published cards" (CARD-UX-016, 039)
-- [ ] Generated `functions/_lib/card-background-ids.js` + match test
-- [ ] Remix `type:'library'` accepted server-side; uploaded images still rejected
-- [ ] Hand-off applies library background by id
-- [ ] Manage dialog → thumbnails, excerpt, Make a new version
-- [ ] Tests registered
+- [x] Generated `functions/_lib/card-background-ids.js` + match test
+- [x] Remix `type:'library'` accepted server-side; uploaded images still rejected
+- [x] Hand-off applies library background by id
+- [x] Manage dialog → thumbnails, excerpt, Make a new version
+- [x] Tests registered
 
 **Prompt**
 ```text

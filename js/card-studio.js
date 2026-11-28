@@ -767,6 +767,8 @@
             if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 15 * 1024 * 1024) { if (batched) endHistoryBatch(); refuse(t('imageError')); event.target.value = ''; return; }
             if (!batched) flushHistory();
             var before = batched ? null : snapshotState();
+            // A designer background is remembered by registry id so its public link can reopen it (WU-UXR-002 Slice J); an upload clears it.
+            state.background.libraryId = event.target.dataset.wuBackgroundLibraryId || null; delete event.target.dataset.wuBackgroundLibraryId;
             userChanged = true; var designerSafeArea = event.target.dataset.wuBackgroundSafeArea; delete event.target.dataset.wuBackgroundSafeArea; try { state.background.safeArea = designerSafeArea ? JSON.parse(designerSafeArea) : null; } catch (error) { state.background.safeArea = null; }
             var url = URL.createObjectURL(file); var image = new Image();
             image.onload = function () {

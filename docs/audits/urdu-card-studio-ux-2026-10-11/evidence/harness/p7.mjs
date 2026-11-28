@@ -4,14 +4,16 @@ import fs from 'node:fs';
 const dir = EVID + '/profile-p7'; fs.rmSync(dir, { recursive: true, force: true });
 const R = { persona: 'P7 returning user', device: 'android 393x852 (persistent profile)' }; const trace = { steps: [], console: [], pageErrors: [], failed: [] };
 const open = async () => { const c = await chromium.launchPersistentContext(dir, { ...LAUNCH, ...DEVICES.android, acceptDownloads: true }); const p = c.pages()[0] || await c.newPage(); p.on('dialog', async d => { trace.steps.push({ dialog: d.message() }); await d.accept(); }); p.on('pageerror', e => trace.pageErrors.push(String(e))); return [c, p]; };
-const S = (p) => p.evaluate(() => { const s = WriteUrduCardStudioApp.getState(); return { id: s.id, text: s.text.value.slice(0, 40), bg: s.background.type, img: s.background.imageAssetId, preset: s.presetId }; });
+const S = (p) => p.evaluate(() => { const s = WriteUrduCardStudioApp.getState(); return { id: s.id, text: s.text.value.slice(0, 40), bg: s.background.type, library: s.background.libraryId || null, img: s.background.imageAssetId, preset: s.presetId }; });
 // Week 0: make and publish a card
 let [c, p] = await open();
 await p.goto(BASE + '/urdu-card-studio'); await p.waitForTimeout(2500);
 await p.locator('#cardText').scrollIntoViewIfNeeded(); await p.locator('[data-input-mode-option="direct"]').tap();
 await p.locator('#cardText').fill('[TEST] پچھلے ہفتے کا کارڈ — امی کے لیے دعا'); await p.waitForTimeout(400);
 // tap() scrolls itself and retries if the library re-renders the tile (a separate scrollIntoViewIfNeeded() throws on detach).
-await p.locator('[data-card-built-in-background="emerald-mughal"]').tap(); await p.waitForTimeout(2000);
+// Since Slice E the collection shows on the Format step; the Emerald Mughal design is now id royal-mughal-emerald.
+await p.locator('button[data-card-step="format"]').first().tap(); await p.waitForTimeout(600);
+await p.locator('[data-card-built-in-background="royal-mughal-emerald"]').tap(); await p.waitForTimeout(2000);
 R.week0 = await S(p); step(trace, 'Week 0: created card with designer background', R.week0);
 await p.locator('[data-card-action="publish"]').scrollIntoViewIfNeeded(); await p.locator('[data-card-action="publish"]').tap(); await p.waitForTimeout(500);
 await p.locator('[data-wu-share-confirm]').tap(); await p.locator('[data-wu-share-url]').waitFor();

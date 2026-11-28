@@ -52,8 +52,38 @@
         if (!envelope.context || envelope.context.publicShareRemix !== true) return null;
         var project = envelope.payload.project;
         if (!project || typeof project !== 'object' || !project.background) return null;
-        if (project.background.type !== 'solid' && project.background.type !== 'gradient') return null;
+        var type = project.background.type;
+        if (type !== 'solid' && type !== 'gradient' && type !== 'library') return null;
+        if (type === 'library' && (typeof project.background.id !== 'string' || !project.background.id)) return null;
         return project;
+    }
+
+    // A designer background arrives by registry id (WU-UXR-002 Slice J, CARD-UX-016). Apply it through the
+    // background library, wait for its image to load, then put back the card's own words, layout and overlay.
+    function restoreLibraryBackground(app, restored, backgroundId) {
+        var library = root.WriteUrduCardStudioBackgroundLibrary;
+        return library.applyById(backgroundId).then(function (result) {
+            if (!result || !result.ok) return result;
+            return new Promise(function (resolve) {
+                var started = Date.now();
+                (function waitForImage() {
+                    var current = app.getState();
+                    if (current.background.type === 'image' && current.background.libraryId === backgroundId) {
+                        var merged = JSON.parse(JSON.stringify(current));
+                        merged.presetId = restored.presetId;
+                        merged.text = JSON.parse(JSON.stringify(restored.text));
+                        merged.attribution = JSON.parse(JSON.stringify(restored.attribution));
+                        ['fit', 'positionX', 'positionY', 'overlayColor', 'overlayOpacity', 'blur'].forEach(function (key) {
+                            if (restored.background[key] != null) merged.background[key] = restored.background[key];
+                        });
+                        app.replaceState(merged);
+                        resolve(result);
+                    } else if (Date.now() - started > 8000) {
+                        resolve({ ok: false, reason: 'background-load-timeout', background: result.background });
+                    } else root.setTimeout(waitForImage, 50);
+                }());
+            });
+        });
     }
 
     function writeLegacyText(envelope) {
@@ -94,8 +124,13 @@
         var project = continuityProject(envelope) || publicShareProject(envelope);
         var text = payloadText(envelope);
         if (project && typeof app.replaceState === 'function') {
+            var libraryId = project.background && project.background.type === 'library' ? project.background.id : null;
+            var backgrounds = root.WriteUrduCardStudioBackgroundLibrary;
+            // Wait for the background library; consume() runs again when it is ready.
+            if (libraryId && (!backgrounds || typeof backgrounds.applyById !== 'function')) return false;
             var restored;
             try {
+                // A library background normalises to a plain placeholder until its image is applied below.
                 restored = core.normalizeCardProject(JSON.parse(JSON.stringify(project)));
                 restored.socialMode = null;
                 restored.name = restored.name || 'Urdu card';
@@ -103,7 +138,14 @@
                 return false;
             }
             forkIfNeeded(envelope);
+            // Keep a private copy: the live state is changed by the background library before the restore finishes.
+            var saved = JSON.parse(JSON.stringify(restored));
             app.replaceState(restored, { save: false });
+            if (libraryId) {
+                restoreLibraryBackground(app, saved, libraryId).then(function (result) {
+                    if (root.document && root.document.documentElement) root.document.documentElement.setAttribute('data-wu-public-share-background', result && result.ok ? 'restored' : 'text-only');
+                });
+            }
         } else if (template && library && typeof library.applyToCardProject === 'function') {
             var next = library.applyToCardProject(
                 core,

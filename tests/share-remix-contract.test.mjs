@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = path.resolve(import.meta.dirname, '..');
 const helperPath = path.join(root, 'functions', '_lib', 'share-remix.js');
-const source = fs.readFileSync(helperPath, 'utf8');
-const helper = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+// Imported from its file so its own import of card-background-ids.js resolves (WU-UXR-002 Slice J).
+assert.ok(fs.existsSync(helperPath));
+const helper = await import(pathToFileURL(helperPath).href);
 
 const base = {
   version: 1,

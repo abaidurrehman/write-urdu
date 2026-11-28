@@ -9,3 +9,9 @@
 .wu-share-chooser{margin:0 0 10px;color:#4c6558;font-size:.82rem;line-height:1.55}
 .wu-share-chooser strong{color:#1f4a35}
 @media(max-width:600px){.wu-share-chooser{font-size:14px}}
+/* WU-UXR-002 Slice J: Your published cards — picture, first words, Make a new version. */
+.wu-share-list-item.has-thumb{grid-template-columns:56px minmax(0,1fr) auto}
+.wu-share-thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #e0e9e4;background:#f4f7f5}
+.wu-share-list-item strong[lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;font-size:14px;line-height:1.9;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wu-share-list-actions [data-wu-share-new-version]{color:#176b45;border-color:#bad2c5;background:#edf7f1}
+@media(max-width:600px){.wu-share-list-item.has-thumb{grid-template-columns:56px minmax(0,1fr)}.wu-share-list-item.has-thumb .wu-share-list-actions{grid-column:1/-1;flex-wrap:wrap}}
