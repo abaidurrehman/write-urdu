@@ -173,6 +173,7 @@
                 // Card Studio reads this once to keep untouched text inside the
                 // artwork-free area of the designer background.
                 input.dataset.wuBackgroundSafeArea = JSON.stringify(background.safeArea || {});
+                input.dataset.wuBackgroundLibraryId = background.id;
                 input.dispatchEvent(new Event('change', { bubbles: true }));
                 setPressed(background.id);
                 announce(text('Designer background applied. Your text is still fully editable.', 'خوبصورت پس منظر لگا دیا گیا ہے۔ آپ کا متن اب بھی مکمل طور پر قابلِ ترمیم ہے۔'));

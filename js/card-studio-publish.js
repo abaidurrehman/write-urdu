@@ -59,7 +59,7 @@
     en: {
       groupLabel: 'Export & share', publish: 'Publish & Share', stepPublishSmall: 'Create a public Write-Urdu.com link', community: 'Submit to Urdu Writers',
       shareImageOnly: 'Send picture', shareImageTitle: 'Send the picture file — no link is created',
-      note: 'Publishing creates a public Write-Urdu.com link. Download and Send picture stay on your device.', howPublic: 'How public sharing works', manage: 'Manage published links',
+      note: 'Publishing creates a public Write-Urdu.com link. Download and Send picture stay on your device.', howPublic: 'How public sharing works', manage: 'Your published cards',
       stepNoteStrong: 'Best for social sharing:', stepNote: 'publish this snapshot to get a short link with the Urdu artwork as its social preview.', howItWorks: 'How it works',
       close: 'Close', cancel: 'Cancel',
       confirmTitle: 'Publish this card as a public link?', confirmIntro: 'This creates a new Write-Urdu.com share page for this snapshot.',
@@ -74,7 +74,8 @@
       deleteConfirm: 'Delete this published Write Urdu link? The local card will not be deleted.', deleteConfirmShort: 'Delete this published Write Urdu link?',
       copied: 'Public link copied.', shareFallback: 'Sharing was unavailable, so the link was copied.', deleted: 'Published link deleted.', deleteFailed: 'Could not delete this published link right now.',
       needText: 'Add your own Urdu text before publishing.', needTextSubmit: 'Add your own Urdu text before submitting.', communityFailed: 'Could not open the community submission form. Please try again.',
-      manageTitle: 'Published links from this browser', manageIntro: 'Management tokens stay on this device and are never part of the public URL.', manageEmpty: 'No locally managed public links on this browser.',
+      manageTitle: 'Your published cards', manageIntro: 'Cards published from this browser. To change one, make a new version — it gets its own link.', manageEmpty: 'No published cards from this browser yet.',
+      newVersion: 'Make a new version', newVersionOpen: 'This card is open. Edit it, then publish again for a new link.', newVersionReady: 'Your card is open. Edit it, then publish again for a new link.', newVersionFailed: 'This card could not be reopened here. Open its page and choose Edit this design.',
       published: 'Published {date}', publishedLink: 'Published link', open: 'Open', remove: 'Delete',
       sendLabel: 'Send the link', whatsapp: 'WhatsApp', facebook: 'Facebook', socialText: 'Urdu card for you',
       chooserPicture: 'Picture', chooserPictureHint: 'best for family groups, Status and Instagram', chooserLink: 'Link', chooserLinkHint: 'opens a page where they can make their own'
@@ -82,7 +83,7 @@
     ur: {
       groupLabel: 'ڈاؤن لوڈ اور شیئر', publish: 'شائع کریں اور شیئر کریں', stepPublishSmall: 'Write-Urdu.com کا عوامی لنک بنائیں', community: 'اردو لکھاریوں کو بھیجیں',
       shareImageOnly: 'تصویر بھیجیں', shareImageTitle: 'صرف تصویر کی فائل بھیجیں، کوئی لنک نہیں بنتا',
-      note: 'شائع کرنے سے Write-Urdu.com کا عوامی لنک بنتا ہے۔ ڈاؤن لوڈ اور «تصویر بھیجیں» سے کچھ شائع نہیں ہوتا۔', howPublic: 'عوامی شیئرنگ کیسے کام کرتی ہے', manage: 'شائع شدہ لنکس سنبھالیں',
+      note: 'شائع کرنے سے Write-Urdu.com کا عوامی لنک بنتا ہے۔ ڈاؤن لوڈ اور «تصویر بھیجیں» سے کچھ شائع نہیں ہوتا۔', howPublic: 'عوامی شیئرنگ کیسے کام کرتی ہے', manage: 'آپ کے شائع شدہ کارڈ',
       stepNoteStrong: 'سوشل میڈیا کے لیے بہترین:', stepNote: 'یہ کارڈ شائع کریں تو ایک مختصر لنک ملے گا جس کے ساتھ آپ کی اردو تصویر پیش منظر میں دکھائی دیتی ہے۔', howItWorks: 'یہ کیسے کام کرتا ہے',
       close: 'بند کریں', cancel: 'رہنے دیں',
       confirmTitle: 'اس کارڈ کا عوامی لنک بنائیں؟', confirmIntro: 'اس کارڈ کی موجودہ شکل کے لیے Write-Urdu.com پر ایک نیا صفحہ بنے گا۔',
@@ -97,7 +98,8 @@
       deleteConfirm: 'یہ شائع شدہ لنک مٹا دیں؟ آپ کا کارڈ یہاں رہے گا۔', deleteConfirmShort: 'یہ شائع شدہ لنک مٹا دیں؟',
       copied: 'عوامی لنک کاپی ہو گیا۔', shareFallback: 'شیئر کی سہولت نہیں ملی، اس لیے لنک کاپی کر دیا گیا۔', deleted: 'شائع شدہ لنک مٹا دیا گیا۔', deleteFailed: 'یہ لنک ابھی نہیں مٹ سکا۔',
       needText: 'شائع کرنے سے پہلے اپنا اردو متن لکھیں۔', needTextSubmit: 'بھیجنے سے پہلے اپنا اردو متن لکھیں۔', communityFailed: 'بھیجنے کا فارم نہیں کھل سکا۔ دوبارہ کوشش کریں۔',
-      manageTitle: 'اس براؤزر سے شائع کیے گئے لنکس', manageIntro: 'لنک مٹانے کی کنجیاں اسی آلے پر رہتی ہیں اور عوامی لنک میں شامل نہیں ہوتیں۔', manageEmpty: 'اس براؤزر سے کوئی عوامی لنک نہیں بنا۔',
+      manageTitle: 'آپ کے شائع شدہ کارڈ', manageIntro: 'اس براؤزر سے شائع کیے گئے کارڈ۔ کوئی کارڈ بدلنا ہو تو نیا ورژن بنائیں، اس کا اپنا نیا لنک بنے گا۔', manageEmpty: 'اس براؤزر سے ابھی کوئی کارڈ شائع نہیں ہوا۔',
+      newVersion: 'نیا ورژن بنائیں', newVersionOpen: 'یہ کارڈ کھلا ہوا ہے۔ اس میں تبدیلی کریں، پھر نئے لنک کے لیے دوبارہ شائع کریں۔', newVersionReady: 'آپ کا کارڈ کھل گیا۔ اس میں تبدیلی کریں، پھر نئے لنک کے لیے دوبارہ شائع کریں۔', newVersionFailed: 'یہ کارڈ یہاں نہیں کھل سکا۔ اس کا صفحہ کھولیں اور «Edit this design» چنیں۔',
       published: '{date} کو شائع کیا', publishedLink: 'شائع شدہ لنک', open: 'کھولیں', remove: 'مٹائیں',
       sendLabel: 'لنک بھیجیں', whatsapp: 'واٹس ایپ', facebook: 'فیس بک', socialText: 'آپ کے لیے اردو کارڈ',
       chooserPicture: 'تصویر', chooserPictureHint: 'فیملی گروپ، اسٹیٹس اور انسٹاگرام کے لیے بہترین', chooserLink: 'لنک', chooserLinkHint: 'ایسا صفحہ کھلتا ہے جہاں وہ اپنا کارڈ بھی بنا سکتے ہیں'
@@ -159,9 +161,29 @@
     syncManageButton();
   }
 
-  function rememberShare(result) {
+  // "Your published cards" keeps a small picture, the first words and the local card id, on this device only
+  // (WU-UXR-002 Slice J, CARD-UX-039). The words are already public on the card's page.
+  function shareThumbnail() {
+    try {
+      var source = app.getCanvas && app.getCanvas();
+      if (!source || !source.width || !source.height) return '';
+      for (var width = 112; width >= 48; width -= 16) {
+        var canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = Math.max(1, Math.round(source.height * width / source.width));
+        var context = canvas.getContext('2d');
+        context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        var url = canvas.toDataURL('image/jpeg', 0.6);
+        if (url.length <= 10900) return url;
+      }
+    } catch (error) {}
+    return '';
+  }
+
+  function rememberShare(result, details) {
+    details = details || {};
     var state = managementState();
-    state.items[result.id] = { token: result.manageToken, url: result.url, createdAt: new Date().toISOString() };
+    state.items[result.id] = { token: result.manageToken, url: result.url, createdAt: new Date().toISOString(), excerpt: String(details.excerpt || '').replace(/\s+/g, ' ').trim().slice(0, 40), thumbnail: details.thumbnail || '', projectId: details.projectId || '' };
     var ids = Object.keys(state.items).sort(function (a, b) {
       return String(state.items[b].createdAt || '').localeCompare(String(state.items[a].createdAt || ''));
     });
@@ -465,6 +487,7 @@
     var text = project.text || {};
     var attribution = project.attribution || {};
     var background = project.background || {};
+    var isLibraryBackground = background.type === 'image' && typeof background.libraryId === 'string' && background.libraryId.length > 0;
     var watermark = project.watermark || {};
     return {
       version: 1,
@@ -495,8 +518,10 @@
           color: attribution.color,
           transform: attribution.transform
         },
-        background: {
-          type: background.type,
+        // A designer background travels by registry id only; a person's own photo is never sent
+        // (the server rejects type 'image'), so those cards stay "Use these words" (WU-UXR-002 Slice J).
+        background: Object.assign({
+          type: isLibraryBackground ? 'library' : background.type,
           color: background.color,
           gradientId: background.gradientId,
           fit: background.fit,
@@ -505,7 +530,7 @@
           overlayColor: background.overlayColor,
           overlayOpacity: background.overlayOpacity,
           blur: background.blur
-        },
+        }, isLibraryBackground ? { id: background.libraryId } : {}),
         watermark: {
           enabled: watermark.enabled === true,
           position: watermark.position
@@ -548,7 +573,7 @@
         var message = result.error === 'share_storage_unavailable' ? linkUnavailableMessage() : result.error === 'publish_rate_limited' ? pt('rateLimited') : result.error === 'image_too_large' ? pt('tooLarge') : linkUnavailableMessage();
         throw new Error(message);
       }
-      rememberShare(result);
+      rememberShare(result, { excerpt: latest.text.value, thumbnail: shareThumbnail(), projectId: latest.id });
       track('share_publish_completed', { tool: 'card_studio', success: true });
       if (referral && referral.id) {
         track('share_republish_completed', { tool: 'card_studio', success: true });
@@ -562,6 +587,39 @@
       busy = false;
       setPublishBusy(false);
     }
+  }
+
+  // Make a new version: reopen the card on this device when it is still here, otherwise reopen the design
+  // from its public page (WU-UXR-002 Slice J, CARD-UX-039). Publishing again always makes a new link.
+  function makeNewVersion(id, item) {
+    track('share_clicked', { tool: 'card_studio', success: true });
+    var current = app.getState && app.getState();
+    if (item.projectId && current && current.id === item.projectId) { closeDialog(); toast(pt('newVersionOpen')); return; }
+    var local = item.projectId && typeof app.openProject === 'function' ? app.openProject(item.projectId) : Promise.resolve(false);
+    local.then(function (opened) {
+      if (opened) { closeDialog(); toast(pt('newVersionReady')); return; }
+      return reopenFromPublicPage(id).then(function (moved) { if (!moved) toast(pt('newVersionFailed'), true); });
+    }).catch(function () { toast(pt('newVersionFailed'), true); });
+  }
+
+  function reopenFromPublicPage(id) {
+    var Handoff = window.WriteUrduWorkspaceHandoff;
+    if (!Handoff || typeof Handoff.transfer !== 'function') return Promise.resolve(false);
+    return fetch('/api/shares/' + encodeURIComponent(id), { credentials: 'same-origin' }).then(function (response) {
+      return response.json().then(function (result) {
+        var share = result && result.share;
+        if (!response.ok || !share || share.remix_mode !== 'design' || !share.remix_payload || share.remix_payload.version !== 1 || !share.remix_payload.project) return false;
+        var moved = Handoff.transfer({
+          sourceWorkspace: 'public-share', sourceRoute: '/s/' + id, targetWorkspace: 'card-studio', targetRoute: '/urdu-card-studio',
+          actionId: 'share-to-card', intent: 'remix_design', kind: 'visual-project-seed',
+          payload: { remixVersion: 1, project: share.remix_payload.project },
+          context: { publicShareRemix: true, pathVersion: 'public-share-remix-v1' }
+        });
+        if (!moved || moved.ok === false) return false;
+        window.location.assign('/urdu-card-studio');
+        return true;
+      });
+    }).catch(function () { return false; });
   }
 
   function manageDialog() {
@@ -578,18 +636,25 @@
       var item = state.items[id];
       var row = document.createElement('div');
       row.className = 'wu-share-list-item';
+      if (item.thumbnail && /^data:image\/jpeg;base64,/.test(item.thumbnail)) {
+        var thumb = document.createElement('img'); thumb.className = 'wu-share-thumb'; thumb.src = item.thumbnail; thumb.alt = ''; thumb.setAttribute('data-wu-share-thumb', ''); row.appendChild(thumb);
+        row.classList.add('has-thumb');
+      }
       var info = document.createElement('div');
-      var strong = document.createElement('strong'); strong.textContent = item.url || id;
+      var strong = document.createElement('strong'); strong.textContent = item.excerpt || item.url || id;
+      if (item.excerpt) { strong.setAttribute('dir', 'auto'); strong.setAttribute('lang', 'ur'); }
       var meta = document.createElement('span'); meta.textContent = item.createdAt ? pt('published', { date: new Date(item.createdAt).toLocaleString(isUrdu() ? 'ur-PK' : undefined) }) : pt('publishedLink');
       info.appendChild(strong); info.appendChild(meta);
       var actions = document.createElement('div'); actions.className = 'wu-share-list-actions';
       var open = document.createElement('a'); open.href = item.url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = pt('open');
+      var again = document.createElement('button'); again.type = 'button'; again.textContent = pt('newVersion'); again.setAttribute('data-wu-share-new-version', id);
+      again.addEventListener('click', function () { makeNewVersion(id, item); });
       var remove = document.createElement('button'); remove.type = 'button'; remove.textContent = pt('remove');
       remove.addEventListener('click', function () {
         if (!window.confirm(pt('deleteConfirmShort'))) return;
         deleteShare(id, item, manageDialog);
       });
-      actions.appendChild(open); actions.appendChild(remove); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
+      actions.appendChild(open); actions.appendChild(again); actions.appendChild(remove); row.appendChild(info); row.appendChild(actions); list.appendChild(row);
     });
   }
 

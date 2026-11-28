@@ -158,7 +158,7 @@ assert.doesNotMatch(pulseApi, /SELECT[^;]*(?:public_text|manage_token_hash|image
 // Guide/privacy/SEO contract ships with the feature.
 assert.match(guide, /Publish &amp; Share/, 'Public guide must explain the publish action');
 assert.match(guide, /Download PNG/, 'Public guide must distinguish local download from publishing');
-assert.match(guide, /Manage published links/, 'Public guide must explain later deletion');
+assert.match(guide, /Your published cards/, 'Public guide must explain later deletion (renamed in WU-UXR-002 Slice J)');
 assert.match(guide, /If a local photo is visible in the finished card, it is included in that published card image/, 'Guide must accurately describe published-background privacy in user language');
 assert.match(privacy, /Public share links/, 'Privacy policy must disclose public shares');
 assert.match(privacy, /Card Studio keeps the access needed to manage a link you publish/i,
