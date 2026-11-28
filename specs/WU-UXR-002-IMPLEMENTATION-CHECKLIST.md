@@ -234,8 +234,8 @@ still open. Standard validation + harness p3/p5. Update checklist/BACKLOG, commi
 ```
 
 ## Slice M — Maker parity (CARD-UX-017) — decision line
-- [ ] Designer defaults pass safe area; author visible; Get link on makers; related link carries text
-- [ ] `social-maker-parity.spec.js` registered
+- [x] Designer defaults pass safe area; author visible; Get link on makers; related link carries text
+- [x] `social-maker-parity.spec.js` registered
 
 **Prompt**
 ```text

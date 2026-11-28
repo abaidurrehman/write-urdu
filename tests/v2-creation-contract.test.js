@@ -87,7 +87,7 @@ assert.match(instagramUi, /core\.applyPreset/, 'Instagram role choices must map 
 assert.doesNotMatch(instagramUi, /contentWindow|contentDocument|drawImage|fillText/, 'Instagram role controller must not embed an app or create a renderer');
 
 assert.strictEqual(social.getMode('whatsapp').defaultPreset, 'story');
-assert.strictEqual(social.getMode('instagram').defaultPreset, 'square');
+assert.strictEqual(social.getMode('instagram').defaultPreset, 'portrait'); // WU-UXR-002 Slice M
 assert.strictEqual(social.getMode('facebook').defaultPreset, 'facebook');
 assert.strictEqual(social.getModeFromLocation({ pathname:'/urdu-whatsapp-status-maker.html', search:'' }).id, 'whatsapp');
 assert.strictEqual(social.getModeFromLocation({ pathname:'/urdu-instagram-post-maker.html', search:'' }).id, 'instagram');

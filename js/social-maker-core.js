@@ -10,13 +10,16 @@
             id: 'whatsapp', route: '/urdu-whatsapp-status-maker', title: 'WhatsApp Status Maker',
             subtitle: 'Create a polished Urdu status image, download it, and upload it to WhatsApp yourself.',
             defaultPreset: 'story', templateId: 'midnight', filenamePrefix: 'urdu-whatsapp-status',
+            // Designer default in Nastaliq whose text area sits inside the Status safe area (WU-UXR-002 Slice M).
+            designerBackgroundId: 'moonlit-poetry-night', font: 'Noto Nastaliq Urdu',
             sampleText: 'آج کا دن ایک نئی شروعات ہے۔', safeAreas: { story: { top: 230, right: 100, bottom: 290, left: 100 } },
             guideLabel: 'WhatsApp status safe area'
         },
         instagram: {
             id: 'instagram', route: '/urdu-instagram-post-maker', title: 'Instagram Post Maker',
             subtitle: 'Design an Urdu post, quote or announcement, then download the image for Instagram.',
-            defaultPreset: 'square', templateId: 'minimal-white', filenamePrefix: 'urdu-instagram-post',
+            defaultPreset: 'portrait', templateId: 'minimal-white', filenamePrefix: 'urdu-instagram-post',
+            designerBackgroundId: 'ink-wash-poetry', font: 'Noto Nastaliq Urdu',
             sampleText: 'اپنی بات خوب صورت انداز میں شیئر کریں۔',
             safeAreas: {
                 square: { top: 90, right: 90, bottom: 90, left: 90 },
@@ -76,6 +79,9 @@
         next.name = config.filenamePrefix;
         next.socialMode = config.id;
         if (config.useCase) next.useCase = config.useCase;
+        if (config.font) next.text.fontFamily = config.font;
+        // The page applies this designer background once its library loads; a saved card never has it.
+        if (config.designerBackgroundId) next.background.pendingLibraryId = config.designerBackgroundId;
         if (incomingText != null) next.text.value = String(incomingText);
         else if (!String(next.text.value || '').trim() || next.text.value === core.DEFAULT_TEXT) next.text.value = config.sampleText;
         return core.normalizeCardProject(next);

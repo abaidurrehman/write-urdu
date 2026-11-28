@@ -173,7 +173,7 @@
         try { google.load('elements', '1', { packages: 'transliteration' }); google.setOnLoadCallback(ready); } catch (error) { fail(); return; }
         window.setTimeout(fail, 8000);
     }
-    function setNested(object, path, value) { var parts = path.split('.'); var target = object; parts.slice(0, -1).forEach(function (part) { target = target[part]; }); target[parts[parts.length - 1]] = value; }
+    function setNested(object, path, value) { if (path.indexOf('background.') === 0 && object.background) delete object.background.pendingLibraryId; var parts = path.split('.'); var target = object; parts.slice(0, -1).forEach(function (part) { target = target[part]; }); target[parts[parts.length - 1]] = value; }
     function getNested(object, path) { return path.split('.').reduce(function (value, part) { return value && value[part]; }, object); }
     function inputValue(element) { if (element.type === 'checkbox') return element.checked; if (element.type === 'range') return Number(element.value); return element.value; }
     function formatBytes(bytes) { return Math.round(bytes / 1024 / 1024 * 10) / 10; }
@@ -772,6 +772,8 @@
             var before = batched ? null : snapshotState();
             // A designer background is remembered by registry id so its public link can reopen it (WU-UXR-002 Slice J); an upload clears it.
             state.background.libraryId = event.target.dataset.wuBackgroundLibraryId || null; delete event.target.dataset.wuBackgroundLibraryId;
+            // Any background image settles a maker's pending designer default (WU-UXR-002 Slice M).
+            delete state.background.pendingLibraryId;
             userChanged = true; var designerSafeArea = event.target.dataset.wuBackgroundSafeArea; delete event.target.dataset.wuBackgroundSafeArea; try { state.background.safeArea = designerSafeArea ? JSON.parse(designerSafeArea) : null; } catch (error) { state.background.safeArea = null; }
             var url = URL.createObjectURL(file); var image = new Image();
             image.onload = function () {

@@ -75,6 +75,7 @@
       copied: 'Public link copied.', shareFallback: 'Sharing was unavailable, so the link was copied.', deleted: 'Published link deleted.', deleteFailed: 'Could not delete this published link right now.',
       needText: 'Add your own Urdu text before publishing.', needTextSubmit: 'Add your own Urdu text before submitting.', communityFailed: 'Could not open the community submission form. Please try again.',
       manageTitle: 'Your published cards', manageIntro: 'Cards published from this browser. To change one, make a new version — it gets its own link.', manageEmpty: 'No published cards from this browser yet.',
+      getLink: 'Get link', getLinkTitle: 'Make a public Write-Urdu.com link for this picture',
       newVersion: 'Make a new version', newVersionOpen: 'This card is open. Edit it, then publish again for a new link.', newVersionReady: 'Your card is open. Edit it, then publish again for a new link.', newVersionFailed: 'This card could not be reopened here. Open its page and choose Edit this design.',
       published: 'Published {date}', publishedLink: 'Published link', open: 'Open', remove: 'Delete',
       sendLabel: 'Send the link', whatsapp: 'WhatsApp', facebook: 'Facebook', socialText: 'Urdu card for you',
@@ -99,6 +100,7 @@
       copied: 'عوامی لنک کاپی ہو گیا۔', shareFallback: 'شیئر کی سہولت نہیں ملی، اس لیے لنک کاپی کر دیا گیا۔', deleted: 'شائع شدہ لنک مٹا دیا گیا۔', deleteFailed: 'یہ لنک ابھی نہیں مٹ سکا۔',
       needText: 'شائع کرنے سے پہلے اپنا اردو متن لکھیں۔', needTextSubmit: 'بھیجنے سے پہلے اپنا اردو متن لکھیں۔', communityFailed: 'بھیجنے کا فارم نہیں کھل سکا۔ دوبارہ کوشش کریں۔',
       manageTitle: 'آپ کے شائع شدہ کارڈ', manageIntro: 'اس براؤزر سے شائع کیے گئے کارڈ۔ کوئی کارڈ بدلنا ہو تو نیا ورژن بنائیں، اس کا اپنا نیا لنک بنے گا۔', manageEmpty: 'اس براؤزر سے ابھی کوئی کارڈ شائع نہیں ہوا۔',
+      getLink: 'لنک بنائیں', getLinkTitle: 'اس تصویر کا Write-Urdu.com پر عوامی لنک بنائیں',
       newVersion: 'نیا ورژن بنائیں', newVersionOpen: 'یہ کارڈ کھلا ہوا ہے۔ اس میں تبدیلی کریں، پھر نئے لنک کے لیے دوبارہ شائع کریں۔', newVersionReady: 'آپ کا کارڈ کھل گیا۔ اس میں تبدیلی کریں، پھر نئے لنک کے لیے دوبارہ شائع کریں۔', newVersionFailed: 'یہ کارڈ یہاں نہیں کھل سکا۔ اس کا صفحہ کھولیں اور «Edit this design» چنیں۔',
       published: '{date} کو شائع کیا', publishedLink: 'شائع شدہ لنک', open: 'کھولیں', remove: 'مٹائیں',
       sendLabel: 'لنک بھیجیں', whatsapp: 'واٹس ایپ', facebook: 'فیس بک', socialText: 'آپ کے لیے اردو کارڈ',
@@ -717,9 +719,41 @@
     }
   }
 
+  // WhatsApp Status and Instagram makers (WU-UXR-002 Slice M, CARD-UX-017): "Get link" beside Download, with the
+  // same consent, send sheet and Your published cards as Card Studio.
+  function setupMakerUi() {
+    var actions = root.querySelector('.social-maker-direct-actions');
+    if (!actions) return;
+    publishButton = actions.querySelector('[data-card-action="publish"]');
+    if (!publishButton) {
+      publishButton = document.createElement('button');
+      publishButton.type = 'button';
+      publishButton.className = 'card-studio-button secondary wu-share-maker-link';
+      publishButton.setAttribute('data-card-action', 'publish');
+      publishButton.setAttribute('data-wu-share-label', 'getLink');
+      publishButton.textContent = pt('getLink');
+      publishButton.title = pt('getLinkTitle');
+      var download = actions.querySelector('[data-card-action="download"]');
+      if (download) download.insertAdjacentElement('afterend', publishButton); else actions.appendChild(publishButton);
+    }
+    bindPublishButton(publishButton, false);
+    if (!actions.parentElement.querySelector('.wu-share-help-row')) {
+      var help = document.createElement('div');
+      help.className = 'wu-share-help-row';
+      manageButton = document.createElement('button');
+      manageButton.type = 'button';
+      manageButton.className = 'wu-share-manage-trigger';
+      manageButton.textContent = pt('manage');
+      manageButton.addEventListener('click', manageDialog);
+      help.appendChild(manageButton);
+      actions.insertAdjacentElement('afterend', help);
+    }
+    syncManageButton();
+  }
+
   function setupUi() {
     var group = root.querySelector('.card-studio-action-group-export .card-studio-action-group-buttons');
-    if (!group) return;
+    if (!group) { setupMakerUi(); return; }
     var label = root.querySelector('.card-studio-action-group-export .card-studio-action-group-label');
     if (label) label.textContent = pt('groupLabel');
     normalizeLocalExportActions(group);
@@ -808,11 +842,15 @@
   // A language switch relabels everything this layer drew (WU-UXR-002 Slice K).
   function relabel() {
     var group = root.querySelector('.card-studio-action-group-export');
-    if (!group) return;
+    if (!group) {
+      if (publishButton) { publishButton.textContent = pt(publishButton.getAttribute('data-wu-share-label') || 'publish'); publishButton.title = pt('getLinkTitle'); }
+      if (manageButton) manageButton.textContent = pt('manage');
+      return;
+    }
     var label = group.querySelector('.card-studio-action-group-label'); if (label) label.textContent = pt('groupLabel');
     root.querySelectorAll('[data-card-action="share"]').forEach(function (button) { button.textContent = pt('shareImageOnly'); button.title = pt('shareImageTitle'); });
     var chooser = root.querySelector('[data-wu-share-chooser]'); if (chooser) fillChooser(chooser);
-    if (publishButton) publishButton.textContent = pt('publish');
+    if (publishButton) publishButton.textContent = pt(publishButton.getAttribute('data-wu-share-label') || 'publish');
     var community = root.querySelector('[data-wu-community-label]'); if (community) community.textContent = pt('community');
     var note = root.querySelector('.wu-share-publish-note'); if (note) note.textContent = pt('note');
     var guide = root.querySelector('.wu-share-help-row a'); if (guide) guide.textContent = pt('howPublic');
