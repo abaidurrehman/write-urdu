@@ -65,3 +65,22 @@ test('a phone number after Urdu text is drawn in typed order', async ({ page }) 
   const stored = await page.evaluate(() => ({ value: window.WriteUrduCardStudioApp.getState().text.value, announced: document.querySelector('[data-accessible-card-text]').textContent }));
   expect(stored).toEqual({ value: TEXT, announced: TEXT });
 });
+
+// A line with only Latin text (or a wrapped "Friday!") is drawn left to right, so its "!" stays at the end;
+// Urdu lines stay right to left (WU-UXR-002, follow-up to Slice A).
+test('a line with only Latin text is drawn left to right', async ({ page }) => {
+  await page.goto('/urdu-card-studio', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.WriteUrduCardStudioApp), null, { timeout: 15000 });
+  await page.evaluate(() => {
+    const app = window.WriteUrduCardStudioApp;
+    window.__cardDraws = [];
+    app.updateObjectText('text', 'عید مبارک\nHappy Friday!');
+    app.requestRender();
+  });
+  await expect.poll(() => page.evaluate(() => window.__cardDraws.some(draw => draw.text.includes('Happy Friday!')))).toBe(true);
+  const draws = await page.evaluate(() => window.__cardDraws);
+  const latin = draws.filter(draw => draw.text.includes('Happy Friday!')).pop();
+  const urdu = draws.filter(draw => draw.text.includes('عید مبارک')).pop();
+  expect(latin.direction).toBe('ltr');
+  expect(urdu.direction).toBe('rtl');
+});
