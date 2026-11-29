@@ -111,7 +111,10 @@
         select.addEventListener('change', function (event) { if (event.isTrusted) select.dataset.wuWriterChosen = 'true'; });
     }
 
+    // Options for the apply that applyById is starting (one-shot), e.g. { onlyIf } (WU-UXR-002 Slice M).
+    var nextApplyOptions = null;
     function applyBackground(background, button) {
+        var options = nextApplyOptions; nextApplyOptions = null;
         var input = document.getElementById('cardImage');
         if (!input || typeof window.fetch !== 'function' || typeof window.DataTransfer !== 'function') {
             announce(text('This browser cannot apply a ready-made background. You can still upload your own image.', 'یہ براؤزر تیار شدہ پس منظر نہیں لگا سکتا۔ آپ اپنی تصویر اب بھی اپ لوڈ کر سکتے ہیں۔'), true);
@@ -135,6 +138,9 @@
                 return rasterizeBackground(blob, background);
             })
             .then(function (file) {
+                // A default applied in the background must not land on a card the person changed meanwhile
+                // (WU-UXR-002 Slice M): the caller re-checks after the image has loaded, before anything changes.
+                if (options && typeof options.onlyIf === 'function' && !options.onlyIf()) return { ok: false, reason: 'superseded', background: background };
                 var transfer = new DataTransfer();
                 transfer.items.add(file);
                 input.files = transfer.files;
@@ -198,13 +204,16 @@
             });
     }
 
+    // Optional second argument: { onlyIf: function } (WU-UXR-002 Slice M).
     function applyById(backgroundId) {
+        var options = arguments[1] || null;
         var background = registry.getBackgroundById(backgroundId);
         if (!background) {
             announce(text('That background is no longer available. Your text is ready to edit.', 'یہ پس منظر اب دستیاب نہیں۔ آپ کا متن ترمیم کے لیے تیار ہے۔'), true);
             return Promise.resolve({ ok: false, reason: 'invalid-background', background: null });
         }
         var button = root.querySelector('[data-card-built-in-background="' + background.id + '"]');
+        nextApplyOptions = options;
         return applyBackground(background, button);
     }
 

@@ -65,7 +65,8 @@ const standalone = templates.applyToCardProject(
 assert.equal(standalone.text.value, 'آج کا دن ایک نئی شروعات ہے۔', 'Standalone template starts must provide sample Urdu text');
 
 assert.equal(socialCore.getMode('whatsapp').defaultPreset, 'story', 'WhatsApp Status must default to Story');
-assert.equal(socialCore.getMode('instagram').defaultPreset, 'square', 'Instagram Post must default to Square');
+// WU-UXR-002 Slice M (CARD-UX-017): Instagram starts as a 1080×1350 portrait post on a poetry design.
+assert.equal(socialCore.getMode('instagram').defaultPreset, 'portrait', 'Instagram Post must default to Portrait');
 assert.equal(
   socialCore.getSafeArea('instagram', { id: 'portrait', width: 1080, height: 1350 }).top,
   120,
