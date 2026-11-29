@@ -46,10 +46,10 @@ const ROMAN = 'Aap sab ko Jumma Mubarak. Allah aap ko hamesha khush rakhe.';
   R.B_correctionUi = await page.evaluate(() => !!document.querySelector('[data-word-suggestions], .goog-transliterate-indic-suggestion-menu-vertical, [data-transliteration-alternatives]'));
   step(trace, '[STUB] Any per-word correction UI after batch conversion?', { present: R.B_correctionUi });
   await page.locator('#cardCanvas').scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await shot(page, 'P3-stub-converted-preview');
-  // Choose a design: Format step -> use case "Greeting / Announcement"
+  // Choose a design: Format step -> use case "Notice" (was "Greeting / Announcement" before WU-UXR-002 Slice L)
   await page.locator('[data-card-mobile-stepbar] [data-card-step="format"]').tap(); await page.waitForTimeout(500);
-  await page.locator('[data-card-use-case="announcement"]').scrollIntoViewIfNeeded();
-  await page.locator('[data-card-use-case="announcement"]').tap(); await page.waitForTimeout(1200);
+  await page.locator('[data-card-use-case="notice"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-card-use-case="notice"]').tap(); await page.waitForTimeout(1200);
   R.B_afterUseCase = await page.evaluate(() => { const s = WriteUrduCardStudioApp.getState(); return { preset: s.presetId, template: s.templateId, value: s.text.value.slice(0, 40) }; });
   step(trace, 'Chose "Greeting / Announcement" use case', R.B_afterUseCase);
   await page.locator('#cardCanvas').scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await shot(page, 'P3-announcement-usecase-preview');
