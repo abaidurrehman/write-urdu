@@ -6,6 +6,7 @@ import {
   getShare,
   publicOrigin
 } from '../_lib/share-artifacts.js';
+import { bidiHtml } from '../_lib/share-bidi.js';
 
 function pageResponse(html, status) {
   return new Response(html, {
@@ -45,7 +46,7 @@ export async function onRequestGet(context) {
   const description = excerpt(share.public_text, 170) || 'Urdu writing shared with Write Urdu.';
   const titleExcerpt = excerpt(share.public_text, 72);
   const title = titleExcerpt ? `${titleExcerpt} | Write Urdu` : 'Urdu writing shared on Write Urdu';
-  const publicText = escapeHtml(share.public_text);
+  const publicText = bidiHtml(share.public_text);
   const attribution = share.attribution ? `<p class="share-attribution" lang="ur" dir="auto">— ${escapeHtml(share.attribution)}</p>` : '';
   const created = share.created_at ? escapeHtml(share.created_at) : '';
   const exactRemixAction = share.remix_mode === 'design' && share.remix_payload
