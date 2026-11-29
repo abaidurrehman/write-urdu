@@ -196,7 +196,8 @@
             if (!article) return;
             resetToAll(filters);
             article.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            var action = article.querySelector('[data-urdu-cards-image-share], [data-urdu-cards-edit]');
+            // Make it mine; the sharing buttons sit in the closed Send panel (WU-UXR-002 Slice N).
+            var action = article.querySelector('[data-urdu-cards-edit]');
             if (action) action.focus({ preventScroll: true });
         });
 

@@ -245,7 +245,7 @@ harness p2 and j04j07. Update checklist/BACKLOG, commit, stop.
 ```
 
 ## Slice N — Ready-made tiles & occasions (CARD-UX-010, 011) — content owner gates
-- [ ] Tile: ♡, Make it mine, Send sheet; ≥ 14 px, ≥ 44 px targets at 360
+- [x] Tile: ♡, Make it mine, Send sheet; ≥ 14 px, ≥ 44 px targets at 360
 - [ ] Birthday ≥ 8; Eid ≥ 8; Congratulations ≥ 8 (original text, rights metadata per WU-CARD-CONTENT-001A)
 - [ ] Specs/counts updated
 
