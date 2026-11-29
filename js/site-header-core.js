@@ -261,6 +261,9 @@
         var path = window.location.pathname.replace(/\/+$/, '') || '/';
         if (window.location.protocol === 'file:') path = '/' + path.split('/').pop();
         if (/\.html$/i.test(path)) path = path.slice(0, -5);
+        // Until locale-route.js loads, an Urdu page's product path still drops the /urdu prefix, so the
+        // language switch never points back at the Urdu page itself.
+        path = path.replace(/^\/urdu(?=\/|$)/i, '') || '/';
         return path.toLowerCase();
     }
 
