@@ -349,7 +349,8 @@ test('Basic Writer makes AI writing help discoverable and keeps review below the
   expect(geometry.assistantRight).toBeLessThanOrEqual(geometry.viewport + 1);
   expect(geometry.triggerLeft).toBeGreaterThanOrEqual(0);
   expect(geometry.triggerRight).toBeLessThanOrEqual(geometry.viewport + 1);
-  expect(geometry.minActionHeight).toBeGreaterThanOrEqual(44);
+  // Round sub-pixel layout (43.99997 px on some CI runs) before comparing with the 44 px target.
+  expect(Math.round(geometry.minActionHeight * 100) / 100).toBeGreaterThanOrEqual(44);
   expect(geometry.overflow).toBeLessThanOrEqual(1);
 });
 
