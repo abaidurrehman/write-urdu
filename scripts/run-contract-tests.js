@@ -163,6 +163,7 @@ const tests = [
   'tests/card-emphasis-contract.test.js',
   'tests/social-maker-parity-contract.test.js',
   'tests/share-page-font-contract.test.js',
+  'tests/share-bidi-contract.test.js',
   'tests/card-studio-history-contract.test.js',
   'tests/card-studio-urdu-a11y-contract.test.js',
   'tests/print-quality-pdf-contract.test.js',
