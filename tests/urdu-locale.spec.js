@@ -156,3 +156,13 @@ test('newest card routes have crawlable Urdu pages and localized runtime control
   await expect(page.locator('[data-urdu-cards-status]')).toHaveText('لنک کاپی ہو گیا۔');
   await expect.poll(() => page.evaluate(() => window.__copiedUrduCardUrl)).toMatch(/^https:\/\/write-urdu\.com\/urdu\/urdu-cards#card-/);
 });
+// The header can run before locale-route.js has loaded (both are deferred, and the header code loads later).
+// Its fallback must still give an Urdu page an English switch to the product page, not the Urdu page itself.
+test('the language switch is right even when the locale route loads late', async ({ page }) => {
+  await blockExternal(page);
+  await page.route('**/js/locale-route.js', route => route.abort());
+  for (const [urdu, english] of [['/urdu/urdu-cards', '/urdu-cards'], ['/urdu/urdu-card-gallery', '/urdu-card-gallery'], ['/urdu/', '/']]) {
+    await page.goto(urdu, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-wu-language-toggle]')).toHaveAttribute('href', english);
+  }
+});
