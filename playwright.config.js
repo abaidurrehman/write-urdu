@@ -47,6 +47,7 @@ module.exports = defineConfig({
     'card-attribution-quality.spec.js',
     'curated-share-consent.spec.js',
     'card-share-sheet.spec.js',
+    'card-studio-speed.spec.js',
     'share-edit-design.spec.js',
     'card-emphasis.spec.js',
     'social-maker-parity.spec.js',
