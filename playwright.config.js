@@ -48,6 +48,7 @@ module.exports = defineConfig({
     'curated-share-consent.spec.js',
     'card-share-sheet.spec.js',
     'share-edit-design.spec.js',
+    'card-emphasis.spec.js',
     'card-studio-history.spec.js',
     'card-studio-urdu-ui.spec.js',
     'card-studio-a11y.spec.js',

@@ -20,7 +20,8 @@ for (const [key, value] of Object.entries(core.SAMPLE_TEXTS)) {
   assert.ok(value.trim().length > 10, 'sample ' + key + ' must be real text');
   assert.notEqual(value, core.DEFAULT_TEXT, 'sample ' + key + ' must not be the empty placeholder');
 }
-for (const useCase of ['quote', 'social', 'story', 'announcement']) assert.ok(core.SAMPLE_TEXTS[useCase], 'a sample for ' + useCase);
+// Greeting and Notice replaced Announcement (WU-UXR-002 Slice L).
+for (const useCase of ['quote', 'social', 'story', 'greeting', 'notice']) assert.ok(core.SAMPLE_TEXTS[useCase], 'a sample for ' + useCase);
 assert.doesNotMatch(ui, /updateObjectText\('text', core\.DEFAULT_TEXT\)/, 'sample action must not insert DEFAULT_TEXT');
 assert.match(ui, /SAMPLE_TEXTS/, 'sample action uses SAMPLE_TEXTS');
 

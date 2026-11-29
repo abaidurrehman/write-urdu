@@ -221,10 +221,10 @@ Standard validation incl. locale:check + harness resilience. Update checklist/BA
 ```
 
 ## Slice L — Use-case defaults & emphasised first line (CARD-UX-026, 027) — decision line
-- [ ] Decision recorded
-- [ ] Greeting (square) / Notice (4:5); `announcement` alias kept
-- [ ] `text.emphasis` in core, fit, draw, remix sanitizer
-- [ ] Specs registered
+- [x] Decision recorded
+- [x] Greeting (square) / Notice (4:5); `announcement` alias kept
+- [x] `text.emphasis` in core, fit, draw, remix sanitizer
+- [x] Specs registered
 
 **Prompt**
 ```text

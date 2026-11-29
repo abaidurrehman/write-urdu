@@ -81,7 +81,8 @@
         quote: 'ہزاروں خواہشیں ایسی کہ ہر خواہش پہ دم نکلے\nبہت نکلے مرے ارمان لیکن پھر بھی کم نکلے',
         social: 'جمعہ مبارک!\nاللہ آپ کو اور آپ کے گھر والوں کو ہمیشہ خوش رکھے۔',
         story: 'ہر نیا دن ایک نیا موقع ہے۔\nمسکرائیے اور آگے بڑھیے۔',
-        announcement: 'اعلانِ عام\nمحلہ کمیٹی کا ماہانہ اجلاس اتوار کی شام ہوگا۔\nآپ کی شرکت ضروری ہے۔'
+        greeting: 'عید مبارک!\nاللہ آپ کی ہر دعا قبول فرمائے اور آپ کے گھر کو خوشیوں سے بھر دے۔',
+        notice: 'اعلانِ عام\nمحلہ کمیٹی کا ماہانہ اجلاس اتوار کی شام ہوگا۔\nآپ کی شرکت ضروری ہے۔'
     };
     var SUPPORTED_FONTS = ['Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Amiri', 'Lateef', 'Scheherazade New', 'Tajawal'];
 
@@ -157,7 +158,9 @@
         var project = Object.assign(base, raw);
         var originalVersion = Number(project.version) || 1;
         project.version = 2;
-        project.useCase = ['quote', 'social', 'story', 'announcement'].includes(project.useCase) ? project.useCase : null;
+        // "announcement" was split into Greeting and Notice (WU-UXR-002 Slice L); saved cards open as Notice.
+        if (project.useCase === 'announcement') project.useCase = 'notice';
+        project.useCase = ['quote', 'social', 'story', 'greeting', 'notice'].includes(project.useCase) ? project.useCase : null;
         project.presetId = findById(PRESETS, project.presetId).id;
         project.templateId = findById(TEMPLATES, project.templateId).id;
         project.text = Object.assign(base.text, raw.text || {});
@@ -174,6 +177,7 @@
         project.text.lineHeight = clampNumber(project.text.lineHeight, 1.2, 2.2, 1.7);
         project.text.align = ['left', 'center', 'right'].includes(project.text.align) ? project.text.align : 'center';
         project.text.verticalAlign = ['top', 'center', 'bottom'].includes(project.text.verticalAlign) ? project.text.verticalAlign : 'center';
+        project.text.emphasis = project.text.emphasis === 'first-line' ? 'first-line' : 'none';
         var preset = findById(PRESETS, project.presetId);
         project.text.transform = normaliseTransform(project.text.transform, preset, 'text');
         project.attribution.transform = normaliseTransform(project.attribution.transform, preset, 'attribution');
@@ -304,17 +308,36 @@
         return lines;
     }
 
+    // An emphasised first line (WU-UXR-002 Slice L, CARD-UX-027): with two or more written lines, the first
+    // paragraph is set at 1.4 x the base size. Each line then carries its own fontSize and lineHeight.
+    var EMPHASIS_SCALE = 1.4;
+    function emphasisedLines(ctx, text, size, width) {
+        if (text.emphasis !== 'first-line') return null;
+        var paragraphs = normalizeLines(text.value);
+        var firstIndex = paragraphs.findIndex(function (line) { return line.trim(); });
+        if (firstIndex < 0 || paragraphs.filter(function (line) { return line.trim(); }).length < 2) return null;
+        var factor = Number(text.lineHeight) || 1.7;
+        var family = '"' + (text.fontFamily || 'Noto Nastaliq Urdu') + '"';
+        var headSize = Math.round(size * EMPHASIS_SCALE);
+        ctx.font = headSize + 'px ' + family;
+        var head = wrapRtlText(ctx, paragraphs.slice(0, firstIndex + 1).join('\n'), width, {}).map(function (line) { return Object.assign(line, { fontSize: headSize, lineHeight: headSize * factor }); });
+        if (head.length) head[head.length - 1].isParagraphEnd = true;
+        ctx.font = size + 'px ' + family;
+        var rest = wrapRtlText(ctx, paragraphs.slice(firstIndex + 1).join('\n'), width, {}).map(function (line) { return Object.assign(line, { fontSize: size, lineHeight: size * factor }); });
+        return head.concat(rest);
+    }
+
     function layoutCardText(ctx, project, box) {
         var text = project.text || {};
         var size = Number(text.fontSize) || 64;
         ctx.font = size + 'px "' + (text.fontFamily || 'Noto Nastaliq Urdu') + '"';
         ctx.direction = 'rtl';
         ctx.textBaseline = 'alphabetic';
-        var lines = wrapRtlText(ctx, text.value, box.width, {});
         var lineHeight = size * (Number(text.lineHeight) || 1.7);
+        var lines = emphasisedLines(ctx, text, size, box.width) || wrapRtlText(ctx, text.value, box.width, {});
         var paragraphGap = lineHeight * .22;
         var height = lines.reduce(function (total, line, index) {
-            return total + lineHeight + (index && lines[index - 1].isParagraphEnd ? paragraphGap : 0);
+            return total + (line.lineHeight || lineHeight) + (index && lines[index - 1].isParagraphEnd ? paragraphGap : 0);
         }, 0);
         var attribution = project.attribution && project.attribution.enabled && String(project.attribution.value || '').trim();
         var attributionSize = Math.max(16, Math.round(size * ((project.attribution && project.attribution.fontSizeRatio) || .44)));

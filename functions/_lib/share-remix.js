@@ -90,7 +90,8 @@ function sanitizeProject(raw, publicText, publicAttribution) {
 
   return {
     version: 2,
-    useCase: ['quote', 'social', 'story', 'announcement'].includes(raw.useCase) ? raw.useCase : null,
+    // Greeting and Notice replaced Announcement (WU-UXR-002 Slice L); older links keep "announcement".
+    useCase: ['quote', 'social', 'story', 'greeting', 'notice', 'announcement'].includes(raw.useCase) ? raw.useCase : null,
     presetId,
     templateId,
     text: {
@@ -105,6 +106,7 @@ function sanitizeProject(raw, publicText, publicAttribution) {
       verticalAlign: ['top', 'center', 'bottom'].includes(text.verticalAlign) ? text.verticalAlign : 'center',
       lineHeight,
       shadow: ['none', 'soft', 'strong'].includes(text.shadow) ? text.shadow : 'none',
+      emphasis: text.emphasis === 'first-line' ? 'first-line' : 'none',
       transform: textTransform
     },
     attribution: {
