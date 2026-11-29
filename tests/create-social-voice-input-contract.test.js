@@ -13,9 +13,22 @@ const stylish = read('stylish-urdu-text-generator.html');
 const nameArt = read('urdu-name-art-maker.html');
 const writerVoice = read('js', 'writer-voice-input.js');
 
+// Card Studio loads the same three files, in the same order, from card-studio-ui.js once the editor is
+// ready (WU-UXR-002 Slice P1, CARD-UX-029), so slow phones reach a usable editor sooner.
+const cardStudioUi = read('js', 'card-studio-ui.js');
+const lateList = (cardStudioUi.match(/LATE_SCRIPTS = \[([^\]]+)\]/) || [])[1] || '';
+for (const [name, page] of Object.entries({ 'urdu-card-studio.html': cardStudio, 'urdu/urdu-card-studio.html': urduCardStudio })) {
+  assert.doesNotMatch(page, /<script[^>]+(?:voice-input-core|unified-urdu-input|writer-voice-input)\.js/, `${name} loads voice after the editor is ready, not as page scripts`);
+  assert.match(page, /js\/card-studio-ui\.js/, `${name} loads card-studio-ui.js, which brings voice in`);
+}
+assert.ok(
+  lateList.indexOf('voice-input-core.js') > -1 &&
+    lateList.indexOf('voice-input-core.js') < lateList.indexOf('unified-urdu-input.js') &&
+    lateList.indexOf('unified-urdu-input.js') < lateList.indexOf('writer-voice-input.js'),
+  'Card Studio must load voice core, then unified orchestration, then the workspace mount, in order'
+);
+
 const pages = {
-  'urdu-card-studio.html': cardStudio,
-  'urdu/urdu-card-studio.html': urduCardStudio,
   'urdu-whatsapp-status-maker.html': whatsapp,
   'urdu-instagram-post-maker.html': instagram,
   'stylish-urdu-text-generator.html': stylish,
