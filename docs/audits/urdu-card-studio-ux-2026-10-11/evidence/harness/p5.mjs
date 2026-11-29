@@ -5,7 +5,7 @@ const { context, page, trace } = await newSession(browser, 'desktop');
 const R = { persona: 'P5 shop/community announcement', device: 'desktop 1440x900' }; const t0 = Date.now();
 await page.goto(BASE + '/urdu-card-studio'); await page.waitForTimeout(2500);
 await page.locator('.card-studio-stepper [data-card-step="format"]').click(); await page.waitForTimeout(300);
-await page.locator('[data-card-use-case="announcement"]').click(); await page.waitForTimeout(600);
+await page.locator('[data-card-use-case="notice"]').click(); await page.waitForTimeout(600);
 await page.locator('.card-studio-stepper [data-card-step="content"]').click();
 await page.locator('#cardText').scrollIntoViewIfNeeded(); await page.locator('[data-input-mode-option="direct"]').click();
 const TEXT = 'اعلانِ عام\nمحلہ کمیٹی کا ماہانہ اجلاس\nبروز اتوار، 19 اکتوبر 2026، شام 5 بجے\nبمقام: جامع مسجد ہال، گلشن اقبال\nرابطہ: 0300-1234567';
