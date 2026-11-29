@@ -79,3 +79,14 @@ for (const maker of MAKERS) {
     expect(await page.evaluate(() => window.WriteUrduCardStudioApp.getState().background.type)).toBe('image');
   });
 }
+
+// A slow designer image must never land on a card whose template changed meanwhile (CI caught this race).
+test('slow designer image never overwrites a template chosen meanwhile', async ({ page }) => {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  await page.route('**/assets/card-studio/backgrounds/**', async r => { await new Promise(res => setTimeout(res, 2500)); await r.continue(); });
+  await page.goto('/urdu-instagram-post-maker', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.WriteUrduCardStudioApp && window.WriteUrduCardStudio));
+  await page.evaluate(() => { const app = window.WriteUrduCardStudioApp; const t = window.WriteUrduCardStudio.TEMPLATES.find(i => i.textAlign === 'right' && i.background.type === 'solid'); app.replaceState(window.WriteUrduCardStudio.applyTemplate(app.getState(), t.id)); });
+  await page.waitForTimeout(6000);
+  expect(await page.evaluate(() => window.WriteUrduCardStudioApp.getState().background.type)).toBe('solid');
+});

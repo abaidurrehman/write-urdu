@@ -214,6 +214,8 @@
         if (!project.text.transform.positionCustomized && !project.text.transform.widthCustomized) project.text.transform = defaultTransform(preset, 'text');
         if (!project.attribution.transform.positionCustomized && !project.attribution.transform.widthCustomized) project.attribution.transform = defaultTransform(preset, 'attribution');
         project.background.type = template.background.type;
+        // Choosing a template cancels a maker's pending designer default (WU-UXR-002 Slice M).
+        delete project.background.pendingLibraryId;
         project.background.color = template.background.color || project.background.color;
         project.background.gradientId = template.background.gradientId || null;
         project.background.overlayColor = (template.imageOverlay && template.imageOverlay.color) || '#000000';

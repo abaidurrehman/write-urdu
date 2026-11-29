@@ -115,10 +115,14 @@
             var pending = state && state.background && state.background.pendingLibraryId;
             var library = window.WriteUrduCardStudioBackgroundLibrary;
             if (!pending || state.background.type === 'image' || !library || typeof library.applyById !== 'function') return false;
+            // Apply only to the card exactly as it was when the image started loading: a template, hand-off or any
+            // background edit in the meantime wins (a template keeps the pending flag, so check the look too).
+            var look = function (s) { return JSON.stringify([s.templateId, s.presetId, s.background.type, s.background.color, s.background.gradientId]); };
+            var startLook = look(state);
             library.applyById(pending, {
                 onlyIf: function () {
                     var now = app.getState();
-                    return Boolean(now && now.background && now.background.pendingLibraryId === pending && now.background.type !== 'image');
+                    return Boolean(now && now.background && now.background.pendingLibraryId === pending && now.background.type !== 'image' && look(now) === startLook);
                 }
             });
             return true;
