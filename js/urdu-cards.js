@@ -15,18 +15,20 @@
             creating: 'Publishing your shareable link…',
             copied: 'Link copied.',
             shared: 'Share sheet opened.',
-            edit: 'Make it mine · اپنی مرضی سے بنائیں',
+            edit: 'Make it mine',
+            send: 'Send',
+            sendLabel: 'Send {name}',
             editLabel: 'Personalize {name}',
-            image: 'Share image · تصویر شیئر کریں',
+            image: 'Send picture',
             imageLabel: 'Share {name} as an image',
             imagePreparing: 'Preparing image…',
             imageShared: 'Image share sheet opened.',
             imageDownloaded: 'PNG downloaded.',
             imageCancelled: 'Sharing cancelled.',
             imageFailed: 'Could not prepare this image. Try Make it mine.',
-            share: 'Shareable link · شیئر لنک',
+            share: 'Get link',
             shareLabel: 'Publish a shareable link for {name}',
-            whatsapp: 'WhatsApp Status · واٹس ایپ اسٹیٹس',
+            whatsapp: 'WhatsApp Status',
             whatsappLabel: 'Share {name} to WhatsApp Status',
             statusPreparing: 'Preparing WhatsApp Status…',
             statusShared: 'Shared — choose WhatsApp and My Status when prompted.',
@@ -63,15 +65,17 @@
             copied: 'لنک کاپی ہو گیا۔',
             shared: 'شیئر مینو کھل گیا۔',
             edit: 'اپنی مرضی سے بنائیں',
+            send: 'بھیجیں',
+            sendLabel: '{name} کارڈ بھیجیں',
             editLabel: '{name} کارڈ اپنی مرضی سے بنائیں',
-            image: 'تصویر شیئر کریں',
+            image: 'تصویر بھیجیں',
             imageLabel: '{name} کارڈ بطور تصویر شیئر کریں',
             imagePreparing: 'تصویر تیار کی جا رہی ہے…',
             imageShared: 'تصویر کا شیئر مینو کھل گیا۔',
             imageDownloaded: 'PNG ڈاؤن لوڈ ہو گیا۔',
             imageCancelled: 'شیئر منسوخ کر دیا گیا۔',
             imageFailed: 'تصویر تیار نہیں ہو سکی۔ اپنی مرضی سے بنائیں کھول کر دوبارہ کوشش کریں۔',
-            share: 'شیئر لنک',
+            share: 'لنک بنائیں',
             shareLabel: '{name} کارڈ کے لیے شیئر کرنے کا لنک بنائیں',
             whatsapp: 'واٹس ایپ اسٹیٹس',
             whatsappLabel: '{name} کارڈ واٹس ایپ اسٹیٹس پر شیئر کریں',
@@ -660,6 +664,25 @@
             });
         }
 
+        // One Send panel open at a time; Escape closes it and returns focus to its Send button.
+        var openSheet = null;
+        function closeSendSheet(returnFocus) {
+            if (!openSheet) return;
+            openSheet.sheet.hidden = true;
+            openSheet.button.setAttribute('aria-expanded', 'false');
+            if (returnFocus) openSheet.button.focus();
+            openSheet = null;
+        }
+        function toggleSendSheet(button, sheet) {
+            var wasOpen = openSheet && openSheet.sheet === sheet;
+            closeSendSheet(false);
+            if (wasOpen) return;
+            sheet.hidden = false;
+            button.setAttribute('aria-expanded', 'true');
+            openSheet = { button: button, sheet: sheet };
+        }
+        document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && openSheet) closeSendSheet(true); });
+
         function createCard(card) {
             var background = registry.getBackgroundById(card.backgroundId);
             if (!background) return;
@@ -718,16 +741,9 @@
             names.appendChild(name);
             details.appendChild(names);
 
+            // One main action and one Send button; Send opens the four ways out (WU-UXR-002 Slice N, CARD-UX-010).
             var actions = document.createElement('div');
             actions.className = 'urdu-cards-actions';
-
-            var imageShare = document.createElement('button');
-            imageShare.type = 'button';
-            imageShare.className = 'urdu-cards-image';
-            imageShare.dataset.urduCardsImageShare = card.id;
-            imageShare.textContent = copyText('image');
-            imageShare.setAttribute('aria-label', copyText('imageLabel', { name: cardName }));
-            imageShare.addEventListener('click', function () { startImageShare(card, background, imageShare); });
 
             var edit = document.createElement('button');
             edit.type = 'button';
@@ -737,19 +753,34 @@
             edit.setAttribute('aria-label', copyText('editLabel', { name: cardName }));
             edit.addEventListener('click', function () { openPersonalizer(card, background, edit, article); });
 
-            actions.appendChild(imageShare);
+            var sheetId = 'urdu-cards-send-' + card.id;
+            var send = document.createElement('button');
+            send.type = 'button';
+            send.className = 'urdu-cards-send';
+            send.dataset.urduCardsSend = card.id;
+            send.textContent = copyText('send');
+            send.setAttribute('aria-label', copyText('sendLabel', { name: cardName }));
+            send.setAttribute('aria-expanded', 'false');
+            send.setAttribute('aria-controls', sheetId);
+
             actions.appendChild(edit);
+            actions.appendChild(send);
 
-            var secondaryActions = document.createElement('div');
-            secondaryActions.className = 'urdu-cards-secondary-actions';
+            var sheet = document.createElement('div');
+            sheet.className = 'urdu-cards-send-sheet';
+            sheet.id = sheetId;
+            sheet.hidden = true;
+            sheet.setAttribute('role', 'group');
+            sheet.setAttribute('aria-label', copyText('sendLabel', { name: cardName }));
+            sheet.dataset.urduCardsSendSheet = card.id;
 
-            var whatsapp = document.createElement('button');
-            whatsapp.type = 'button';
-            whatsapp.className = 'urdu-cards-whatsapp';
-            whatsapp.dataset.urduCardsWhatsappStatus = card.id;
-            whatsapp.textContent = copyText('whatsapp');
-            whatsapp.setAttribute('aria-label', copyText('whatsappLabel', { name: cardName }));
-            whatsapp.addEventListener('click', function () { startWhatsAppStatus(card, background, whatsapp); });
+            var imageShare = document.createElement('button');
+            imageShare.type = 'button';
+            imageShare.className = 'urdu-cards-image';
+            imageShare.dataset.urduCardsImageShare = card.id;
+            imageShare.textContent = copyText('image');
+            imageShare.setAttribute('aria-label', copyText('imageLabel', { name: cardName }));
+            imageShare.addEventListener('click', function () { startImageShare(card, background, imageShare); });
 
             var share = document.createElement('button');
             share.type = 'button';
@@ -759,13 +790,25 @@
             share.setAttribute('aria-label', copyText('shareLabel', { name: cardName }));
             share.addEventListener('click', function () { startShare(card, share); });
 
-            secondaryActions.appendChild(whatsapp);
-            secondaryActions.appendChild(share);
+            // The one-tap Status picture; the Instagram size button is added by urdu-cards-social-formats.js.
+            var whatsapp = document.createElement('button');
+            whatsapp.type = 'button';
+            whatsapp.className = 'urdu-cards-whatsapp';
+            whatsapp.dataset.urduCardsWhatsappStatus = card.id;
+            whatsapp.textContent = copyText('whatsapp');
+            whatsapp.setAttribute('aria-label', copyText('whatsappLabel', { name: cardName }));
+            whatsapp.addEventListener('click', function () { startWhatsAppStatus(card, background, whatsapp); });
+
+            sheet.appendChild(imageShare);
+            sheet.appendChild(share);
+            sheet.appendChild(whatsapp);
+
+            send.addEventListener('click', function () { toggleSendSheet(send, sheet); });
 
             article.appendChild(art);
             article.appendChild(details);
             article.appendChild(actions);
-            article.appendChild(secondaryActions);
+            article.appendChild(sheet);
             grid.appendChild(article);
 
             cardRecords.push({ article: article, card: card, text: text });

@@ -109,6 +109,7 @@ jobs:
           tests/share-edit-design.spec.js
           tests/card-emphasis.spec.js
           tests/social-maker-parity.spec.js
+          tests/urdu-cards-tiles.spec.js
           tests/card-studio-history.spec.js
           tests/card-studio-urdu-ui.spec.js
           tests/card-studio-a11y.spec.js

@@ -8,7 +8,7 @@
             label: 'Use this design for',
             card: 'Card',
             whatsapp: 'WhatsApp Status',
-            instagram: 'Instagram Post',
+            instagram: 'Instagram',
             openingWhatsapp: 'Opening WhatsApp Status Maker…',
             openingInstagram: 'Opening Instagram Post Maker…',
             unavailable: 'Could not continue with this design in that format.'
@@ -17,7 +17,7 @@
             label: 'یہ ڈیزائن استعمال کریں',
             card: 'کارڈ',
             whatsapp: 'واٹس ایپ اسٹیٹس',
-            instagram: 'انسٹاگرام پوسٹ',
+            instagram: 'انسٹاگرام',
             openingWhatsapp: 'واٹس ایپ اسٹیٹس میکر کھولا جا رہا ہے…',
             openingInstagram: 'انسٹاگرام پوسٹ میکر کھولا جا رہا ہے…',
             unavailable: 'یہ ڈیزائن اس فارمیٹ میں نہیں کھل سکا۔'
@@ -122,43 +122,25 @@
         return button;
     }
 
+    // Since WU-UXR-002 Slice N the tile's Send panel holds the size choice: Instagram opens the Instagram maker with
+    // this card's words and design. WhatsApp Status in the same panel is the one-tap Status picture (urdu-cards.js),
+    // and "Make it mine" covers the full Card Studio, so the panel adds no separate WhatsApp or Card format here.
     function mountCard(article) {
         if (!article || article.querySelector('[data-urdu-cards-format-presets]')) return;
         var id = String(article.id || '').replace(/^card-/, '');
         if (!id) return;
-        var secondary = article.querySelector('.urdu-cards-secondary-actions');
-        if (!secondary) return;
+        var sheet = article.querySelector('[data-urdu-cards-send-sheet]');
+        if (!sheet) return;
 
         var wrap = document.createElement('div');
         wrap.className = 'urdu-cards-format-presets';
         wrap.dataset.urduCardsFormatPresets = id;
-        var label = document.createElement('span');
-        label.className = 'urdu-cards-format-presets-label';
-        label.textContent = copy('label');
-        var actions = document.createElement('div');
-        actions.className = 'urdu-cards-format-presets-actions';
-
-        var cardButton = createButton(copy('card'), 'card', id);
-        var whatsappButton = createButton(copy('whatsapp'), 'whatsapp', id);
         var instagramButton = createButton(copy('instagram'), 'instagram', id);
-
-        cardButton.addEventListener('click', function () {
-            var edit = article.querySelector('[data-urdu-cards-edit]');
-            if (edit) edit.click();
-        });
-        whatsappButton.addEventListener('click', function () {
-            transfer(cardData(id), 'whatsapp-status', '/urdu-whatsapp-status-maker', 'whatsapp', whatsappButton);
-        });
         instagramButton.addEventListener('click', function () {
             transfer(cardData(id), 'instagram-post', '/urdu-instagram-post-maker', 'instagram', instagramButton);
         });
-
-        actions.appendChild(cardButton);
-        actions.appendChild(whatsappButton);
-        actions.appendChild(instagramButton);
-        wrap.appendChild(label);
-        wrap.appendChild(actions);
-        secondary.insertAdjacentElement('beforebegin', wrap);
+        wrap.appendChild(instagramButton);
+        sheet.appendChild(wrap);
     }
 
     function mount() {

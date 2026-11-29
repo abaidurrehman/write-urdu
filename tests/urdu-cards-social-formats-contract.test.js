@@ -21,7 +21,10 @@ assert.match(source, /dataset\.urduCardsFormatPresets/, 'each card should expose
 assert.match(source, /targetWorkspace: targetWorkspace/, 'format choices must reuse the shared workspace handoff');
 assert.match(source, /kind: 'plain-text'/, 'social makers should receive their already-supported plain-text payload');
 assert.match(source, /backgroundId: card\.backgroundId/, 'selected design background must travel as bounded handoff context');
-assert.match(source, /transfer\(cardData\(id\), 'whatsapp-status'/, 'WhatsApp format must target the dedicated maker');
+// WU-UXR-002 Slice N (founder, 2026-11-29): the tile's WhatsApp Status is the one-tap Status picture; the
+// Send panel no longer also opens the WhatsApp maker from a tile (it is reachable from Card Studio's format switch).
+assert.doesNotMatch(source, /transfer\(cardData\(id\), 'whatsapp-status'/, 'the tile must not offer a second WhatsApp Status button');
+assert.match(source, /\[data-urdu-cards-send-sheet\]/, 'the Instagram size choice lives in the tile Send panel');
 assert.match(source, /transfer\(cardData\(id\), 'instagram-post'/, 'Instagram format must target the dedicated maker');
 assert.doesNotMatch(source, /[?&](?:text|content|payload)=/i, 'card text must never be transported in the URL');
 assert.doesNotMatch(source, /localStorage\.setItem/, 'format selection must not persist card text to localStorage');

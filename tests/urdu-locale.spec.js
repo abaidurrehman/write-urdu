@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Sharing actions sit in each card's Send panel (WU-UXR-002 Slice N).
+async function openSend(page, id) {
+  const send = page.locator(`#card-${id} [data-urdu-cards-send]`);
+  if ((await send.getAttribute('aria-expanded')) !== 'true') await send.click();
+}
+
 
 async function blockExternal(page) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?(?:\/|$))/, route => route.abort());
@@ -127,10 +133,12 @@ test('newest card routes have crawlable Urdu pages and localized runtime control
   await expect(page.locator('[data-urdu-cards-filter="all"]')).toHaveText('سب');
   await expect(page.locator('[data-urdu-cards-start]')).toContainText('آپ کیسے شروع کرنا چاہتے ہیں؟');
   await expect(page.locator('[data-urdu-cards-start-choice="own-words"]')).toHaveAttribute('href', '/urdu/urdu-card-gallery');
-  await expect(page.locator('[data-urdu-cards-image-share]').first()).toHaveText('تصویر شیئر کریں');
+  await openSend(page, 'dua-1');
+  await expect(page.locator('[data-urdu-cards-send]').first()).toHaveText('بھیجیں');
+  await expect(page.locator('[data-urdu-cards-image-share]').first()).toHaveText('تصویر بھیجیں');
   await expect(page.locator('[data-urdu-cards-edit]').first()).toHaveText('اپنی مرضی سے بنائیں');
   await expect(page.locator('[data-urdu-cards-whatsapp-status]').first()).toHaveText('واٹس ایپ اسٹیٹس');
-  await expect(page.locator('[data-urdu-cards-share]').first()).toHaveText('شیئر لنک');
+  await expect(page.locator('[data-urdu-cards-share]').first()).toHaveText('لنک بنائیں');
   await expect(page.locator('[data-wu-language-toggle]')).toHaveAttribute('href', '/urdu-cards');
   await expect(page.locator('body')).not.toContainText('Ready-made Urdu cards');
   await expect(page.locator('body')).not.toContainText('Edit in Card Studio');

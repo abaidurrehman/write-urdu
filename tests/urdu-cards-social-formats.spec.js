@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Sharing actions sit in each card's Send panel (WU-UXR-002 Slice N).
+async function openSend(page, id) {
+  const send = page.locator(`#card-${id} [data-urdu-cards-send]`);
+  if ((await send.getAttribute('aria-expanded')) !== 'true') await send.click();
+}
+
 const cards = require('../js/urdu-cards-data.js').getAllCards();
 
 const cardCount = cards.length;
@@ -27,27 +33,36 @@ async function waitForContinuity(page, workspace) {
   await expect(page.locator(`[data-create-format-target="${workspace}"]`)).toHaveAttribute('aria-current', 'page');
 }
 
-test('each ready-made card offers editable Card, WhatsApp and Instagram destinations without replacing fast sharing', async ({ page }) => {
+// WU-UXR-002 Slice N: the Send panel holds one-tap WhatsApp Status and the Instagram size; Make it mine is the editor.
+test('each ready-made card offers Make it mine, one-tap WhatsApp Status and an Instagram size without replacing fast sharing', async ({ page }) => {
   await openCards(page);
   const card = page.locator('#card-dua-1');
+  await openSend(page, 'dua-1');
   const formats = card.locator('[data-urdu-cards-format-presets]');
-  await expect(formats).toContainText('Use this design for');
-  await expect(formats.locator('[data-urdu-cards-format]')).toHaveCount(3);
-  await expect(formats.locator('[data-urdu-cards-format="card"]')).toHaveText('Card');
-  await expect(formats.locator('[data-urdu-cards-format="whatsapp"]')).toHaveText('WhatsApp Status');
-  await expect(formats.locator('[data-urdu-cards-format="instagram"]')).toHaveText('Instagram Post');
+  await expect(formats.locator('[data-urdu-cards-format]')).toHaveCount(1);
+  await expect(formats.locator('[data-urdu-cards-format="instagram"]')).toHaveText('Instagram');
   await expect(card.locator('[data-urdu-cards-whatsapp-status="dua-1"]')).toBeVisible();
   await expect(card.locator('[data-urdu-cards-image-share="dua-1"]')).toBeVisible();
 
-  await formats.locator('[data-urdu-cards-format="card"]').click();
+  await card.locator('[data-urdu-cards-edit="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-personalizer="dua-1"]')).toBeVisible();
   await expect(page).toHaveURL(/\/urdu-cards$/);
 });
 
+// WU-UXR-002 Slice N: a tile no longer opens the WhatsApp maker (its WhatsApp Status is the one-tap picture), so this
+// checks the same hand-off through the adapter the Card Studio format switch uses.
 test('ready-made card continues into the WhatsApp Status Maker with its text, background and story preset', async ({ page }) => {
   await openCards(page);
   const card = cardsById['dua-1'];
-  await page.locator('#card-dua-1 [data-urdu-cards-format="whatsapp"]').click();
+  await page.waitForFunction(() => Boolean(window.WriteUrduWorkspaceHandoff));
+  await page.evaluate(card => {
+    const result = window.WriteUrduWorkspaceHandoff.transfer({
+      sourceWorkspace: 'urdu-cards', sourceRoute: '/urdu-cards', targetWorkspace: 'whatsapp-status', targetRoute: '/urdu-whatsapp-status-maker',
+      kind: 'plain-text', payload: { text: String(card.textUr || '') },
+      context: { backgroundId: card.backgroundId, sourceCardId: card.id, socialFormat: 'whatsapp', handoffRequired: true, restoreRequired: true }
+    });
+    if (result && result.ok) location.href = '/urdu-whatsapp-status-maker';
+  }, card);
   await expect(page).toHaveURL(/\/urdu-whatsapp-status-maker$/);
   expect(new URL(page.url()).search).toBe('');
 
@@ -70,6 +85,7 @@ test('custom own-words text continues into Instagram while keeping the chosen de
   const sourceCard = cardsById[cardId];
   expect(sourceCard).toBeTruthy();
 
+  await openSend(page, cardId);
   await visibleCard.locator('[data-urdu-cards-format="instagram"]').click();
   await expect(page).toHaveURL(/\/urdu-instagram-post-maker$/);
   expect(new URL(page.url()).search).toBe('');
@@ -169,10 +185,11 @@ test('shared creation shell carries one edited project Card Studio → WhatsApp 
 test('social format preset row stays inside a phone viewport', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await openCards(page);
+  await openSend(page, 'dua-1');
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     page: document.documentElement.scrollWidth,
-    row: document.querySelector('[data-urdu-cards-format-presets]').getBoundingClientRect().width
+    row: document.querySelector('[data-urdu-cards-send-sheet]').getBoundingClientRect().width
   }));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(dimensions.row).toBeLessThanOrEqual(dimensions.viewport);

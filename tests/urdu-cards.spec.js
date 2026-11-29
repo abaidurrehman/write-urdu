@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Sharing actions sit in each card's Send panel (WU-UXR-002 Slice N).
+async function openSend(page, id) {
+  const send = page.locator(`#card-${id} [data-urdu-cards-send]`);
+  if ((await send.getAttribute('aria-expanded')) !== 'true') await send.click();
+}
+
 const cards = require('../js/urdu-cards-data.js').getAllCards();
 const cardCount = cards.length;
 const weddingCount = cards.filter(card => card.category === 'wedding').length;
@@ -37,12 +43,14 @@ test('start choices separate ready-made browsing from using your own words', asy
   await expect(chooser.locator('[data-urdu-cards-start-choice="own-words"]')).toHaveAttribute('href', '/urdu-card-gallery');
 });
 
-test('card actions prioritize image sharing and personalization over secondary destinations', async ({ page }) => {
+test('card actions put Make it mine first and keep sharing one Send tap away', async ({ page }) => {
   await openCards(page);
-  await expect(page.locator('[data-urdu-cards-image-share="dua-1"]')).toContainText('Share image');
-  await expect(page.locator('[data-urdu-cards-edit="dua-1"]')).toContainText('Make it mine');
-  await expect(page.locator('[data-urdu-cards-whatsapp-status="dua-1"]')).toContainText('WhatsApp Status');
-  await expect(page.locator('[data-urdu-cards-share="dua-1"]')).toContainText('Shareable link');
+  await expect(page.locator('[data-urdu-cards-edit="dua-1"]')).toHaveText('Make it mine');
+  await expect(page.locator('[data-urdu-cards-image-share="dua-1"]')).toBeHidden();
+  await openSend(page, 'dua-1');
+  await expect(page.locator('[data-urdu-cards-image-share="dua-1"]')).toHaveText('Send picture');
+  await expect(page.locator('[data-urdu-cards-whatsapp-status="dua-1"]')).toHaveText('WhatsApp Status');
+  await expect(page.locator('[data-urdu-cards-share="dua-1"]')).toHaveText('Get link');
 });
 
 test('generic image sharing is lazy, branded and uses a 4:5 PNG file', async ({ page }) => {
@@ -63,6 +71,7 @@ test('generic image sharing is lazy, branded and uses a 4:5 PNG file', async ({ 
     });
   });
 
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-image-share="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toHaveText('Image share sheet opened.');
   await expect(page.locator('script[src*="whatsapp-status-share.js"]')).toHaveCount(1);
@@ -101,6 +110,7 @@ test('WhatsApp Status sharing is lazy, branded and uses a 9:16 PNG file', async 
     });
   });
 
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-whatsapp-status="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toContainText('Shared');
   await expect(page.locator('script[src*="whatsapp-status-share.js"]')).toHaveCount(1);
@@ -237,7 +247,7 @@ test('recents remember only canonical card ids and never personalized Urdu text'
   await recent.click();
   await expect(page.locator('.card-gallery-card:visible')).toHaveCount(1);
   await page.locator('[data-urdu-cards-continue]').click();
-  await expect(page.locator('[data-urdu-cards-image-share="dua-1"]')).toBeFocused();
+  await expect(page.locator('[data-urdu-cards-edit="dua-1"]')).toBeFocused();
 });
 
 test('returning state removes unknown ids and localizes its Urdu controls', async ({ page }) => {
@@ -328,6 +338,7 @@ test('share publishes a real shareable link back to write-urdu.com', async ({ pa
     window.__copied = null;
     navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); };
   });
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toHaveText('Link copied.');
   const copied = await page.evaluate(() => window.__copied);
@@ -345,6 +356,7 @@ test('share falls back to the card deep link when publishing fails', async ({ pa
     window.__copied = null;
     navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); };
   });
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toHaveText('Link copied.');
   const copied = await page.evaluate(() => window.__copied);

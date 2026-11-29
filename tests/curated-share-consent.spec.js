@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Sharing actions sit in each card's Send panel (WU-UXR-002 Slice N).
+async function openSend(page, id) {
+  const send = page.locator(`#card-${id} [data-urdu-cards-send]`);
+  if ((await send.getAttribute('aria-expanded')) !== 'true') await send.click();
+}
+
 
 // WU-UXR-002 Slice F (CARD-UX-012, 013): a ready-made card's "Shareable link" asks once before it
 // creates a public page, reuses the link it already made, can be deleted from this browser, carries no
@@ -41,6 +47,7 @@ async function openCards(page) {
   await blockExternal(page);
   await stubSharing(page);
   await page.goto('/urdu-cards', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await openSend(page, 'dua-1');
   await expect(page.locator('[data-urdu-cards-share="dua-1"]')).toBeVisible();
 }
 
@@ -49,6 +56,7 @@ const consent = page => page.locator('dialog[data-wu-share-consent]');
 test('the first Shareable link tap asks first; Cancel creates nothing', async ({ page }) => {
   const shares = await mockShares(page);
   await openCards(page);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(consent(page)).toBeVisible();
   await expect(consent(page)).toContainText('Public to anyone with the link');
@@ -62,6 +70,7 @@ test('the first Shareable link tap asks first; Cancel creates nothing', async ({
 test('accepting publishes once, remembers the link for deletion, and a second tap reuses it', async ({ page }) => {
   const shares = await mockShares(page);
   await openCards(page);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await consent(page).locator('[data-wu-share-confirm]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toContainText('Link copied.');
@@ -80,6 +89,7 @@ test('accepting publishes once, remembers the link for deletion, and a second ta
   expect(cache).not.toMatch(/[؀-ۿ]/);
 
   await page.evaluate(() => { window.__copied = ''; });
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(consent(page)).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.__copied)).toBe('https://write-urdu.com/s/card0001');
@@ -90,8 +100,10 @@ test('a link that was deleted elsewhere is published again', async ({ page }) =>
   const shares = await mockShares(page, { linkStatus: 410 });
   await openCards(page);
   await page.evaluate(key => localStorage.setItem(key, '1'), ACK_KEY);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect.poll(() => shares.posts.length).toBe(1);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect.poll(() => shares.posts.length).toBe(2);
 });
@@ -100,6 +112,7 @@ test('Manage links lists the ready-made link and deletes it', async ({ page }) =
   const shares = await mockShares(page);
   await openCards(page);
   await page.evaluate(key => localStorage.setItem(key, '1'), ACK_KEY);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(page.locator('[data-urdu-cards-status]')).toContainText('Link copied.');
   page.on('dialog', dialog => dialog.accept());
@@ -117,6 +130,7 @@ test('Manage links lists the ready-made link and deletes it', async ({ page }) =
   }, MANAGEMENT_KEY)).toBe(false);
   // A deleted link is never handed out again.
   await page.keyboard.press('Escape');
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect.poll(() => shares.posts.length).toBe(2);
 });
@@ -143,6 +157,7 @@ test('the Urdu page asks in Urdu', async ({ page }) => {
   await blockExternal(page);
   await stubSharing(page);
   await page.goto('/urdu/urdu-cards', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-share="dua-1"]').click();
   await expect(consent(page)).toBeVisible();
   await expect(consent(page)).toContainText('لنک رکھنے والا ہر شخص');
@@ -167,6 +182,7 @@ test('homepage Share asks once too, and one answer covers every tool (D-UX2-3)',
   // Already answered (here or in Card Studio): no second question on /urdu-cards.
   await page.goto('/urdu-cards', { waitUntil: 'domcontentloaded', timeout: 15000 });
   const other = await page.locator('[data-urdu-cards-share]').evaluateAll((nodes, skip) => nodes.map(node => node.dataset.urduCardsShare).find(id => id !== skip), featured);
+  await openSend(page, other);
   await page.locator(`[data-urdu-cards-share="${other}"]`).click();
   await expect.poll(() => shares.posts.length).toBe(2);
   await expect(consent(page)).toBeHidden();

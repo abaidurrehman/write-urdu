@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+// Sharing actions sit in each card's Send panel (WU-UXR-002 Slice N).
+async function openSend(page, id) {
+  const send = page.locator(`#card-${id} [data-urdu-cards-send]`);
+  if ((await send.getAttribute('aria-expanded')) !== 'true') await send.click();
+}
+
 const cards = require('../js/urdu-cards-data.js').getAllCards();
 
 const cardCount = cards.length;
@@ -201,6 +207,7 @@ test('existing image share and personalization actions receive the custom text',
   });
   await page.locator('[data-urdu-cards-own-input]').fill(custom);
 
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-image-share="dua-1"]').click();
   await expect.poll(() => page.evaluate(() => window.__ownWordsSharedText)).toBe(custom);
 
@@ -239,6 +246,7 @@ test('custom Urdu text is never persisted in browser storage by the cards journe
     };
   });
   await page.locator('[data-urdu-cards-own-input]').fill(custom);
+  await openSend(page, 'dua-1');
   await page.locator('[data-urdu-cards-image-share="dua-1"]').click();
 
   const storage = await page.evaluate(() => {
