@@ -91,6 +91,17 @@ for (const fixture of [
   });
 }
 
+// WU-UXR-002 Slice P4 (CARD-UX-037): the featured card speaks one language per page and uses the same
+// words as the ready-made card tiles: Send and Make it mine.
+test('English homepage featured card uses Send and Make it mine', async ({ page }) => {
+  await openHome(page);
+  const section = page.locator('[data-home-featured-card]');
+  await expect(section).toBeVisible();
+  await expect(section.locator('[data-home-featured-card-title]')).toHaveText("Today's Urdu card");
+  await expect(section.locator('[data-home-featured-card-share]')).toHaveText('Send');
+  await expect(section.locator('[data-home-featured-card-edit]')).toHaveText('Make it mine');
+});
+
 test('Urdu locale mirror renders the same compact localized feature', async ({ page }) => {
   await blockExternal(page);
   await page.goto('/urdu/', { waitUntil: 'domcontentloaded', timeout: 15000 });
@@ -98,7 +109,8 @@ test('Urdu locale mirror renders the same compact localized feature', async ({ p
   await expect(section).toBeVisible();
   await expect(section.locator('button')).toHaveCount(2);
   await expect(section.locator('[data-home-featured-card-title]')).toHaveText('آج کا منتخب اردو کارڈ');
-  await expect(section.locator('[data-home-featured-card-share]')).toHaveText('شیئر کریں');
+  await expect(section.locator('[data-home-featured-card-share]')).toHaveText('بھیجیں');
+  await expect(section.locator('[data-home-featured-card-edit]')).toHaveText('اپنی مرضی سے بنائیں');
   await expect(section.locator('xpath=..')).toHaveClass(/home-instructions-with-card/);
 });
 
