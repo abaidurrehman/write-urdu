@@ -93,8 +93,8 @@
 
         if (isUrduLocale()) {
             section.querySelector('[data-home-featured-card-title]').textContent = 'آج کا منتخب اردو کارڈ';
-            shareButton.textContent = 'شیئر کریں';
-            studioButton.textContent = 'کارڈ اسٹوڈیو میں کھولیں';
+            shareButton.textContent = 'بھیجیں';
+            studioButton.textContent = 'اپنی مرضی سے بنائیں';
         }
 
         shareButton.addEventListener('click', function () {

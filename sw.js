@@ -1,5 +1,5 @@
 // Refresh cached authoring assets within the governed v53 shell generation.
-const CACHE_NAME = 'write-urdu-shell-v87';
+const CACHE_NAME = 'write-urdu-shell-v88';
 const APP_SHELL = [
   './',
   './index.html',
