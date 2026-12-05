@@ -271,6 +271,99 @@
         document.head.appendChild(script);
     }
 
+    // The vendored Google transliteration library (google_jsapi.js, which must
+    // not be edited) ships its Arabic-script punctuation table as double
+    // mojibake, so typing "," ";" "?" inserts "Ã˜Å’" / "Ã˜â€º" / "Ã˜Å¸" instead of
+    // the Urdu comma, semicolon and question mark. Repair the three known
+    // sequences as they appear. Sequences are written as escapes so this file
+    // stays encoding-safe.
+    var PUNCTUATION_REPAIRS = [
+        ['Ã˜Å’', '،'],
+        ['Ã˜â€º', '؛'],
+        ['Ã˜Å¸', '؟']
+    ];
+
+    function repairPunctuation(value) {
+        var result = String(value == null ? '' : value);
+        if (result.indexOf('Ã˜') < 0) return result;
+        PUNCTUATION_REPAIRS.forEach(function (pair) { result = result.split(pair[0]).join(pair[1]); });
+        return result;
+    }
+
+    function repairField(field) {
+        var value = field.value;
+        if (typeof value !== 'string' || value.indexOf('Ã˜') < 0) return;
+        var repaired = repairPunctuation(value);
+        if (repaired === value) return;
+        var start = null;
+        var end = null;
+        try { start = field.selectionStart; end = field.selectionEnd; } catch (error) { /* input types without selection */ }
+        field.value = repaired;
+        if (start !== null) {
+            try { field.setSelectionRange(repairPunctuation(value.slice(0, start)).length, repairPunctuation(value.slice(0, end)).length); } catch (error) { /* selection is best effort */ }
+        }
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function repairEditable(doc) {
+        var selection = doc.getSelection && doc.getSelection();
+        var body = doc.body;
+        if (!body || !doc.createTreeWalker) return;
+        var walker = doc.createTreeWalker(body, 4, null);
+        var node;
+        var changed = false;
+        while ((node = walker.nextNode())) {
+            if (node.data.indexOf('Ã˜') < 0) continue;
+            var repaired = repairPunctuation(node.data);
+            if (repaired === node.data) continue;
+            var anchorOffset = selection && selection.anchorNode === node ? selection.anchorOffset : null;
+            var original = node.data;
+            node.data = repaired;
+            if (anchorOffset !== null) {
+                try { selection.collapse(node, repairPunctuation(original.slice(0, anchorOffset)).length); } catch (error) { /* selection is best effort */ }
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
+    function handlePunctuationEvent(event) {
+        var target = event.target;
+        if (!target || target.nodeType !== 1) return;
+        var tag = target.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT') { repairField(target); return; }
+        var doc = target.ownerDocument;
+        if (target.isContentEditable || (doc && doc.body && doc.body.isContentEditable)) repairEditable(doc);
+    }
+
+    function bindPunctuationRepair(doc) {
+        if (!doc || doc.__writeUrduPunctuationBound) return;
+        doc.__writeUrduPunctuationBound = true;
+        ['input', 'keyup', 'change'].forEach(function (name) { doc.addEventListener(name, handlePunctuationEvent, true); });
+    }
+
+    function bindPunctuationRepairToEditors() {
+        if (!window.tinymce) return false;
+        function attach(editor) {
+            function hook() { try { bindPunctuationRepair(editor.getDoc()); } catch (error) { /* editor not ready */ } }
+            if (editor.initialized) hook();
+            editor.on('init', hook);
+        }
+        (window.tinymce.editors || []).forEach(attach);
+        if (typeof window.tinymce.on === 'function') window.tinymce.on('AddEditor', function (event) { attach(event.editor); });
+        return true;
+    }
+
+    window.WriteUrduPunctuationRepair = { repair: repairPunctuation };
+    bindPunctuationRepair(document);
+    if (!bindPunctuationRepairToEditors()) {
+        var editorWaits = 0;
+        var editorTimer = window.setInterval(function () {
+            editorWaits += 1;
+            if (bindPunctuationRepairToEditors() || editorWaits > 40) window.clearInterval(editorTimer);
+        }, 500);
+    }
+
     window.WriteUrduInputMode = {
         get: function (root) { return root ? root.dataset.inputMode || readMode(root) : null; },
         set: function (mode, root) {
