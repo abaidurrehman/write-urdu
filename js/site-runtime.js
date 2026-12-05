@@ -236,7 +236,7 @@
             creditMark.appendChild(creditLabel);
             credit.appendChild(creditMark);
             try {
-                creditLogo.src = new URL('image/logo10.png', document.baseURI).href;
+                creditLogo.src = new URL('/image/logo10.png', document.baseURI).href;
             } catch (error) {
                 creditLogo.src = '/image/logo10.png';
             }
@@ -408,7 +408,7 @@
         if (creditLogoDataUrlPromise) return creditLogoDataUrlPromise;
         var src;
         try {
-            src = new URL('image/logo10.png', document.baseURI).href;
+            src = new URL('/image/logo10.png', document.baseURI).href;
         } catch (error) {
             src = '/image/logo10.png';
         }

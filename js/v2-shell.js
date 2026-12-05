@@ -127,7 +127,7 @@
                 '<div class="wu-v2-footer-top">' +
                     '<div class="wu-v2-footer-brand">' +
                         '<a class="wu-footer-brand" href="/" aria-label="Write Urdu home">' +
-                            '<img src="image/logo10.png" alt="" width="40" height="40">' +
+                            '<img src="/image/logo10.png" alt="" width="40" height="40">' +
                             '<span data-wu-i18n-key="brand">Write Urdu</span>' +
                         '</a>' +
                         '<p data-wu-i18n-key="footer.description">A simple, private space to type, format, and share Urdu online.</p>' +
