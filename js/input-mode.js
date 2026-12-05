@@ -273,51 +273,89 @@
 
     // The vendored Google transliteration library (google_jsapi.js, which must
     // not be edited) ships its Arabic-script punctuation table as double
-    // mojibake, so typing "," ";" "?" inserts "Ã˜Å’" / "Ã˜â€º" / "Ã˜Å¸" instead of
+    // mojibake, so typing "," ";" "?" inserts three-character garbage instead of
     // the Urdu comma, semicolon and question mark. Repair the three known
-    // sequences as they appear. Sequences are written as escapes so this file
-    // stays encoding-safe.
+    // sequences as they appear. The same library also writes typed digits as
+    // Arabic-Indic digits (U+0660-0669); the product default is Latin digits, so
+    // the digit run just before the caret is converted back. Sequences are
+    // written as escapes so this file stays encoding-safe.
     var PUNCTUATION_REPAIRS = [
-        ['Ã˜Å’', '،'],
-        ['Ã˜â€º', '؛'],
-        ['Ã˜Å¸', '؟']
+        ['\u00C3\u02DC\u00C5\u2019', '\u060C'],
+        ['\u00C3\u02DC\u00E2\u20AC\u00BA', '\u061B'],
+        ['\u00C3\u02DC\u00C5\u00B8', '\u061F']
     ];
+    var MOJIBAKE_MARKER = '\u00C3\u02DC';
+    var ARABIC_INDIC_DIGIT = /[\u0660-\u0669]/g;
+    var TRAILING_ARABIC_INDIC_DIGITS = /([\u0660-\u0669]+)([\s\u060C\u061B\u061F.,;:!?-]{0,2})$/;
+    var PASTE_QUIET_MS = 2000;
 
     function repairPunctuation(value) {
         var result = String(value == null ? '' : value);
-        if (result.indexOf('Ã˜') < 0) return result;
+        if (result.indexOf(MOJIBAKE_MARKER) < 0) return result;
         PUNCTUATION_REPAIRS.forEach(function (pair) { result = result.split(pair[0]).join(pair[1]); });
         return result;
     }
 
+    // Only the digit run directly before the caret is touched, so digits the
+    // user pasted or deliberately typed elsewhere in the text are left alone.
+    function normalizeTrailingDigits(head) {
+        var text = String(head == null ? '' : head);
+        return text.replace(TRAILING_ARABIC_INDIC_DIGITS, function (all, digits, tail) {
+            return digits.replace(ARABIC_INDIC_DIGIT, function (digit) { return String(digit.charCodeAt(0) - 0x0660); }) + tail;
+        });
+    }
+
+    function digitsNormalizationActive(doc) {
+        if (doc && doc.__writeUrduPasteAt && Date.now() - doc.__writeUrduPasteAt < PASTE_QUIET_MS) return false;
+        var root = document.querySelector('[data-input-mode-control]');
+        return !(root && root.dataset.inputMode === 'direct');
+    }
+
     function repairField(field) {
         var value = field.value;
-        if (typeof value !== 'string' || value.indexOf('Ã˜') < 0) return;
-        var repaired = repairPunctuation(value);
-        if (repaired === value) return;
+        if (typeof value !== 'string') return;
+        var digitsOn = digitsNormalizationActive(field.ownerDocument);
+        var hasMojibake = value.indexOf(MOJIBAKE_MARKER) >= 0;
+        if (!hasMojibake && !(digitsOn && value.search(ARABIC_INDIC_DIGIT) >= 0)) return;
         var start = null;
         var end = null;
         try { start = field.selectionStart; end = field.selectionEnd; } catch (error) { /* input types without selection */ }
+        var repaired = repairPunctuation(value);
+        var caret = start === null ? repaired.length : repairPunctuation(value.slice(0, start)).length;
+        if (digitsOn) repaired = normalizeTrailingDigits(repaired.slice(0, caret)) + repaired.slice(caret);
+        if (repaired === value) return;
         field.value = repaired;
         if (start !== null) {
-            try { field.setSelectionRange(repairPunctuation(value.slice(0, start)).length, repairPunctuation(value.slice(0, end)).length); } catch (error) { /* selection is best effort */ }
+            try { field.setSelectionRange(caret, repairPunctuation(value.slice(0, end)).length); } catch (error) { /* selection is best effort */ }
         }
         field.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    function repairEditable(doc) {
+    function editableHost(element) {
+        var doc = element.ownerDocument;
+        if (doc && doc.body && doc.body.isContentEditable) return doc.body;
+        var host = element.closest ? element.closest('[contenteditable]') : null;
+        return host && host.isContentEditable ? host : null;
+    }
+
+    function repairEditable(doc, host) {
         var selection = doc.getSelection && doc.getSelection();
-        var body = doc.body;
-        if (!body || !doc.createTreeWalker) return;
+        var body = host || doc.body;
+        if (!body || !doc.createTreeWalker) return false;
+        var digitsOn = digitsNormalizationActive(doc);
         var walker = doc.createTreeWalker(body, 4, null);
         var node;
         var changed = false;
         while ((node = walker.nextNode())) {
-            if (node.data.indexOf('Ã˜') < 0) continue;
-            var repaired = repairPunctuation(node.data);
-            if (repaired === node.data) continue;
-            var anchorOffset = selection && selection.anchorNode === node ? selection.anchorOffset : null;
             var original = node.data;
+            var anchored = selection && selection.anchorNode === node;
+            var anchorOffset = anchored ? selection.anchorOffset : null;
+            var repaired = repairPunctuation(original);
+            if (digitsOn && anchored) {
+                var caret = repairPunctuation(original.slice(0, anchorOffset)).length;
+                repaired = normalizeTrailingDigits(repaired.slice(0, caret)) + repaired.slice(caret);
+            }
+            if (repaired === original) continue;
             node.data = repaired;
             if (anchorOffset !== null) {
                 try { selection.collapse(node, repairPunctuation(original.slice(0, anchorOffset)).length); } catch (error) { /* selection is best effort */ }
@@ -327,19 +365,90 @@
         return changed;
     }
 
+    function repairTarget(target) {
+        var tag = target.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT') { repairField(target); return; }
+        var host = target.isContentEditable || (target.ownerDocument && target.ownerDocument.body && target.ownerDocument.body.isContentEditable) ? editableHost(target) : null;
+        if (host) repairEditable(target.ownerDocument, host);
+    }
+
     function handlePunctuationEvent(event) {
         var target = event.target;
         if (!target || target.nodeType !== 1) return;
-        var tag = target.tagName;
-        if (tag === 'TEXTAREA' || tag === 'INPUT') { repairField(target); return; }
-        var doc = target.ownerDocument;
-        if (target.isContentEditable || (doc && doc.body && doc.body.isContentEditable)) repairEditable(doc);
+        repairTarget(target);
+        // The Google control commits a converted word shortly after the key
+        // event, so repeat the check briefly instead of relying on a later key.
+        [60, 250].forEach(function (delay) { window.setTimeout(function () { repairTarget(target); }, delay); });
+    }
+
+    function markPaste(event) {
+        var doc = event.target && event.target.ownerDocument;
+        if (doc) doc.__writeUrduPasteAt = Date.now();
+    }
+
+    // The Google control writes a converted word back with a late, silent
+    // value assignment, so key-event checks can miss it. Wrap the value setter
+    // of fields the user focuses and repair what the control writes, limiting
+    // digit conversion to the short span that actually changed. Only
+    // length-preserving changes are made here: the control tracks the caret by
+    // string length, so punctuation (which shrinks) is repaired from key events.
+    function repairAssignedValue(oldValue, newValue, doc) {
+        var next = String(newValue == null ? '' : newValue);
+        if (!digitsNormalizationActive(doc) || next.search(ARABIC_INDIC_DIGIT) < 0) return next;
+        var previous = String(oldValue == null ? '' : oldValue);
+        var prefix = 0;
+        var limit = Math.min(previous.length, next.length);
+        while (prefix < limit && previous.charCodeAt(prefix) === next.charCodeAt(prefix)) prefix += 1;
+        var suffix = 0;
+        while (suffix < limit - prefix && previous.charCodeAt(previous.length - 1 - suffix) === next.charCodeAt(next.length - 1 - suffix)) suffix += 1;
+        var changed = next.slice(prefix, next.length - suffix);
+        if (!changed || changed.length > 40) return next;
+        return next.slice(0, prefix) + changed.replace(ARABIC_INDIC_DIGIT, function (digit) { return String(digit.charCodeAt(0) - 0x0660); }) + next.slice(next.length - suffix);
+    }
+
+    function wrapFieldValue(field) {
+        if (!field || field.__writeUrduValueWrapped) return;
+        var descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value');
+        if (!descriptor || !descriptor.get || !descriptor.set) return;
+        field.__writeUrduValueWrapped = true;
+        try {
+            Object.defineProperty(field, 'value', {
+                configurable: true,
+                enumerable: descriptor.enumerable,
+                get: function () { return descriptor.get.call(this); },
+                set: function (value) { descriptor.set.call(this, repairAssignedValue(descriptor.get.call(this), value, this.ownerDocument)); }
+            });
+        } catch (error) { field.__writeUrduValueWrapped = false; }
+    }
+
+    function watchEditableMutations(doc) {
+        if (!doc || !doc.body || typeof window.MutationObserver !== 'function') return;
+        var repairing = false;
+        var observer = new window.MutationObserver(function () {
+            if (repairing) return;
+            var selection = doc.getSelection && doc.getSelection();
+            var anchor = selection && selection.anchorNode;
+            var element = anchor && (anchor.nodeType === 1 ? anchor : anchor.parentElement);
+            var host = element && editableHost(element);
+            if (!host) return;
+            repairing = true;
+            try { repairEditable(doc, host); } finally { observer.takeRecords(); repairing = false; }
+        });
+        observer.observe(doc.body, { childList: true, characterData: true, subtree: true });
     }
 
     function bindPunctuationRepair(doc) {
         if (!doc || doc.__writeUrduPunctuationBound) return;
         doc.__writeUrduPunctuationBound = true;
+        doc.addEventListener('focusin', function (event) {
+            var target = event.target;
+            if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) wrapFieldValue(target);
+        }, true);
+        if (doc.activeElement && (doc.activeElement.tagName === 'TEXTAREA' || doc.activeElement.tagName === 'INPUT')) wrapFieldValue(doc.activeElement);
+        if (doc.body) watchEditableMutations(doc);
+        else if (doc.addEventListener) doc.addEventListener('DOMContentLoaded', function () { watchEditableMutations(doc); });
         ['input', 'keyup', 'change'].forEach(function (name) { doc.addEventListener(name, handlePunctuationEvent, true); });
+        ['paste', 'drop'].forEach(function (name) { doc.addEventListener(name, markPaste, true); });
     }
 
     function bindPunctuationRepairToEditors() {
@@ -354,7 +463,7 @@
         return true;
     }
 
-    window.WriteUrduPunctuationRepair = { repair: repairPunctuation };
+    window.WriteUrduPunctuationRepair = { repair: repairPunctuation, normalizeTrailingDigits: normalizeTrailingDigits };
     bindPunctuationRepair(document);
     if (!bindPunctuationRepairToEditors()) {
         var editorWaits = 0;
