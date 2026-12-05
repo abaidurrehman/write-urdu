@@ -342,3 +342,28 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.setTimeout(loadPublishLayer, 0); });
     else window.setTimeout(loadPublishLayer, 0);
 }());
+
+/* Voice typing and passage conversion load once Card Studio is ready, not before it (WU-UXR-002 Slice P1,
+   CARD-UX-029): on a slow phone the editor becomes usable sooner, and both features appear a moment later.
+   Order matters: the voice core, then the shared input layer, then the writer voice controls. */
+(function () {
+    'use strict';
+    var LATE_SCRIPTS = ['/js/batch-transliteration.js', '/js/voice-input-core.js', '/js/unified-urdu-input.js', '/js/writer-voice-input.js'];
+    function loadInOrder(index) {
+        if (index >= LATE_SCRIPTS.length) return;
+        var src = LATE_SCRIPTS[index];
+        if (document.querySelector('script[src="' + src + '"], script[src="' + src.slice(1) + '"]')) { loadInOrder(index + 1); return; }
+        var script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.setAttribute('data-card-studio-late', '');
+        script.onload = script.onerror = function () { loadInOrder(index + 1); };
+        document.body.appendChild(script);
+    }
+    function start() {
+        if (!window.WriteUrduCardStudioApp) return;
+        window.setTimeout(function () { loadInOrder(0); }, 0);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+}());
