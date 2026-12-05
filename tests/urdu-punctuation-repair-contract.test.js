@@ -59,6 +59,18 @@ assert.equal(api.normalizeTrailingDigits('\u06F2\u06F0\u06F2\u06F6 '), '\u06F2\u
 assert.equal(api.normalizeTrailingDigits(''), '', 'empty string is safe');
 assert.equal(api.normalizeTrailingDigits(null), '', 'null is safe');
 
+// Emails, web addresses and @handles stay as typed: conversion pauses when
+// the text before the caret starts one of them.
+assert.equal(typeof api.startsProtectedToken, 'function', 'startsProtectedToken must be exposed');
+assert.equal(api.startsProtectedToken('mera email abc', '@'), true, 'word then @ starts an email');
+assert.equal(api.startsProtectedToken('dekho ', '@'), true, '@ at a word start begins a handle');
+assert.equal(api.startsProtectedToken('site https', ':'), true, 'https: starts a web address');
+assert.equal(api.startsProtectedToken('site http', ':'), true, 'http: starts a web address');
+assert.equal(api.startsProtectedToken('aur www', '.'), true, 'www. starts a web address');
+assert.equal(api.startsProtectedToken('theek hai', '.'), false, 'a sentence-ending full stop does not pause conversion');
+assert.equal(api.startsProtectedToken('waqt', ':'), false, 'a colon after an ordinary word does not pause conversion');
+assert.equal(api.startsProtectedToken('hai', ','), false, 'other keys never pause conversion');
+
 // The vendored library itself must stay untouched by this fix.
 const vendored = fs.readFileSync(path.join(root, 'google_jsapi.js'), 'utf8');
 assert.ok(vendored.includes(QUESTION), 'google_jsapi.js must remain unmodified (protected vendored file)');
