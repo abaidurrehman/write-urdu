@@ -209,3 +209,23 @@ html[dir="rtl"] body footer.wu-footer .wu-footer-bottom{direction:rtl}
 [data-inpage-converter] .adsbygoogle, [data-inpage-converter] .wu-header-ad,
 [contenteditable="true"] .adsbygoogle, [contenteditable="true"] .wu-header-ad
 { display: none !important; }
+
+.wu-skip-link {
+  position: absolute;
+  top: -80px;
+  left: 8px;
+  z-index: 10000;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #0f5132;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.wu-skip-link:focus,
+.wu-skip-link:focus-visible {
+  top: 8px;
+  outline: 3px solid #f2c94c;
+  outline-offset: 2px;
+}
+html[dir="rtl"] .wu-skip-link { left: auto; right: 8px; }

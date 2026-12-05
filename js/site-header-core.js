@@ -55,6 +55,7 @@
     var dictionary = {
         en: {
             brand: 'Write Urdu',
+            skipToContent: 'Skip to main content',
             tagline: 'Write Urdu, simply · English to Urdu typing',
             nav: {
                 home: 'Write Urdu', editor: 'Rich Text Editor', keyboard: 'Urdu Keyboard',
@@ -110,6 +111,7 @@
         },
         ur: {
             brand: 'رائٹ اردو',
+            skipToContent: 'مرکزی مواد پر جائیں',
             tagline: 'آسانی سے اردو لکھیں',
             nav: {
                 home: 'رائٹ اردو', editor: 'رچ ٹیکسٹ ایڈیٹر', keyboard: 'اردو کی بورڈ',
@@ -517,6 +519,26 @@
         });
     }
 
+    // Keyboard and screen-reader users reach the page content without tabbing
+    // through the header. The link is off-screen until focused, so it never
+    // changes layout. Target: main landmark, else the page heading.
+    function renderSkipLink(header) {
+        if (document.querySelector('.wu-skip-link')) return;
+        var target = document.querySelector('main, [role="main"]') || document.querySelector('h1');
+        if (!target) return;
+        var link = document.createElement('a');
+        link.className = 'wu-skip-link';
+        link.href = '#' + (target.id || (target.id = 'wu-main-content'));
+        link.setAttribute('data-wu-i18n-key', 'skipToContent');
+        link.textContent = translation('skipToContent', 'Skip to main content');
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (!target.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: false });
+        });
+        header.parentNode.insertBefore(link, header);
+    }
+
     function applyLocale() {
         document.documentElement.lang = currentLocale;
         document.documentElement.dir = currentLocale === 'ur' ? 'rtl' : 'ltr';
@@ -610,6 +632,7 @@
 
         var wrapper = oldNav.parentElement;
         oldNav.replaceWith(header);
+        renderSkipLink(header);
         if (wrapper && wrapper.children.length === 1 && wrapper.firstElementChild === header) wrapper.classList.add('wu-header-wrapper');
         renderHeaderAd(header);
         loadAds();

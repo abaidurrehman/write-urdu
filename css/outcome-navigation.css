@@ -64,7 +64,7 @@
   body[data-wu-basic-command-toolbar="true"] .wu-basic-command-more-panel{max-width:100%;box-sizing:border-box}
   body[data-wu-basic-command-toolbar="true"] .wu-basic-command-primary{flex:1 1 100%!important;width:100%;min-width:0}
   body[data-wu-basic-command-toolbar="true"] .wu-basic-command--share,
-  body[data-wu-basic-command-toolbar="true"] .wu-basic-command--copy{flex:1 1 0;min-width:0;white-space:nowrap}
+  body[data-wu-basic-command-toolbar="true"] .wu-basic-command--copy{flex:1 1 auto;min-width:min-content;white-space:nowrap}
   body[data-wu-basic-command-toolbar="true"] .wu-basic-command-mode{flex:1 1 100%!important;min-width:0}
   body[data-wu-basic-command-toolbar="true"] .wu-basic-input-mode.input-mode-control,
   body[data-wu-basic-command-toolbar="true"] .wu-basic-input-mode .input-mode-option{min-width:0;max-width:100%}
