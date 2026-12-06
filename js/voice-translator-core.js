@@ -81,11 +81,15 @@
         return 'Translation is unavailable right now. Your transcript is still here.';
     }
 
-    function friendlyVoiceError(category) {
+    function friendlyVoiceError(category, info) {
+        info = info || {};
         if (category === 'permission-denied') return 'Microphone access was blocked. Allow microphone access in your browser settings and try again.';
         if (category === 'audio-capture') return 'No microphone was available. Check your microphone and try again.';
         if (category === 'no-speech') return 'No speech was detected. Try again and begin speaking after Listening appears.';
-        if (category === 'network') return 'Voice recognition could not connect. Check your connection and try again.';
+        if (category === 'network' && info.offline) return 'You’re offline. Voice recognition needs an internet connection. You can still type the source text.';
+        if (category === 'network' && info.repeat) return 'Voice recognition isn’t working in this browser right now. Type the source text instead, or open this page in Chrome or Safari.';
+        if (category === 'network') return 'Your browser couldn’t reach its speech service. Try again, or use Chrome or Safari. Some browsers, such as Brave, don’t support voice recognition.';
+        if (category === 'start-failed' && info.timeout) return 'Voice recognition didn’t start in this browser. Try again, or type the source text.';
         if (category === 'language-not-supported') return 'Voice recognition for this language is not available in this browser.';
         if (category === 'start-failed') return 'Voice recognition could not start yet. Try again.';
         if (category === 'aborted') return 'Voice recognition stopped.';

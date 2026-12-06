@@ -102,8 +102,8 @@
             onInterim: function (text) {
                 interim.textContent = text || '';
             },
-            onError: function (category) {
-                setNotice(core.friendlyVoiceError(category), 'error');
+            onError: function (category, info) {
+                setNotice(core.friendlyVoiceError(category, info), 'error');
                 setStatus('Voice unavailable', 'error');
             },
             onEnd: function () {
