@@ -8,6 +8,25 @@
     // later fails, and it never fires SERVER_UNREACHABLE for those failures.
     // Track request outcomes directly so a failed conversion is not silent.
     var providerUnavailable = false;
+    // English-letter conversion sends each word to Google's typing service.
+    // Say so once, at the moment it first happens, until the writer dismisses it.
+    var PRIVACY_NOTICE_KEY = 'write-urdu:google-typing-notice:v1';
+    var providerUsed = false;
+
+    function privacyNoticeSeen() {
+        try { return window.localStorage.getItem(PRIVACY_NOTICE_KEY) === 'seen'; } catch (error) { return false; }
+    }
+
+    function markPrivacyNoticeSeen() {
+        try { window.localStorage.setItem(PRIVACY_NOTICE_KEY, 'seen'); } catch (error) { /* private browsing */ }
+        rerenderAlerts();
+    }
+
+    function rerenderAlerts() {
+        document.querySelectorAll('[data-input-mode-control]').forEach(function (root) {
+            if (root.dataset.inputModeBound) renderAlert(root, root.dataset.inputMode || readMode(root));
+        });
+    }
     var copy = {
         en: {
             title: 'Input mode',
@@ -18,7 +37,9 @@
             directAlert: 'English-letter conversion is off. Switch back to English letters → Urdu to convert as you type.',
             switchToRoman: 'Turn conversion on',
             unavailableAlert: 'Urdu conversion is not responding, so words are staying in English letters. Your next word will try again.',
-            switchToDirect: 'Type Urdu directly'
+            switchToDirect: 'Type Urdu directly',
+            privacyNotice: 'To convert English letters, each word is sent to Google’s typing service. Type Urdu directly to keep your text on this device.',
+            privacyDismiss: 'Got it'
         },
         ur: {
             title: 'تحریر کا طریقہ',
@@ -29,7 +50,9 @@
             directAlert: 'انگریزی حروف سے اردو میں تبدیلی بند ہے۔ لکھتے وقت تبدیلی کے لیے انگریزی حروف → اردو منتخب کریں۔',
             switchToRoman: 'تبدیلی آن کریں',
             unavailableAlert: 'اردو میں تبدیلی جواب نہیں دے رہی، اس لیے الفاظ انگریزی حروف میں ہی رہ رہے ہیں۔ اگلا لفظ لکھنے پر دوبارہ کوشش ہوگی۔',
-            switchToDirect: 'اردو براہِ راست لکھیں'
+            switchToDirect: 'اردو براہِ راست لکھیں',
+            privacyNotice: 'انگریزی حروف کو اردو میں بدلنے کے لیے ہر لفظ گوگل کی ٹائپنگ سروس کو بھیجا جاتا ہے۔ متن صرف اسی آلے پر رکھنے کے لیے اردو براہِ راست لکھیں۔',
+            privacyDismiss: 'ٹھیک ہے'
         }
     };
 
@@ -128,9 +151,19 @@
         action.type = 'button';
         action.className = 'input-mode-alert-action';
         action.setAttribute('data-input-mode-alert-action', '');
-        action.addEventListener('click', function () { setMode(root, root.dataset.inputMode === 'direct' ? 'roman' : 'direct'); });
+        action.addEventListener('click', function () {
+            if (alert.dataset.inputModeAlertState === 'privacy') markPrivacyNoticeSeen();
+            setMode(root, root.dataset.inputMode === 'direct' ? 'roman' : 'direct');
+        });
+        var dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.className = 'input-mode-alert-action input-mode-alert-dismiss';
+        dismiss.setAttribute('data-input-mode-alert-dismiss', '');
+        dismiss.hidden = true;
+        dismiss.addEventListener('click', markPrivacyNoticeSeen);
         alert.appendChild(message);
         alert.appendChild(action);
+        alert.appendChild(dismiss);
         root.appendChild(alert);
         return alert;
     }
@@ -159,14 +192,18 @@
         var alert = ensureModeAlert(root);
         var alertMessage = alert.querySelector('[data-input-mode-alert-message]');
         var alertAction = alert.querySelector('[data-input-mode-alert-action]');
+        var alertDismiss = alert.querySelector('[data-input-mode-alert-dismiss]');
         var unavailable = mode === 'roman' && providerUnavailable;
-        var hidden = mode !== 'direct' && !unavailable;
-        var message = text(unavailable ? 'unavailableAlert' : 'directAlert');
-        var actionLabel = text(unavailable ? 'switchToDirect' : 'switchToRoman');
-        alert.dataset.inputModeAlertState = mode === 'direct' ? 'direct' : (unavailable ? 'unavailable' : '');
+        var privacy = mode === 'roman' && !unavailable && providerUsed && !privacyNoticeSeen();
+        var hidden = mode !== 'direct' && !unavailable && !privacy;
+        var message = text(unavailable ? 'unavailableAlert' : (privacy ? 'privacyNotice' : 'directAlert'));
+        var actionLabel = text(unavailable || privacy ? 'switchToDirect' : 'switchToRoman');
+        var dismissLabel = text('privacyDismiss');
+        alert.dataset.inputModeAlertState = mode === 'direct' ? 'direct' : (unavailable ? 'unavailable' : (privacy ? 'privacy' : ''));
         var resizes = alert.hidden !== hidden || (!hidden && (
             (alertMessage && alertMessage.textContent !== message) ||
-            (alertAction && alertAction.textContent !== actionLabel)));
+            (alertAction && alertAction.textContent !== actionLabel) ||
+            (alertDismiss && alertDismiss.hidden !== !privacy)));
         if (!resizes) return;
         // Every size change to the alert happens inside the compensated step.
         // A hidden alert keeps its last copy so hiding never resizes it first.
@@ -175,6 +212,7 @@
             if (hidden) return;
             if (alertMessage) alertMessage.textContent = message;
             if (alertAction) alertAction.textContent = actionLabel;
+            if (alertDismiss) { alertDismiss.hidden = !privacy; alertDismiss.textContent = dismissLabel; }
         });
     }
 
@@ -201,11 +239,11 @@
 
     function setProviderAvailability(available) {
         var unavailable = !available;
-        if (providerUnavailable === unavailable) return;
+        var firstUse = available && !providerUsed;
+        if (available) providerUsed = true;
+        if (providerUnavailable === unavailable && !firstUse) return;
         providerUnavailable = unavailable;
-        document.querySelectorAll('[data-input-mode-control]').forEach(function (root) {
-            if (root.dataset.inputModeBound) renderAlert(root, root.dataset.inputMode || readMode(root));
-        });
+        rerenderAlerts();
     }
 
     function watchProviderRequests() {
