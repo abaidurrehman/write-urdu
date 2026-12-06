@@ -38,6 +38,7 @@ module.exports = defineConfig({
     'urdu-wedding-invitation-maker.spec.js',
     'page-integrity.spec.js',
     'transliteration-availability.spec.js',
+    'urdu-typed-output.spec.js',
     'basic-writer-workspace-integrity.spec.js',
     'card-poetry-quality.spec.js',
     'card-bidi-render.spec.js',

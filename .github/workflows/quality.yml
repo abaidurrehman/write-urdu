@@ -97,6 +97,7 @@ jobs:
           tests/urdu-wedding-invitation-maker.spec.js
           tests/page-integrity.spec.js
           tests/transliteration-availability.spec.js
+          tests/urdu-typed-output.spec.js
           tests/basic-writer-workspace-integrity.spec.js
           tests/card-poetry-quality.spec.js
           tests/card-bidi-render.spec.js
