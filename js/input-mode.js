@@ -106,6 +106,9 @@
         var control = currentControl || window.writeUrduTransliterationControl;
         if (!control) return;
         try {
+            // An email, address or @handle is being typed: keep conversion paused
+            // until the token ends (see handleProtectedKeydown).
+            if (mode === 'roman' && pausedControl === control) return;
             if (mode === 'roman' && typeof control.enableTransliteration === 'function') control.enableTransliteration();
             if (mode === 'direct' && typeof control.disableTransliteration === 'function') control.disableTransliteration();
         } catch (error) { /* The optional Google control may be unavailable or still loading. */ }
@@ -343,6 +346,19 @@
         var body = host || doc.body;
         if (!body || !doc.createTreeWalker) return false;
         var digitsOn = digitsNormalizationActive(doc);
+        // The text node that ends at the caret: the anchor itself, or the text
+        // node just before it when the control inserted a new node.
+        var caretNode = null;
+        var caretOffset = 0;
+        if (selection && selection.anchorNode) {
+            var anchorNode = selection.anchorNode;
+            if (anchorNode.nodeType === 3 && selection.anchorOffset > 0) { caretNode = anchorNode; caretOffset = selection.anchorOffset; }
+            else {
+                var before = anchorNode.nodeType === 3 ? anchorNode.previousSibling : anchorNode.childNodes[selection.anchorOffset - 1];
+                while (before && before.nodeType === 1 && before.lastChild) before = before.lastChild;
+                if (before && before.nodeType === 3) { caretNode = before; caretOffset = before.data.length; }
+            }
+        }
         var walker = doc.createTreeWalker(body, 4, null);
         var node;
         var changed = false;
@@ -351,8 +367,8 @@
             var anchored = selection && selection.anchorNode === node;
             var anchorOffset = anchored ? selection.anchorOffset : null;
             var repaired = repairPunctuation(original);
-            if (digitsOn && anchored) {
-                var caret = repairPunctuation(original.slice(0, anchorOffset)).length;
+            if (digitsOn && node === caretNode) {
+                var caret = repairPunctuation(original.slice(0, caretOffset)).length;
                 repaired = normalizeTrailingDigits(repaired.slice(0, caret)) + repaired.slice(caret);
             }
             if (repaired === original) continue;
@@ -424,7 +440,8 @@
     function watchEditableMutations(doc) {
         if (!doc || !doc.body || typeof window.MutationObserver !== 'function') return;
         var repairing = false;
-        var observer = new window.MutationObserver(function () {
+        var observer = null;
+        function run() {
             if (repairing) return;
             var selection = doc.getSelection && doc.getSelection();
             var anchor = selection && selection.anchorNode;
@@ -432,14 +449,102 @@
             var host = element && editableHost(element);
             if (!host) return;
             repairing = true;
-            try { repairEditable(doc, host); } finally { observer.takeRecords(); repairing = false; }
+            try { repairEditable(doc, host); } finally { if (observer) observer.takeRecords(); repairing = false; }
+        }
+        // The control may move the caret after it mutates the text, so check
+        // again once the selection has settled.
+        // Digits: convert exactly the span each mutation changed (length is
+        // preserved, so the caret never moves), wherever the caret is now.
+        function normalizeRecordDigits(records) {
+            records.forEach(function (record) {
+                var nodes = [];
+                if (record.type === 'characterData') nodes.push({ node: record.target, old: record.oldValue });
+                else if (record.addedNodes) record.addedNodes.forEach(function (added) { if (added.nodeType === 3) nodes.push({ node: added, old: '' }); });
+                nodes.forEach(function (item) {
+                    var node = item.node;
+                    if (!node.parentElement || !editableHost(node.parentElement)) return;
+                    var next = repairAssignedValue(item.old, node.data, doc);
+                    if (next === node.data) return;
+                    var selection = doc.getSelection && doc.getSelection();
+                    var offset = selection && selection.anchorNode === node ? selection.anchorOffset : null;
+                    node.data = next;
+                    if (offset !== null) { try { selection.collapse(node, offset); } catch (error) { /* best effort */ } }
+                });
+            });
+        }
+        observer = new window.MutationObserver(function (records) {
+            if (repairing) return;
+            repairing = true;
+            try { normalizeRecordDigits(records); } finally { observer.takeRecords(); repairing = false; }
+            run();
+            window.setTimeout(run, 0);
+            window.setTimeout(run, 60);
         });
-        observer.observe(doc.body, { childList: true, characterData: true, subtree: true });
+        observer.observe(doc.body, { childList: true, characterData: true, characterDataOldValue: true, subtree: true });
+    }
+
+    // Emails, web addresses and @handles must stay as typed. The Google control
+    // converts the word before "@", ":" or "." as soon as that key is pressed,
+    // so pause conversion when the text before the caret starts such a token,
+    // and resume after the next space, Enter or Tab has been handled.
+    var pausedControl = null;
+    var resumeOnKeyup = false;
+
+    function textBeforeCaret(target) {
+        if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') {
+            try { return String(target.value || '').slice(0, target.selectionStart); } catch (error) { return ''; }
+        }
+        var doc = target.ownerDocument;
+        var selection = doc && doc.getSelection && doc.getSelection();
+        if (!selection || !selection.anchorNode || selection.anchorNode.nodeType !== 3) return '';
+        return selection.anchorNode.data.slice(0, selection.anchorOffset);
+    }
+
+    function startsProtectedToken(before, key) {
+        var token = (String(before).match(/[^\s]*$/) || [''])[0];
+        if (key === '@') return /^[A-Za-z0-9._%+-]*$/.test(token);
+        if (key === ':') return /^https?$/i.test(token);
+        if (key === '.') return /^www$/i.test(token);
+        return false;
+    }
+
+    function resumeTransliteration() {
+        var control = pausedControl;
+        pausedControl = null;
+        resumeOnKeyup = false;
+        if (!control) return;
+        var root = document.querySelector('[data-input-mode-control]');
+        if (root && root.dataset.inputMode === 'direct') return;
+        try { control.enableTransliteration(); } catch (error) { /* control unavailable */ }
+    }
+
+    function handleProtectedKeydown(event) {
+        var target = event.target;
+        if (!target || target.nodeType !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+        var key = event.key;
+        if (pausedControl) {
+            if (key === ' ' || key === 'Enter' || key === 'Tab') resumeOnKeyup = true;
+            return;
+        }
+        if (key !== '@' && key !== ':' && key !== '.') return;
+        var control = currentControl || window.writeUrduTransliterationControl || null;
+        if (!control || typeof control.isTransliterationEnabled !== 'function' || typeof control.disableTransliteration !== 'function') return;
+        var enabled = false;
+        try { enabled = control.isTransliterationEnabled(); } catch (error) { enabled = false; }
+        if (!enabled || !startsProtectedToken(textBeforeCaret(target), key)) return;
+        try { control.disableTransliteration(); pausedControl = control; } catch (error) { pausedControl = null; }
+    }
+
+    function handleProtectedKeyup() {
+        if (pausedControl && resumeOnKeyup) window.setTimeout(resumeTransliteration, 0);
     }
 
     function bindPunctuationRepair(doc) {
         if (!doc || doc.__writeUrduPunctuationBound) return;
         doc.__writeUrduPunctuationBound = true;
+        doc.addEventListener('keydown', handleProtectedKeydown, true);
+        doc.addEventListener('keyup', handleProtectedKeyup, true);
+        doc.addEventListener('focusout', function () { if (pausedControl) window.setTimeout(resumeTransliteration, 0); }, true);
         doc.addEventListener('focusin', function (event) {
             var target = event.target;
             if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) wrapFieldValue(target);
@@ -463,7 +568,7 @@
         return true;
     }
 
-    window.WriteUrduPunctuationRepair = { repair: repairPunctuation, normalizeTrailingDigits: normalizeTrailingDigits };
+    window.WriteUrduPunctuationRepair = { repair: repairPunctuation, normalizeTrailingDigits: normalizeTrailingDigits, startsProtectedToken: startsProtectedToken };
     bindPunctuationRepair(document);
     if (!bindPunctuationRepairToEditors()) {
         var editorWaits = 0;
