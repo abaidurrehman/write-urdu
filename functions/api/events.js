@@ -84,7 +84,8 @@ const TOOLS = new Set([
     'basic_editor', 'rich_editor', 'urdu_keyboard', 'card_studio', 'stylish_text',
     'name_art', 'whatsapp_status', 'instagram_post', 'invoice_generator', 'qr_generator',
     'public_share', 'voice_typing', 'content', 'community_writing', 'card_gallery', 'urdu_cards',
-    'wedding_invitation'
+    'wedding_invitation', 'typing_practice', 'inpage_converter', 'image_to_text', 'text_cleaner',
+    'bill_generator', 'roman_converter'
 ]);
 
 const FORMATS = new Set([

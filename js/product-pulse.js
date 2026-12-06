@@ -15,6 +15,16 @@
     invoice_generator: 'Invoice Generator',
     qr_generator: 'QR Generator',
     public_share: 'Public share page',
+    voice_typing: 'Voice Typing',
+    card_gallery: 'Card Gallery',
+    urdu_cards: 'Ready-made cards',
+    wedding_invitation: 'Wedding invitation',
+    typing_practice: 'Typing Practice',
+    inpage_converter: 'InPage converter',
+    image_to_text: 'Image to Text',
+    text_cleaner: 'Text Cleaner',
+    bill_generator: 'Bill Generator',
+    roman_converter: 'Roman Urdu converter',
     content: 'Content page'
   };
 
