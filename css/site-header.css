@@ -229,3 +229,31 @@ html[dir="rtl"] body footer.wu-footer .wu-footer-bottom{direction:rtl}
   outline-offset: 2px;
 }
 html[dir="rtl"] .wu-skip-link { left: auto; right: 8px; }
+
+/* Mobile-only shortcut from a tool's introduction to its first control.
+   A plain anchor: it scrolls the control into view, and when the target is a
+   form field the browser focuses it, only because the writer tapped it.
+   Nothing is focused on load. Never shown on wider screens. */
+.wu-mobile-jump { display: none; }
+@media (max-width: 767px) {
+  .wu-mobile-jump {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    margin: 12px 0 4px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #117a43;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .wu-mobile-jump:hover,
+  .wu-mobile-jump:focus-visible { background: #0d5331; color: #fff; outline: 3px solid #f2c94c; outline-offset: 2px; }
+  #qrType, #voice-control-title, #practice-workspace-title, #cleanerSource, #nameArtText { scroll-margin-top: 88px; }
+}

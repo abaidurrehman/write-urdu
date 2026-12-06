@@ -176,6 +176,7 @@ module.exports = {
         'tools.urdu-voice-typing.controlTitle': 'اردو میں بولنا شروع کریں',
         'tools.urdu-voice-typing.controlCopy': 'بٹن دبائیں، پوچھے جانے پر مائیک تک رسائی کی اجازت دیں اور بولنا شروع کریں۔',
         'tools.urdu-voice-typing.startButton': 'آواز سے ٹائپنگ شروع کریں',
+        'tools.urdu-voice-typing.mobileJump': 'ابھی اردو بولیں',
         'tools.urdu-voice-typing.stopButton': 'سننا بند کریں',
         'tools.urdu-voice-typing.transcriptLabel': 'آپ کی اردو تحریر',
         'tools.urdu-voice-typing.transcriptHelper': 'مکمل طور پر قابلِ ترمیم',
