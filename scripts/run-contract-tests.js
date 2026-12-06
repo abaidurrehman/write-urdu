@@ -151,6 +151,8 @@ const tests = [
   'tests/page-integrity-contract.test.js',
   'tests/transliteration-availability-contract.test.js',
   'tests/mobile-a11y-contract.test.js',
+  'tests/trust-hygiene-contract.test.js',
+  'tests/urdu-punctuation-repair-contract.test.js',
   'tests/basic-writer-workspace-integrity-contract.test.js',
   'tests/card-text-fit-contract.test.js',
   'tests/card-bidi-render-contract.test.js',
