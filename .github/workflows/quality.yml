@@ -85,6 +85,7 @@ jobs:
           tests/card-studio-background-collection.spec.js
           tests/wedding-invitation-render-adapter.spec.js
           tests/whatsapp-status-discovery.spec.js
+          tests/whatsapp-status-mobile-order.spec.js
           tests/seo-acquisition.spec.js
           tests/roman-urdu-converter.spec.js
           tests/urdu-keyboard-reference.spec.js

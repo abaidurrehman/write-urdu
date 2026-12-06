@@ -5,6 +5,52 @@
     if (!root) return;
 
     var mode = root.getAttribute('data-social-direct-workspace');
+
+    // WU-UXR-002 Slice O, WhatsApp Status maker only (D-UX2-1, 2026-12-06).
+    // On phones the ready-made status browser and the format switcher pushed
+    // the text box about four screens down. Put the writing workspace first on
+    // phones by moving it in the DOM (not CSS order), so keyboard and
+    // screen-reader order match what is seen. Desktop keeps its order.
+    function placeWorkspaceFirstOnPhones(workspace) {
+        var main = workspace.parentNode;
+        if (!main || typeof window.matchMedia !== 'function') return;
+        var phone = window.matchMedia('(max-width: 767px)');
+        function child(selector) {
+            for (var node = main.firstElementChild; node; node = node.nextElementSibling) {
+                if (node.matches(selector)) return node;
+            }
+            return null;
+        }
+        function before(a, b) {
+            return Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+        }
+        function apply() {
+            var discovery = child('[data-whatsapp-status-discovery]');
+            var formats = child('[data-create-format-continuity]');
+            if (phone.matches) {
+                var first = [discovery, formats].filter(function (node) { return node && before(node, workspace); })[0];
+                if (first) main.insertBefore(workspace, first);
+                workspace.setAttribute('data-wu-phone-order', 'workspace-first');
+            } else {
+                // Desktop order: browser, format switcher, workspace, guidance.
+                var guidance = child('.social-maker-guidance');
+                if (workspace.getAttribute('data-wu-phone-order') && guidance) main.insertBefore(workspace, guidance);
+                workspace.removeAttribute('data-wu-phone-order');
+            }
+        }
+        apply();
+        if (typeof phone.addEventListener === 'function') phone.addEventListener('change', apply);
+        else if (typeof phone.addListener === 'function') phone.addListener(apply);
+        // The format switcher is inserted later, just before the workspace.
+        if (typeof MutationObserver === 'function') {
+            var observer = new MutationObserver(function () { if (phone.matches) apply(); });
+            observer.observe(main, { childList: true });
+            window.setTimeout(function () { observer.disconnect(); }, 15000);
+        }
+    }
+
+    if (mode === 'whatsapp') placeWorkspaceFirstOnPhones(root);
+
     var social = window.WriteUrduSocialMaker;
     var core = window.WriteUrduCardStudio;
     var titleMeta = document.querySelector('meta[property="og:title"]');
