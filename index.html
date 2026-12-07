@@ -521,6 +521,7 @@
     (function () {
         var PICKER_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-colorpicker/3.2.0/css/bootstrap-colorpicker.css';
         var PICKER_JS = 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-colorpicker/3.2.0/js/bootstrap-colorpicker.js';
+        var BOOTSTRAP_JS = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js';
         var requested = false;
 
         function initColourPicker() {
@@ -542,9 +543,21 @@
             css.crossOrigin = 'anonymous';
             css.integrity = 'sha512-XLInoY7BRabO37CGsZjuNbQgIUq/XJAoP4iNGSjHpYt5JRGl4DYrPwjMcGhyBi+NZgocGJhRW3cTaQ1d8ecEig==';
             document.head.appendChild(css);
+            // The picker opens in a Bootstrap popover, so Bootstrap JS (the bundle,
+            // which includes Popper) loads first, then the picker itself.
+            loadScriptsInOrder([
+                { src: BOOTSTRAP_JS },
+                { src: PICKER_JS }
+            ], initColourPicker);
+        }
+
+        function loadScriptsInOrder(scripts, done) {
+            if (!scripts.length) { done(); return; }
+            var next = scripts[0];
             var script = document.createElement('script');
-            script.src = PICKER_JS;
-            script.onload = initColourPicker;
+            script.src = next.src;
+            if (next.integrity) { script.integrity = next.integrity; script.crossOrigin = 'anonymous'; }
+            script.onload = function () { loadScriptsInOrder(scripts.slice(1), done); };
             document.head.appendChild(script);
         }
 
