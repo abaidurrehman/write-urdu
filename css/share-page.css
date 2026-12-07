@@ -6,3 +6,14 @@
 .share-menu-whatsapp{border-color:#1f9d55;background:#e9f8ef;color:#0f6b38}
 .share-menu-facebook{border-color:#c5d3ee;background:#f1f5fd;color:#244a8f}
 .share-menu-item:focus-visible{outline:3px solid #176b45;outline-offset:2px}
+
+/* "Show QR code" for a public link (js/share-link-qr.js). */
+.wu-share-qr { margin: 12px 0 4px; padding: 14px; border: 1px solid #d4e2d9; border-radius: 12px; background: #fff; text-align: center; }
+.wu-share-qr[hidden] { display: none !important; }
+.wu-share-qr-code { display: block; width: min(240px, 100%); height: auto; margin: 0 auto 10px; image-rendering: pixelated; }
+.wu-share-qr-caption { margin: 0 0 10px; color: #43584d; font-size: .86rem; line-height: 1.5; }
+.wu-share-qr-status { min-height: 1em; margin: 6px 0 0; color: #43584d; font-size: .82rem; }
+.wu-share-qr-status:empty { display: none; }
+.wu-share-qr-download[hidden] { display: none !important; }
+[data-wu-share-qr-download][hidden] { display: none !important; }
+.share-actions > .wu-share-qr { grid-column: 1 / -1; }

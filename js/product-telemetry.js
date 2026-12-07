@@ -59,7 +59,13 @@
             '/urdu-invoice-generator': 'invoice_generator',
             '/qr-code-generator': 'qr_generator',
             '/urdu-wedding-invitation-maker': 'wedding_invitation',
-            '/tools/urdu-voice-typing': 'voice_typing'
+            '/tools/urdu-voice-typing': 'voice_typing',
+            '/urdu-typing-practice': 'typing_practice',
+            '/tools/inpage-unicode-converter': 'inpage_converter',
+            '/urdu-ocr': 'image_to_text',
+            '/urdu-text-cleaner': 'text_cleaner',
+            '/urdu-bill-generator': 'bill_generator',
+            '/roman-urdu-transliteration': 'roman_converter'
         };
         return tools[path] || 'content';
     }

@@ -33,9 +33,59 @@
         var active = false;
         var destroyed = false;
         var processedFinalResults = [];
+        // A 'network' error has two common causes: the device is offline, or
+        // the browser exposes recognition without a working speech service
+        // (Brave, plain Chromium builds, some Android WebViews), where every
+        // retry fails. Report which, and whether it keeps happening, so the UI
+        // can stop asking the writer to try again.
+        var consecutiveNetworkErrors = 0;
+        // Some of those browsers never fire start or error at all. Release the
+        // UI if a start produces no response.
+        var START_TIMEOUT_MS = Number(options.startTimeoutMs) > 0 ? Number(options.startTimeoutMs) : 8000;
+        var startWatchdog = null;
 
-        function call(name, value) {
-            if (typeof options[name] === 'function') options[name](value);
+        function call(name, value, extra) {
+            if (typeof options[name] === 'function') options[name](value, extra);
+        }
+
+        function isOffline() {
+            var nav = host && host.navigator;
+            return Boolean(nav && nav.onLine === false);
+        }
+
+        function errorInfo(category, timeout) {
+            return {
+                offline: category === 'network' && isOffline(),
+                repeat: category === 'network' && consecutiveNetworkErrors >= 2,
+                timeout: Boolean(timeout)
+            };
+        }
+
+        function clearStartWatchdog() {
+            if (startWatchdog === null) return;
+            var clear = host && typeof host.clearTimeout === 'function' ? host.clearTimeout.bind(host) : (typeof clearTimeout === 'function' ? clearTimeout : null);
+            if (clear) clear(startWatchdog);
+            startWatchdog = null;
+        }
+
+        function armStartWatchdog() {
+            clearStartWatchdog();
+            var schedule = host && typeof host.setTimeout === 'function' ? host.setTimeout.bind(host) : (typeof setTimeout === 'function' ? setTimeout : null);
+            if (!schedule) return;
+            startWatchdog = schedule(function () {
+                startWatchdog = null;
+                if (destroyed || !active) return;
+                var stale = recognition;
+                active = false;
+                recognition = null;
+                if (stale) {
+                    stale.onstart = stale.onaudiostart = stale.onspeechstart = stale.onresult = stale.onerror = stale.onend = null;
+                    try { stale.abort(); } catch (error) { /* already stopped */ }
+                }
+                call('onError', 'start-failed', errorInfo('start-failed', true));
+                setState('ended');
+                call('onEnd');
+            }, START_TIMEOUT_MS);
         }
 
         function setState(state) {
@@ -53,6 +103,7 @@
                 if (result.isFinal) {
                     if (processedFinalResults.indexOf(result) >= 0) continue;
                     processedFinalResults.push(result);
+                    consecutiveNetworkErrors = 0;
                     call('onFinal', phrase);
                 } else {
                     interim += (interim ? ' ' : '') + phrase.trim();
@@ -70,6 +121,7 @@
             instance.maxAlternatives = 1;
             instance.onstart = function () {
                 if (destroyed) return;
+                clearStartWatchdog();
                 active = true;
                 setState('listening');
                 call('onStart');
@@ -79,10 +131,14 @@
             instance.onresult = handleResult;
             instance.onerror = function (event) {
                 if (destroyed) return;
-                call('onError', errorCategory(event && event.error));
+                clearStartWatchdog();
+                var category = errorCategory(event && event.error);
+                if (category === 'network') consecutiveNetworkErrors += 1;
+                call('onError', category, errorInfo(category, false));
             };
             instance.onend = function () {
                 if (destroyed) return;
+                clearStartWatchdog();
                 active = false;
                 call('onInterim', '');
                 setState('ended');
@@ -99,11 +155,13 @@
             active = true;
             setState('starting');
             try {
+                armStartWatchdog();
                 recognition.start();
                 return true;
             } catch (error) {
+                clearStartWatchdog();
                 active = false;
-                call('onError', 'start-failed');
+                call('onError', 'start-failed', errorInfo('start-failed', false));
                 setState('ended');
                 call('onEnd');
                 return false;
@@ -141,6 +199,7 @@
 
         function destroy() {
             if (destroyed) return;
+            clearStartWatchdog();
             if (active) abort();
             destroyed = true;
             if (documentRef && typeof documentRef.removeEventListener === 'function') documentRef.removeEventListener('visibilitychange', handleVisibilityChange);

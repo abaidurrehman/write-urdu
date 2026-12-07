@@ -252,6 +252,106 @@ assert.equal(voice.errorCategory('service-not-allowed'), 'permission-denied');
 assert.equal(voice.errorCategory('aborted'), 'aborted');
 assert.equal(voice.errorCategory('unexpected-browser-value'), 'unknown');
 
+
+// --- Network errors carry honest context; a silent start is not left hanging ---
+{
+  const { Recognition, state } = recognitionDouble();
+  const env = fakeEnvironment(Recognition);
+  env.host.navigator = { onLine: true };
+  const errors = [];
+  const ends = [];
+  const core = voice.create({ host: env.host, onError: (category, info) => errors.push({ category, info }), onEnd: () => ends.push(1), onFinal: () => {} });
+  core.start();
+  state.instances[0].error('network');
+  assert.deepEqual(errors[0], { category: 'network', info: { offline: false, repeat: false, timeout: false } }, 'first online network error: browser speech service, not a repeat');
+  state.instances[0].onend();
+  core.start();
+  state.instances[0].error('network');
+  assert.equal(errors[1].info.repeat, true, 'a second network error in a row is reported as a repeat');
+  state.instances[0].onend();
+  core.start();
+  state.instances[0].result([result('کام کر رہا ہے', true)]);
+  core.stop();
+  core.start();
+  state.instances[0].error('network');
+  assert.equal(errors[2].info.repeat, false, 'recognised speech resets the repeat count');
+  env.host.navigator.onLine = false;
+  state.instances[0].onend();
+  core.start();
+  state.instances[0].error('network');
+  assert.equal(errors[3].info.offline, true, 'an offline browser is reported as offline');
+  core.destroy();
+}
+{
+  const timers = [];
+  const cleared = [];
+  class SilentRecognition {
+    start() {}
+    stop() {}
+    abort() {}
+  }
+  const env = fakeEnvironment(SilentRecognition);
+  env.host.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+  env.host.clearTimeout = (id) => cleared.push(id);
+  const errors = [];
+  const states = [];
+  let ended = 0;
+  const core = voice.create({ host: env.host, onError: (category, info) => errors.push({ category, info }), onState: (s) => states.push(s), onEnd: () => { ended += 1; } });
+  assert.equal(core.start(), true);
+  assert.equal(timers.length, 1, 'starting schedules a start watchdog');
+  assert.ok(timers[0].ms >= 5000 && timers[0].ms <= 10000, 'watchdog waits several seconds, not instantly');
+  timers[0].fn();
+  assert.equal(errors.length, 1, 'a start with no response is reported once');
+  assert.equal(errors[0].category, 'start-failed');
+  assert.equal(errors[0].info.timeout, true);
+  assert.equal(ended, 1, 'the UI is released after a silent start');
+  assert.equal(core.isActive(), false);
+  assert.equal(core.start(), true, 'the writer can try again after a silent start');
+  core.destroy();
+}
+{
+  // A normal start clears the watchdog.
+  const timers = [];
+  const cleared = [];
+  const { Recognition } = recognitionDouble();
+  const env = fakeEnvironment(Recognition);
+  env.host.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+  env.host.clearTimeout = (id) => cleared.push(id);
+  const errors = [];
+  const core = voice.create({ host: env.host, onError: (category) => errors.push(category) });
+  core.start();
+  assert.deepEqual(cleared, [1], 'onstart clears the watchdog');
+  core.destroy();
+}
+{
+  // Writers show offline, service and repeat guidance in English and Urdu.
+  const { Recognition, state } = recognitionDouble();
+  const env = fakeEnvironment(Recognition);
+  env.host.navigator = { onLine: true };
+  const el = () => ({ textContent: '', hidden: false, disabled: false, attrs: {}, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(n, h) { this.listeners[n] = h; }, removeEventListener(n) { delete this.listeners[n]; }, click() { if (this.listeners.click) this.listeners.click(); } });
+  const elements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el() };
+  let currentLocale = 'en';
+  const controller = unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(fakeTarget('')), host: env.host, document: env.document, Recognition, elements, locale: () => currentLocale });
+  elements.startButton.click();
+  state.instances[0].error('network');
+  assert.match(elements.notice.textContent, /speech service/, 'online network error explains the browser speech service');
+  assert.match(elements.notice.textContent, /Brave/, 'names a known browser without speech support');
+  state.instances[0].onend();
+  elements.startButton.click();
+  state.instances[0].error('network');
+  assert.match(elements.notice.textContent, /English letters/, 'a repeat leads with the typing alternative');
+  assert.doesNotMatch(elements.notice.textContent, /^Try again/, 'a repeat does not lead with try again');
+  state.instances[0].onend();
+  env.host.navigator.onLine = false;
+  elements.startButton.click();
+  state.instances[0].error('network');
+  assert.match(elements.notice.textContent, /offline/i, 'offline is named as offline');
+  currentLocale = 'ur';
+  controller.refreshLocale();
+  assert.match(elements.notice.textContent, /آف لائن/, 'offline guidance has Urdu copy');
+  controller.destroy();
+}
+
 const root = path.join(__dirname, '..');
 const coreSource = fs.readFileSync(path.join(root, 'js', 'voice-input-core.js'), 'utf8');
 const adapterSource = fs.readFileSync(path.join(root, 'js', 'unified-urdu-input.js'), 'utf8');

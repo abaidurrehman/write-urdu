@@ -98,6 +98,8 @@ jobs:
           tests/urdu-wedding-invitation-maker.spec.js
           tests/page-integrity.spec.js
           tests/transliteration-availability.spec.js
+          tests/rich-arrival-telemetry.spec.js
+          tests/mobile-tool-entry.spec.js
           tests/urdu-typed-output.spec.js
           tests/basic-writer-workspace-integrity.spec.js
           tests/card-poetry-quality.spec.js
@@ -108,6 +110,7 @@ jobs:
           tests/card-attribution-quality.spec.js
           tests/curated-share-consent.spec.js
           tests/card-share-sheet.spec.js
+          tests/share-link-qr.spec.js
           tests/card-studio-speed.spec.js
           tests/share-edit-design.spec.js
           tests/card-emphasis.spec.js
