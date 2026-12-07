@@ -73,6 +73,21 @@
 }
 .input-mode-alert-action:hover,
 .input-mode-alert-action:focus-visible { background: #0d5331; outline: 0; box-shadow: 0 0 0 2px rgba(23,114,69,.15); }
+/* The one-time Google typing notice is information, not a warning. */
+.input-mode-alert[data-input-mode-alert-state="privacy"] { border-color: #b9d8c6; color: #29483a; background: #f1f8f4; font-weight: 600; }
+.input-mode-alert-dismiss { color: #177245; background: #fff; }
+.input-mode-alert-dismiss:hover,
+.input-mode-alert-dismiss:focus-visible { color: #fff; }
+.input-mode-alert-dismiss[hidden] { display: none !important; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] { flex-wrap: wrap; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] [data-input-mode-alert-message] { flex: 1 1 260px; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] .input-mode-alert-action { width: auto; min-height: 36px; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] [data-input-mode-alert-action] { color: #177245; background: #fff; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] [data-input-mode-alert-action]:hover,
+.input-mode-alert[data-input-mode-alert-state="privacy"] [data-input-mode-alert-action]:focus-visible { color: #fff; background: #0d5331; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] .input-mode-alert-dismiss { color: #fff; background: #177245; }
+.input-mode-alert[data-input-mode-alert-state="privacy"] .input-mode-alert-dismiss:hover,
+.input-mode-alert[data-input-mode-alert-state="privacy"] .input-mode-alert-dismiss:focus-visible { background: #0d5331; }
 .editor-chrome .input-mode-control {
     flex: 1 1 auto;
     min-width: 250px;
@@ -143,6 +158,9 @@
     }
     .input-mode-alert { align-items: flex-start; flex-direction: column; }
     .input-mode-alert-action { width: 100%; min-height: 44px; }
+    .input-mode-alert[data-input-mode-alert-state="privacy"] { flex-direction: row; align-items: center; }
+    .input-mode-alert[data-input-mode-alert-state="privacy"] [data-input-mode-alert-message] { flex: 1 1 100%; }
+    .input-mode-alert[data-input-mode-alert-state="privacy"] .input-mode-alert-action { flex: 1 1 0; width: auto; min-height: 44px; }
     .batch-transliteration-panel { grid-template-columns: 1fr; }
     .batch-transliteration-panel button { grid-column: 1; grid-row: auto; width: 100%; min-height: 44px; }
 }

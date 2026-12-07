@@ -371,6 +371,24 @@
     }
   }
 
+
+  // "Show QR code" beside Copy link: lets the writer print a scannable code
+  // for this public link. The module and QR library load only on demand.
+  function attachShareQr(node, url, tool) {
+    var anchor = node && node.querySelector('[data-wu-share-copy]');
+    if (!anchor || !url) return;
+    function go() { if (root.WriteUrduShareLinkQr) root.WriteUrduShareLinkQr.attach(anchor, url, { tool: tool }); }
+    if (root.WriteUrduShareLinkQr) { go(); return; }
+    var doc = anchor.ownerDocument;
+    var script = doc.querySelector('script[src="/js/share-link-qr.js"]');
+    if (!script) {
+      script = doc.createElement('script');
+      script.src = '/js/share-link-qr.js';
+      doc.head.appendChild(script);
+    }
+    script.addEventListener('load', go, { once: true });
+  }
+
   function successDialog(result, reused) {
     var node = openDialog('<div class="wu-share-dialog-shell"><div class="wu-share-success-mark" aria-hidden="true">✓</div><div class="wu-share-dialog-head"><div><h2>Your Write Urdu link is ready</h2><p>' + (reused ? 'This writing already has a public link from this browser.' : 'Share this short link instead of sending raw text.') + '</p></div><button class="wu-share-dialog-close" type="button" aria-label="Close" data-wu-share-close>×</button></div><div class="wu-share-url"><input type="text" readonly aria-label="Published Write Urdu link" data-wu-share-url><button type="button" data-wu-share-copy>Copy link</button></div><p class="wu-share-small">The public page is an immutable snapshot. Editing this writer will not change the published link.</p><div class="wu-share-dialog-actions"><button class="danger" type="button" data-wu-share-delete>Delete link</button><a data-wu-share-open target="_blank" rel="noopener">Open public page</a><button class="primary" type="button" data-wu-share-native>Share link</button></div></div>');
     var input = node.querySelector('[data-wu-share-url]');
@@ -382,6 +400,7 @@
       copyText(result.url).then(function () { toast('Write Urdu link copied.'); });
     });
     node.querySelector('[data-wu-share-native]').addEventListener('click', function () { sharePublicLink(result.url); });
+    attachShareQr(node, result.url, 'basic_editor');
     node.querySelector('[data-wu-share-delete]').addEventListener('click', function () {
       if (!root.confirm('Delete this published Write Urdu link? Your local writing will remain here.')) return;
       deleteShare(result);

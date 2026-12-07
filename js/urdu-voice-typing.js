@@ -52,6 +52,10 @@
         'no-mic': { en: 'No microphone was available. Check your microphone and try again.', ur: 'کوئی مائیک دستیاب نہیں تھا۔ اپنا مائیک چیک کر کے دوبارہ کوشش کریں۔' },
         'no-speech-heard': { en: 'I did not hear any speech. Try again and start speaking after Listening appears.', ur: 'کوئی آواز سنائی نہیں دی۔ دوبارہ کوشش کریں اور ‘سن رہا ہے’ ظاہر ہونے کے بعد بولنا شروع کریں۔' },
         'network-error': { en: 'Voice typing could not connect. Check your internet connection and try again.', ur: 'آواز سے ٹائپنگ منسلک نہیں ہو سکی۔ اپنا انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔' },
+        'network-offline': { en: 'You’re offline. Voice typing needs an internet connection. You can still type Urdu with English letters in WriteUrdu.', ur: 'آپ آف لائن ہیں۔ آواز سے ٹائپنگ کے لیے انٹرنیٹ کنکشن ضروری ہے۔ آپ رائٹ اردو میں انگریزی حروف سے اردو لکھ سکتے ہیں۔' },
+        'network-service': { en: 'Your browser couldn’t reach its speech service. Try again, or use Chrome or Safari. Some browsers, such as Brave, don’t support voice typing.', ur: 'آپ کا براؤزر آواز پہچاننے کی سروس سے رابطہ نہیں کر سکا۔ دوبارہ کوشش کریں، یا کروم یا سفاری استعمال کریں۔ کچھ براؤزر، جیسے بریو، آواز سے ٹائپنگ کی سہولت نہیں دیتے۔' },
+        'network-repeat': { en: 'Voice typing isn’t working in this browser right now. Type Urdu with English letters in WriteUrdu instead, or open this page in Chrome or Safari.', ur: 'اس وقت اس براؤزر میں آواز سے ٹائپنگ کام نہیں کر رہی۔ اس کے بجائے رائٹ اردو میں انگریزی حروف سے اردو لکھیں، یا یہ صفحہ کروم یا سفاری میں کھولیں۔' },
+        'start-timeout': { en: 'Voice typing didn’t start in this browser. Try again, or type Urdu with English letters in WriteUrdu.', ur: 'اس براؤزر میں آواز سے ٹائپنگ شروع نہیں ہوئی۔ دوبارہ کوشش کریں، یا رائٹ اردو میں انگریزی حروف سے اردو لکھیں۔' },
         'lang-not-supported': { en: 'Urdu voice typing is not available in this browser.', ur: 'اس براؤزر میں اردو آواز سے ٹائپنگ دستیاب نہیں۔' },
         aborted: { en: 'Voice typing stopped.', ur: 'آواز سے ٹائپنگ رک گئی۔' },
         'generic-error': { en: 'Voice typing could not continue. You can still type Urdu normally in WriteUrdu.', ur: 'آواز سے ٹائپنگ جاری نہیں رہ سکی۔ آپ اب بھی رائٹ اردو میں معمول کے مطابق اردو ٹائپ کر سکتے ہیں۔' },
@@ -145,14 +149,15 @@
         }
     }
 
-    function friendlyErrorKey(category) {
+    function friendlyErrorKey(category, info) {
+        info = info || {};
         if (category === 'permission-denied') return 'mic-blocked';
         if (category === 'audio-capture') return 'no-mic';
         if (category === 'no-speech') return 'no-speech-heard';
-        if (category === 'network') return 'network-error';
+        if (category === 'network') return info.offline ? 'network-offline' : (info.repeat ? 'network-repeat' : 'network-service');
         if (category === 'language-not-supported') return 'lang-not-supported';
         if (category === 'aborted') return 'aborted';
-        if (category === 'start-failed') return 'could-not-start-yet';
+        if (category === 'start-failed') return info.timeout ? 'start-timeout' : 'could-not-start-yet';
         return 'generic-error';
     }
 
@@ -191,12 +196,12 @@
             interim.textContent = listening ? t('listening-ellipsis') : '';
             refreshActions();
         },
-        onError: function (category) {
+        onError: function (category, info) {
             if (category === 'aborted') {
                 setStatus(hasText() ? 'text-ready' : 'ready');
                 return;
             }
-            setNotice(friendlyErrorKey(category), 'error');
+            setNotice(friendlyErrorKey(category, info), 'error');
             setStatus(errorState(category));
         },
         onEnd: function () {
