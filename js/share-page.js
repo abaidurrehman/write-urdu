@@ -287,6 +287,14 @@
 
     var copy = q('[data-share-copy]');
     if (copy) copy.addEventListener('click', copyLink);
+    // Print a scannable code for this card (posters, notices, invitations).
+    if (copy && window.WriteUrduShareLinkQr) {
+      window.WriteUrduShareLinkQr.attach(copy, publicUrl(), {
+        buttonClass: 'share-button quiet',
+        filename: 'write-urdu-card-qr.png',
+        onDownload: function () { track('share_clicked', { success: true }); }
+      });
+    }
 
     var copyUrdu = q('[data-share-copy-text]');
     if (copyUrdu) copyUrdu.addEventListener('click', copyText);

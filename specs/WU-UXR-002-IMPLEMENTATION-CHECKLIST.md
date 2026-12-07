@@ -257,6 +257,8 @@ before marking content final. Standard validation + harness p4/p8. Update checkl
 ```
 
 ## Slice O 🔒 — Mobile hierarchy (CARD-UX-001, 005, 008) — gated by D-UX2-1
+
+> 2026-12-06: D-UX2-1 approved narrowly for the WhatsApp Status maker only (see spec §7). Sub-slice `claude/wu-uxr-002o-whatsapp-mobile`: workspace first on phones. The full Slice O below stays locked for Card Studio and Instagram.
 - [ ] D-UX2-1 approved with Slice-1 gate evidence
 - [ ] Sticky preview, Format switcher in Format step, sticky finish row + ⋯ More
 - [ ] `card-studio-mobile-hierarchy.spec.js`; real-device keyboard check

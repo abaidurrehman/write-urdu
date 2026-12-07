@@ -210,10 +210,33 @@
         window.WriteUrduTelemetry.trackContinuationPath(stage, window.WriteUrduWorkspaceHandoff.telemetryDetail(envelope));
     }
 
+    // The handoff module loads asynchronously on this page (see
+    // ensureCoreContinuityForRich). Without it the import still works through
+    // the legacy key, but the continuation path has no envelope, so arrivals
+    // were never counted and the v2 handoff was left behind. Wait briefly for
+    // it, then attach the v2 envelope (same text) or one built from legacy.
+    var HANDOFF_WAIT_ATTEMPTS = 40;
+    function attachRichEnvelope(incoming) {
+        var handoff = window.WriteUrduWorkspaceHandoff;
+        if (!handoff || incoming.__wuEnvelope) return;
+        var envelope = typeof handoff.peek === 'function' ? handoff.peek('rich-editor') : null;
+        if (envelope && envelope.payload && envelope.payload.kind === 'plain-text' && String(envelope.payload.text || '').trim() === String(incoming.text || '').trim()) {
+            incoming.__wuEnvelope = envelope;
+            incoming.__wuPendingV2 = true;
+        } else if (typeof handoff.fromLegacy === 'function') {
+            incoming.__wuEnvelope = handoff.fromLegacy('rich-editor', incoming);
+        }
+    }
+
     function waitForRichEditor(incoming, html, attempt) {
         attempt = attempt || 0;
         var editor = window.tinymce && window.tinymce.get && window.tinymce.get('basic-example');
+        if (editor && editor.initialized && !window.WriteUrduWorkspaceHandoff && attempt < HANDOFF_WAIT_ATTEMPTS) {
+            window.setTimeout(function () { waitForRichEditor(incoming, html, attempt + 1); }, 50);
+            return;
+        }
         if (editor && editor.initialized) {
+            attachRichEnvelope(incoming);
             if (incoming.__wuEnvelope) continuationPath('destination_ready', incoming.__wuEnvelope);
             var currentText = String(editor.getContent({ format: 'text' }) || '').trim();
             if (currentText && currentText !== incoming.text.trim()) {

@@ -443,6 +443,24 @@
     }
   }
 
+
+  // "Show QR code" beside Copy link: lets the writer print a scannable code
+  // for this public link. The module and QR library load only on demand.
+  function attachShareQr(node, url, tool) {
+    var anchor = node && node.querySelector('[data-wu-share-copy]');
+    if (!anchor || !url) return;
+    function go() { if (window.WriteUrduShareLinkQr) window.WriteUrduShareLinkQr.attach(anchor, url, { tool: tool }); }
+    if (window.WriteUrduShareLinkQr) { go(); return; }
+    var doc = anchor.ownerDocument;
+    var script = doc.querySelector('script[src="/js/share-link-qr.js"]');
+    if (!script) {
+      script = doc.createElement('script');
+      script.src = '/js/share-link-qr.js';
+      doc.head.appendChild(script);
+    }
+    script.addEventListener('load', go, { once: true });
+  }
+
   function successDialog(result) {
     var node = openDialog('<div class="wu-share-dialog-shell"><div class="wu-share-success-mark" aria-hidden="true">✓</div><div class="wu-share-dialog-head"><div><h2>' + pt('successTitle') + '</h2><p>' + pt('successIntro') + '</p></div><button class="wu-share-dialog-close" type="button" aria-label="' + pt('close') + '" data-wu-share-close>×</button></div><div class="wu-share-url"><input type="text" readonly dir="ltr" aria-label="' + pt('linkLabel') + '" data-wu-share-url></div><div class="wu-share-social" role="group" aria-label="' + pt('sendLabel') + '"><a class="wu-share-social-whatsapp" data-wu-share-whatsapp target="_blank" rel="noopener noreferrer">' + pt('whatsapp') + '</a><a class="wu-share-social-facebook" data-wu-share-facebook target="_blank" rel="noopener noreferrer">' + pt('facebook') + '</a><button type="button" data-wu-share-copy data-wu-share-social-copy>' + pt('copyLink') + '</button></div><p class="wu-share-small">' + pt('snapshot') + '</p><div class="wu-share-dialog-actions"><button class="danger" type="button" data-wu-share-delete>' + pt('deleteLink') + '</button><a data-wu-share-open target="_blank" rel="noopener">' + pt('openPublic') + '</a><button class="primary" type="button" data-wu-share-native>' + pt('shareLink') + '</button></div></div>');
     var input = node.querySelector('[data-wu-share-url]');
@@ -473,6 +491,7 @@
     // Without a share sheet the button could only copy, which the row above already does.
     if (!navigator.share) native.hidden = true;
     native.addEventListener('click', function () { sharePublicLink(result.url); });
+    attachShareQr(node, result.url, 'card_studio');
     node.querySelector('[data-wu-share-delete]').addEventListener('click', function () {
       if (!window.confirm(pt('deleteConfirm'))) return;
       deleteShare(result.id, { token: result.manageToken, url: result.url }, function () { closeDialog(); });

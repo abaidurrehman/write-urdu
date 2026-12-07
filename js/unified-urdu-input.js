@@ -27,7 +27,11 @@
             permissionNote: 'Allow microphone access in your browser settings and try again.',
             unavailableNote: 'Voice typing is unavailable in this browser. You can keep typing normally.',
             noSpeechNote: 'No speech was detected. Try again after Listening appears.',
-            errorNote: 'Try again, or keep typing with English letters or direct Urdu.'
+            errorNote: 'Try again, or keep typing with English letters or direct Urdu.',
+            offlineNote: 'You’re offline. Voice typing needs an internet connection. You can keep typing with English letters or direct Urdu.',
+            serviceNote: 'Your browser couldn’t reach its speech service. Try again, or use Chrome or Safari. Some browsers, such as Brave, don’t support voice typing.',
+            serviceRepeatNote: 'Voice typing isn’t working in this browser right now. Keep typing with English letters or direct Urdu, or open this page in Chrome or Safari.',
+            startFailedNote: 'Voice typing didn’t start. Try again, or keep typing with English letters or direct Urdu.'
         },
         ur: {
             method: 'بول کر اردو لکھیں',
@@ -47,7 +51,11 @@
             permissionNote: 'براؤزر کی ترتیبات میں مائیک کی اجازت دیں اور دوبارہ کوشش کریں۔',
             unavailableNote: 'اس براؤزر میں آواز سے لکھنا دستیاب نہیں۔ آپ معمول کے مطابق لکھ سکتے ہیں۔',
             noSpeechNote: 'کوئی آواز نہیں ملی۔ سن رہا ہے ظاہر ہونے کے بعد دوبارہ بولیں۔',
-            errorNote: 'دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔'
+            errorNote: 'دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔',
+            offlineNote: 'آپ آف لائن ہیں۔ آواز سے لکھنے کے لیے انٹرنیٹ کنکشن ضروری ہے۔ آپ انگریزی حروف یا براہِ راست اردو سے لکھتے رہ سکتے ہیں۔',
+            serviceNote: 'آپ کا براؤزر آواز پہچاننے کی سروس سے رابطہ نہیں کر سکا۔ دوبارہ کوشش کریں، یا کروم یا سفاری استعمال کریں۔ کچھ براؤزر، جیسے بریو، آواز سے لکھنے کی سہولت نہیں دیتے۔',
+            serviceRepeatNote: 'اس وقت اس براؤزر میں آواز سے لکھنا کام نہیں کر رہا۔ انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں، یا یہ صفحہ کروم یا سفاری میں کھولیں۔',
+            startFailedNote: 'آواز سے لکھنا شروع نہیں ہو سکا۔ دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔'
         }
     };
 
@@ -167,9 +175,12 @@
             if (elements.stopButton) elements.stopButton.hidden = !listening;
         }
 
-        function errorCopy(category) {
+        function errorCopy(category, info) {
+            info = info || {};
             if (category === 'permission-denied') return { state: 'permission', notice: 'permissionNote' };
             if (category === 'no-speech') return { state: 'noSpeech', notice: 'noSpeechNote' };
+            if (category === 'network') return { state: 'error', notice: info.offline ? 'offlineNote' : (info.repeat ? 'serviceRepeatNote' : 'serviceNote') };
+            if (category === 'start-failed') return { state: 'error', notice: 'startFailedNote' };
             return { state: 'error', notice: 'errorNote' };
         }
 
@@ -200,10 +211,10 @@
                 setState('added', null);
                 if (typeof options.onFinal === 'function') options.onFinal();
             },
-            onError: function (category) {
+            onError: function (category, info) {
                 if (category === 'aborted') return;
                 errorState = true;
-                var copy = errorCopy(category);
+                var copy = errorCopy(category, info);
                 setState(copy.state, copy.notice);
                 if (typeof options.onError === 'function') options.onError(category);
             },
