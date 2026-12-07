@@ -108,6 +108,7 @@ jobs:
           tests/card-attribution-quality.spec.js
           tests/curated-share-consent.spec.js
           tests/card-share-sheet.spec.js
+          tests/share-link-qr.spec.js
           tests/card-studio-speed.spec.js
           tests/share-edit-design.spec.js
           tests/card-emphasis.spec.js

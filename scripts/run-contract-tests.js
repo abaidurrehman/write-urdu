@@ -164,6 +164,7 @@ const tests = [
   'tests/card-attribution-quality-contract.test.js',
   'tests/curated-share-consent-contract.test.js',
   'tests/card-share-sheet-contract.test.js',
+  'tests/share-link-qr-contract.test.js',
   'tests/share-remix-library-contract.test.js',
   'tests/card-emphasis-contract.test.js',
   'tests/social-maker-parity-contract.test.js',
