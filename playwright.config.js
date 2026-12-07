@@ -21,6 +21,7 @@ module.exports = defineConfig({
     'urdu-cards-social-formats.spec.js',
     'home-featured-card.spec.js',
     'whatsapp-status-discovery.spec.js',
+    'whatsapp-status-mobile-order.spec.js',
     'seo-acquisition.spec.js',
     'roman-urdu-converter.spec.js',
     'urdu-keyboard-reference.spec.js',
