@@ -27,6 +27,7 @@ const tests = [
   'tests/lighthouse-quickwins-3-contract.test.js',
   'tests/export-dependency-loading-contract.test.js',
   'tests/product-telemetry-contract.test.js',
+  'tests/measurement-gaps-contract.test.js',
   'tests/voice-exposure-telemetry-honesty.test.js',
   'tests/telemetry-batch-resilience.test.js',
   'tests/home-first-paint-stability-contract.test.js',
