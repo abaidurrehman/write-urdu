@@ -14,6 +14,34 @@
     <meta name="Keywords" content="Write Urdu in English,urdu phonetic keyboard, write Urdu, write in Urdu, write Urdu online, Urdu keyboard, online Urdu editor, Urdu writing, Urdu writing online in facebook">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
+<script data-wu-writer-arrived>
+    // Counts that a writer page started loading, before the deferred telemetry
+    // (late on phones) can run, so visitors who leave while it loads become
+    // measurable. Content-free: route, tool, locale and device class only.
+    (function () {
+        try {
+            var path = location.pathname;
+            if (path.slice(-5) === '.html') path = path.slice(0, -5);
+            while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+            var locale = 'en';
+            if (path === '/urdu' || path.indexOf('/urdu/') === 0) { locale = 'ur'; path = path.slice(5) || '/'; }
+            if (path === '/index') path = '/';
+            var tool = { '/': 'basic_editor', '/urdu-editor': 'rich_editor', '/urdu-keyboard': 'urdu_keyboard' }[path];
+            if (!tool || !navigator.sendBeacon) return;
+            var id = function () {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+                return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+            };
+            var key = 'write-urdu:telemetry-session:v1';
+            var session = null;
+            try { session = sessionStorage.getItem(key); if (!session) { session = id(); sessionStorage.setItem(key, session); } } catch (error) { session = id(); }
+            var width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+            var device = width < 600 ? 'mobile' : (width < 1024 ? 'tablet' : 'desktop');
+            var body = JSON.stringify({ events: [{ event_id: id(), session_id: session, route: path, locale: locale, tool: tool, event_name: 'writer_arrived', device_class: device }] });
+            navigator.sendBeacon('/api/events', new Blob([body], { type: 'application/json' }));
+        } catch (error) { /* never affect the page */ }
+    }());
+</script>
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
     <script src="/seo.config.js" defer></script><script src="/js/seo.js" defer></script>
     <link rel="icon" href="/favicon.ico" type="image/x-icon">

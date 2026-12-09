@@ -45,6 +45,7 @@ const EVENT_NAMES = new Set([
     'community_revision_started',
     'community_revision_submitted',
     'community_publication_withdrawn',
+    'writer_arrived',
     'writer_viewed',
     'writer_focused',
     'writer_first_input',
@@ -173,7 +174,7 @@ const METRIC_COLUMNS = [
     'voice_error_permission_denied', 'voice_error_audio_capture', 'voice_error_no_speech',
     'voice_error_network', 'voice_error_language_unsupported', 'voice_error_unknown',
     'community_views', 'community_cta_clicks',
-    'writer_viewed', 'writer_focused', 'writer_first_input', 'writer_first_urdu_success',
+    'writer_arrived', 'writer_viewed', 'writer_focused', 'writer_first_input', 'writer_first_urdu_success',
     'writer_depth_20', 'writer_depth_100', 'writer_depth_500', 'writer_depth_1000', 'writer_outcome_first',
     'card_studio_export_step_reached', 'card_studio_export_attempted', 'card_studio_export_quick', 'card_studio_export_advanced',
     'continuation_shown', 'continuation_stored', 'continuation_destination_ready', 'continuation_payload_restored',
@@ -483,6 +484,7 @@ function legacyMetricSelect(toolExpression) {
                0 AS voice_error_unknown,
                0 AS community_views,
                0 AS community_cta_clicks,
+               0 AS writer_arrived,
                0 AS writer_viewed,
                0 AS writer_focused,
                0 AS writer_first_input,
@@ -652,6 +654,7 @@ function applyEvent(delta, event) {
     }
     if (event.eventName === 'community_publication_viewed') delta.community_views += 1;
     if (event.eventName === 'community_write_cta_clicked') delta.community_cta_clicks += 1;
+    if (event.eventName === 'writer_arrived') delta.writer_arrived += 1;
     if (event.eventName === 'writer_viewed') delta.writer_viewed += 1;
     if (event.eventName === 'writer_focused') delta.writer_focused += 1;
     if (event.eventName === 'writer_first_input') delta.writer_first_input += 1;
