@@ -41,6 +41,7 @@ assert.match(uiSource, /Keep your writing/, 'The highlighted homepage area must 
 assert.match(uiSource, /Save this Urdu writing for later[\s\S]*continue on another device/, 'Homepage account value must remain plain-language and task-led as later document features are added');
 assert.doesNotMatch(uiSource, /followers|comments|team|collaborat/i, 'Account documents must not expand into social/collaboration scope');
 assert.match(styles, /home-account-hero-layout/, 'Desktop hero must provide a bounded second column for the account value card');
+assert.match(uiSource, /keepEditorInPlace\(\(\) => \{ card\.hidden = hidden; \}\)/, 'The account card appearing beside the title must not move the editor the writer is typing in');
 assert.match(styles, /@media \(max-width: 960px\)/, 'Account value card must collapse safely on smaller screens');
 assert.match(editorTools, /SAVE_DELAY = 650/, 'Existing local autosave cadence must remain unchanged');
 

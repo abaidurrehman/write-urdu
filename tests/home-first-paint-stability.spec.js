@@ -90,6 +90,31 @@ test.describe('production account state', () => {
     expect(total.cls, total.sources.join(' | ')).toBeLessThan(0.1);
     expect(shift.cls).toBeLessThan(0.1);
   });
+
+  // The "Keep your writing" card appears beside the title once there is
+  // writing. At 1366x768 it is taller than the title column, so the row grew
+  // 64px and only half was absorbed by scrolling: the editor dropped 32px
+  // under the writer mid-word (live, Dec 2026).
+  test('the account card appearing with the first words does not move the editor being typed in', async ({ page }) => {
+    await blockExternalServices(page);
+    await page.route('**/api/documents', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{"error":{"code":"unauthenticated"}}' }));
+    await page.route('**/api/me', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"available":true,"authenticated":false}' }));
+    await page.addInitScript(() => { try { localStorage.setItem('write-urdu:google-typing-notice:v1', 'seen'); } catch (error) { /* storage unavailable */ } });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-home-account-continuity]')).toHaveCount(1, { timeout: 15000 });
+    const card = page.locator('[data-home-account-continuity]');
+    await expect(card).toBeHidden();
+    const editor = page.locator('#transliterateTextarea');
+    await editor.click();
+    await page.keyboard.type('m');
+    await page.waitForTimeout(400);
+    const before = await editor.evaluate(node => node.getBoundingClientRect().top);
+    await page.keyboard.type('era naam ');
+    await expect(card).toBeVisible();
+    await page.waitForTimeout(400);
+    const after = await editor.evaluate(node => node.getBoundingClientRect().top);
+    expect(Math.abs(after - before), `editor moved ${Math.round(after - before)}px when the account card appeared`).toBeLessThanOrEqual(1);
+  });
 });
 
 test.describe('fallback when the toolbar runtime fails', () => {
