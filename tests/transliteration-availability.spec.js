@@ -88,25 +88,29 @@ test('focusing the editor explains that words go to Google before any word is se
   // nothing has been sent, so it never interrupts the first word.
   await expect(alert).toBeVisible();
   await expect(alert).toHaveAttribute('data-input-mode-alert-state', 'privacy');
-  await expect(alert).toContainText('each word is sent to Google');
-  await expect(alert.locator('[data-input-mode-alert-action]')).toHaveText('Type Urdu directly');
+  await expect(alert).toContainText(/word is sent to Google/i);
   expect(provider.requests || 0, 'no word was sent before the notice').toBe(0);
 
+  // Phones get one compact line with only "Got it"; wider screens get the
+  // full notice with the direct-typing choice.
+  const phone = (page.viewportSize() || { width: 1280 }).width < 600;
+  if (phone) {
+    await expect(alert).toHaveAttribute('data-input-mode-alert-compact', '');
+    await expect(alert.locator('[data-input-mode-alert-action]')).toBeHidden();
+    await expect(alert.locator('[data-input-mode-alert-dismiss]')).toBeVisible();
+    const lines = await alert.evaluate(node => Math.round(node.getBoundingClientRect().height));
+    expect(lines, 'the phone notice stays compact').toBeLessThanOrEqual(60);
+  } else {
+    await expect(alert).not.toHaveAttribute('data-input-mode-alert-compact', '');
+    await expect(alert.locator('[data-input-mode-alert-action]')).toHaveText('Type Urdu directly');
+  }
+
+  // Nothing appears, hides or moves under the writer while they type.
   const before = await editorTop(editor);
   await page.keyboard.type('mera ');
   await expect(editor).toHaveValue(/اردو/);
-  // On phones the notice gives the space back once typing starts; on wider
-  // screens it stays until "Got it".
-  const phone = (page.viewportSize() || { width: 1280 }).width < 600;
-  if (phone) {
-    // Hiding can lift the editor when the page cannot scroll to compensate;
-    // it must stay on screen.
-    await expect(alert).toBeHidden();
-    await expect(editor).toBeInViewport();
-  } else {
-    await expect(alert).toHaveAttribute('data-input-mode-alert-state', 'privacy');
-    expect(Math.abs((await editorTop(editor)) - before), 'the first word does not move the editor').toBeLessThanOrEqual(1);
-  }
+  await expect(alert).toHaveAttribute('data-input-mode-alert-state', 'privacy');
+  expect(Math.abs((await editorTop(editor)) - before), 'the first word does not move the editor').toBeLessThanOrEqual(1);
 
   // Shown once per browser: a later visit starts quietly even without "Got it".
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -154,6 +158,8 @@ test('the Google notice does not appear in direct typing mode', async ({ page })
 });
 
 test('choosing direct typing from the Google notice switches mode and retires the notice', async ({ page }) => {
+  // Phones show the compact notice; the input-mode switch sits right above it.
+  test.skip((page.viewportSize() || { width: 1280 }).width < 600, 'the compact phone notice has only "Got it"');
   const provider = { available: true };
   const editor = await openWriter(page, provider, { noticeSeen: false });
   const alert = alertFor(page);

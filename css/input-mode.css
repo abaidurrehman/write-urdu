@@ -164,3 +164,9 @@
     .batch-transliteration-panel { grid-template-columns: 1fr; }
     .batch-transliteration-panel button { grid-column: 1; grid-row: auto; width: 100%; min-height: 44px; }
 }
+/* Phones: the one-time Google notice is a single compact line kept until
+   "Got it", so nothing hides or moves under the writer while they type. */
+.input-mode-alert[data-input-mode-alert-compact] { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 6px 10px; font-size: .82rem; line-height: 1.35; }
+.input-mode-alert[data-input-mode-alert-compact] [data-input-mode-alert-message] { flex: 1 1 auto; min-width: 0; }
+.input-mode-alert[data-input-mode-alert-compact] [data-input-mode-alert-action] { display: none !important; }
+.input-mode-alert[data-input-mode-alert-compact] .input-mode-alert-dismiss { flex: 0 0 auto; width: auto; min-height: 36px; padding: 0 12px; }

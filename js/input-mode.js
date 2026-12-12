@@ -35,14 +35,11 @@
         rerenderAlerts();
     }
 
-    // On phones the open keyboard leaves little room, so the notice gives the
-    // editor its space back as soon as the writer starts typing.
-    function hidePrivacyNoticeOnPhoneTyping() {
-        if (!privacyNoticeShowing) return;
-        var width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
-        if (width >= 600) return;
-        privacyNoticeShowing = false;
-        rerenderAlerts();
+    // Phones get a one-line notice, kept until "Got it": hiding it mid-typing
+    // would move the editor under the writer, and the full notice leaves too
+    // little room with the keyboard open.
+    function compactPrivacyNotice() {
+        return Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0) < 600;
     }
 
     function markPrivacyNoticeSeen() {
@@ -68,7 +65,8 @@
             unavailableAlert: 'Urdu conversion is not responding, so words are staying in English letters. Your next word will try again.',
             switchToDirect: 'Type Urdu directly',
             privacyNotice: 'To convert English letters, each word is sent to Google’s typing service. Type Urdu directly to keep your text on this device.',
-            privacyDismiss: 'Got it'
+            privacyDismiss: 'Got it',
+            privacyNoticeShort: 'Each word is sent to Google to convert.'
         },
         ur: {
             title: 'تحریر کا طریقہ',
@@ -81,7 +79,8 @@
             unavailableAlert: 'اردو میں تبدیلی جواب نہیں دے رہی، اس لیے الفاظ انگریزی حروف میں ہی رہ رہے ہیں۔ اگلا لفظ لکھنے پر دوبارہ کوشش ہوگی۔',
             switchToDirect: 'اردو براہِ راست لکھیں',
             privacyNotice: 'انگریزی حروف کو اردو میں بدلنے کے لیے ہر لفظ گوگل کی ٹائپنگ سروس کو بھیجا جاتا ہے۔ متن صرف اسی آلے پر رکھنے کے لیے اردو براہِ راست لکھیں۔',
-            privacyDismiss: 'ٹھیک ہے'
+            privacyDismiss: 'ٹھیک ہے',
+            privacyNoticeShort: 'تبدیلی کے لیے ہر لفظ گوگل کو بھیجا جاتا ہے۔'
         }
     };
 
@@ -225,14 +224,16 @@
         var unavailable = mode === 'roman' && providerUnavailable;
         var privacy = mode === 'roman' && !unavailable && privacyNoticeShowing;
         var hidden = mode !== 'direct' && !unavailable && !privacy;
-        var message = text(unavailable ? 'unavailableAlert' : (privacy ? 'privacyNotice' : 'directAlert'));
+        var compact = privacy && compactPrivacyNotice();
+        var message = text(unavailable ? 'unavailableAlert' : (privacy ? (compact ? 'privacyNoticeShort' : 'privacyNotice') : 'directAlert'));
         var actionLabel = text(unavailable || privacy ? 'switchToDirect' : 'switchToRoman');
         var dismissLabel = text('privacyDismiss');
         alert.dataset.inputModeAlertState = mode === 'direct' ? 'direct' : (unavailable ? 'unavailable' : (privacy ? 'privacy' : ''));
         var resizes = alert.hidden !== hidden || (!hidden && (
             (alertMessage && alertMessage.textContent !== message) ||
             (alertAction && alertAction.textContent !== actionLabel) ||
-            (alertDismiss && alertDismiss.hidden !== !privacy)));
+            (alertDismiss && alertDismiss.hidden !== !privacy) ||
+            (alert.hasAttribute('data-input-mode-alert-compact') !== compact)));
         if (!resizes) return;
         // Every size change to the alert happens inside the compensated step.
         // A hidden alert keeps its last copy so hiding never resizes it first.
@@ -242,6 +243,7 @@
             if (alertMessage) alertMessage.textContent = message;
             if (alertAction) alertAction.textContent = actionLabel;
             if (alertDismiss) { alertDismiss.hidden = !privacy; alertDismiss.textContent = dismissLabel; }
+            if (compact) alert.setAttribute('data-input-mode-alert-compact', ''); else alert.removeAttribute('data-input-mode-alert-compact');
         });
     }
 
@@ -489,7 +491,6 @@
     function handlePunctuationEvent(event) {
         var target = event.target;
         if (!target || target.nodeType !== 1) return;
-        if (event.type === 'input' && event.isTrusted) hidePrivacyNoticeOnPhoneTyping();
         repairTarget(target);
         // The Google control commits a converted word shortly after the key
         // event, so repeat the check briefly instead of relying on a later key.

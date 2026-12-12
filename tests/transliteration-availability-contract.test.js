@@ -28,7 +28,9 @@ assert.match(inputMode, /write-urdu:google-typing-notice:v1/, 'The Google typing
 assert.match(inputMode, /var privacy = mode === 'roman' && !unavailable && privacyNoticeShowing;/, 'The notice appears only in English-letter mode and never over an outage alert');
 assert.match(inputMode, /addEventListener\('focusin', function \(event\) \{[\s\S]{0,400}?noticeOnFocus\(target\);\s*\}, true\)/, 'The notice appears when the writer enters the editor, before any word is sent, not as the first word converts');
 assert.match(inputMode, /privacyNoticeShowing = true;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*rememberPrivacyNotice\(\);/, 'The notice is shown once per browser, recorded as soon as it appears');
-assert.match(inputMode, /function hidePrivacyNoticeOnPhoneTyping\(\)/, 'On phones the notice gives the editor its space back once typing starts');
+assert.match(inputMode, /privacyNoticeShort: 'Each word is sent to Google to convert\.'/, 'Phones get a one-line Google notice');
+assert.match(inputMode, /privacyNoticeShort: 'تبدیلی کے لیے ہر لفظ گوگل کو بھیجا جاتا ہے۔'/, 'The one-line phone notice has Urdu copy');
+assert.doesNotMatch(inputMode, /hidePrivacyNoticeOnPhoneTyping/, 'The notice never hides mid-typing: that moves the editor under the writer');
 const telemetrySource = read('js/product-telemetry.js');
 assert.match(telemetrySource, /function scheduleUrduSuccessCheck\(\)/, 'Urdu success is rechecked after typing, because the Google control writes converted words back silently');
 console.log('google typing notice contract passed');
