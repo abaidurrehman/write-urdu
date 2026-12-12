@@ -395,10 +395,26 @@
         });
     }
 
+    // The Google control writes a converted word back silently, after its
+    // request returns, with no input event. Look again shortly after typing,
+    // so a writer who stops after the first word is still counted once the
+    // Urdu lands, not only when they press another key.
+    var urduSuccessTimers = [];
+    function scheduleUrduSuccessCheck() {
+        if (!writerFunnelEligible() || trackedOnce['writer-first-urdu-success']) return;
+        urduSuccessTimers.forEach(function (timer) { window.clearTimeout(timer); });
+        urduSuccessTimers = [1200, 4000].map(function (delay) {
+            return window.setTimeout(function () {
+                if (!trackedOnce['writer-first-urdu-success']) trackWriterFunnel();
+            }, delay);
+        });
+    }
+
     function markEngaged() {
         noteActivity();
         trackShareReferredCreationStarted();
         trackWriterFunnel();
+        scheduleUrduSuccessCheck();
         if (engaged) return;
         engaged = true;
         var detail = {};

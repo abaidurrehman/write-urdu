@@ -49,6 +49,27 @@ test.describe('desktop first-use telemetry', () => {
     expect(named(events, 'editor_engaged'), 'modifier keys alone are not engagement').toHaveLength(0);
   });
 
+  test('a writer who stops after the first converted word still counts as Urdu success', async ({ page }) => {
+    const events = await captureEvents(page);
+    await open(page);
+    // The Google control writes the converted word back silently, with no
+    // input event, after its request returns. Answer every word with Urdu.
+    // Registered after open() so it takes precedence over the external block.
+    await page.route(/www\.google\.com\/inputtools\/request/, route => {
+      const url = route.request().url();
+      const callback = decodeURIComponent((url.match(/[?&]cb=([^&]+)/) || [])[1] || '');
+      const word = decodeURIComponent((url.match(/[?&]text=([^&]+)/) || [])[1] || '');
+      return route.fulfill({ contentType: 'application/javascript', body: `${callback}(["SUCCESS",[[${JSON.stringify(word)},["سلام"]]]])` });
+    });
+    await page.waitForFunction(() => Boolean(window.writeUrduTransliterationReady), null, { timeout: 15000 });
+    await page.locator('#transliterateTextarea').click();
+    await page.keyboard.type('salam ', { delay: 20 });
+    await expect(page.locator('#transliterateTextarea')).toHaveValue(/سلام/);
+    // No further typing: the success must still be recorded.
+    await expect.poll(async () => { await flush(page); return named(events, 'writer_first_urdu_success').length; }, { timeout: 8000 }).toBe(1);
+    expect(named(events, 'writer_first_input')).toHaveLength(1);
+  });
+
   test('a non-outcome toolbar click is not a writer outcome; Copy is', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const events = await captureEvents(page);
