@@ -133,6 +133,7 @@ const tests = [
   'tests/v2-creation-contract.test.js',
   'tests/card-studio-background-collection-contract.test.js',
   'tests/card-art-collection-contract.test.js',
+  'tests/card-studio-silent-conversion-contract.test.js',
   'tests/card-gallery-slice0-contract.test.js',
   'tests/card-gallery-slice1-contract.test.js',
   'tests/card-gallery-slice2-contract.test.js',
