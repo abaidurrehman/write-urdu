@@ -6,7 +6,7 @@ const VOICE_METRIC_COLUMNS = [
   'voice_error_network', 'voice_error_language_unsupported', 'voice_error_unknown'
 ];
 const WRITER_FUNNEL_METRIC_COLUMNS = [
-  'writer_viewed', 'writer_focused', 'writer_first_input', 'writer_first_urdu_success',
+  'writer_arrived', 'writer_viewed', 'writer_focused', 'writer_first_input', 'writer_first_urdu_success',
   'writer_depth_20', 'writer_depth_100', 'writer_depth_500', 'writer_depth_1000', 'writer_outcome_first'
 ];
 const CARD_STUDIO_METRIC_COLUMNS = [
@@ -232,9 +232,10 @@ function deviceActivationSection(deviceRows) {
   eligible.forEach((row) => {
     const key = row.device_class;
     if (!byDeviceClass.has(key)) {
-      byDeviceClass.set(key, { device_class: key, writer_viewed: 0, writer_focused: 0, writer_first_input: 0, writer_first_urdu_success: 0, writer_outcome_first: 0 });
+      byDeviceClass.set(key, { device_class: key, writer_arrived: 0, writer_viewed: 0, writer_focused: 0, writer_first_input: 0, writer_first_urdu_success: 0, writer_outcome_first: 0 });
     }
     const totals = byDeviceClass.get(key);
+    totals.writer_arrived += n(row, 'writer_arrived');
     totals.writer_viewed += n(row, 'writer_viewed');
     totals.writer_focused += n(row, 'writer_focused');
     totals.writer_first_input += n(row, 'writer_first_input');
@@ -243,6 +244,11 @@ function deviceActivationSection(deviceRows) {
   });
   const byDevice = Array.from(byDeviceClass.values()).map((totals) => ({
     ...totals,
+    // writer_arrived is sent from the top of the page, before the deferred
+    // telemetry that counts writer_viewed; viewed ÷ arrived shows how many
+    // visitors stay long enough for the page to finish loading.
+    viewed_rate: boundedRate(totals.writer_viewed, totals.writer_arrived),
+    arrived_first_input_rate: boundedRate(totals.writer_first_input, totals.writer_arrived),
     focused_rate: boundedRate(totals.writer_focused, totals.writer_viewed),
     first_input_rate: boundedRate(totals.writer_first_input, totals.writer_viewed),
     first_urdu_success_rate: boundedRate(totals.writer_first_urdu_success, totals.writer_first_input),
@@ -258,6 +264,7 @@ function deviceActivationSection(deviceRows) {
 }
 
 function activationSection(current, toolRows, deviceRows) {
+  const arrived = n(current, 'writer_arrived');
   const viewed = n(current, 'writer_viewed');
   const focused = n(current, 'writer_focused');
   const firstInput = n(current, 'writer_first_input');
@@ -289,6 +296,7 @@ function activationSection(current, toolRows, deviceRows) {
   return {
     ready: viewed > 0,
     funnel: {
+      writer_arrived: arrived,
       writer_viewed: viewed,
       writer_focused: focused,
       writer_first_input: firstInput,
@@ -300,6 +308,9 @@ function activationSection(current, toolRows, deviceRows) {
       writer_outcome_first: outcomeFirst
     },
     conversion: {
+      // Arrival is counted from the top of the page; viewed only once the
+      // deferred telemetry runs. Null until arrivals are being recorded.
+      viewed_rate: arrived > 0 ? boundedRate(viewed, arrived) : null,
       // Focus and first input are sibling coverage states under writer-viewed;
       // input does not require the focus event to have fired first.
       focused_rate: boundedRate(focused, viewed),
@@ -310,6 +321,7 @@ function activationSection(current, toolRows, deviceRows) {
       outcome_rate: boundedRate(outcomeFirst, firstInput)
     },
     metric_definitions: {
+      viewed_rate: { numerator: 'writer_viewed', denominator: 'writer_arrived', semantics: 'bounded_state_coverage' },
       focused_rate: { numerator: 'writer_focused', denominator: 'writer_viewed', semantics: 'bounded_state_coverage' },
       first_input_rate: { numerator: 'writer_first_input', denominator: 'writer_viewed', semantics: 'bounded_state_coverage' },
       first_urdu_success_rate: { numerator: 'writer_first_urdu_success', denominator: 'writer_first_input', semantics: 'bounded_state_coverage' },
@@ -318,6 +330,7 @@ function activationSection(current, toolRows, deviceRows) {
     // These are compatible state differences, not a strict sequential funnel.
     // Null means the historical aggregates cannot support that subtraction.
     session_classification: {
+      arrived_not_viewed: arrived > 0 ? compatibleDifference(arrived, viewed) : null,
       visible_not_focused: compatibleDifference(viewed, focused),
       visible_no_input: compatibleDifference(viewed, firstInput),
       input_no_urdu_success: compatibleDifference(firstInput, firstUrduSuccess),
@@ -654,6 +667,7 @@ export async function onRequestGet(context) {
   const deviceFunnelReady = await tableExists(db, 'product_hourly_device_metrics');
   const deviceFunnelPromise = deviceFunnelReady ? db.prepare(`
       SELECT device_class, tool,
+             SUM(writer_arrived) AS writer_arrived,
              SUM(writer_viewed) AS writer_viewed,
              SUM(writer_focused) AS writer_focused,
              SUM(writer_first_input) AS writer_first_input,
@@ -662,7 +676,7 @@ export async function onRequestGet(context) {
       FROM product_hourly_device_metrics
       WHERE tool <> 'all' AND bucket_hour >= ?1 AND bucket_hour < ?2
       GROUP BY device_class, tool
-      HAVING SUM(writer_viewed) > 0
+      HAVING SUM(writer_viewed) > 0 OR SUM(writer_arrived) > 0
     `).bind(bounds.currentStart, bounds.currentEnd).all() : Promise.resolve({ results: [] });
   const [current, previous, handoffResult, toolResult, dailyResult, shareLoop, localeResult, deviceFunnelResult, continuationPathResult, growthRequestResult] = await Promise.all([
     summaryForWindow(db, bounds.currentStart, bounds.currentEnd),
@@ -694,6 +708,7 @@ export async function onRequestGet(context) {
              SUM(voice_started) AS voice_started,
              SUM(voice_final) AS voice_final,
              SUM(voice_switch_continued) AS voice_switch_continued,
+             SUM(writer_arrived) AS writer_arrived,
              SUM(writer_viewed) AS writer_viewed,
              SUM(writer_focused) AS writer_focused,
              SUM(writer_first_input) AS writer_first_input,

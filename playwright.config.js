@@ -20,6 +20,7 @@ module.exports = defineConfig({
     'urdu-cards-own-words.spec.js',
     'urdu-cards-social-formats.spec.js',
     'home-featured-card.spec.js',
+    'writer-arrived.spec.js',
     'home-critical-path.spec.js',
     'whatsapp-status-discovery.spec.js',
     'whatsapp-status-mobile-order.spec.js',

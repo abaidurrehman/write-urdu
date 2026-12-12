@@ -14,6 +14,34 @@
     <meta property="og:type" content="website"><meta property="og:site_name" content="Write Urdu"><meta property="og:title" content="English to Urdu Typing Online | WriteUrdu"><meta property="og:description" content="English to Urdu typing online. Type Urdu in English letters and press Space to get Urdu script: mera khayal hai → میرا خیال ہے. Free, no account needed."><meta property="og:url" content="https://write-urdu.com/"><meta property="og:image" content="https://write-urdu.com/assets/social/write-urdu-home.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="English to Urdu typing editor"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ur_PK">
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="English to Urdu Typing Online | WriteUrdu"><meta name="twitter:description" content="English to Urdu typing online. Type Urdu in English letters and press Space to get Urdu script: mera khayal hai → میرا خیال ہے. Free, no account needed."><meta name="twitter:image" content="https://write-urdu.com/assets/social/write-urdu-home.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script data-wu-writer-arrived>
+    // Counts that a writer page started loading, before the deferred telemetry
+    // (late on phones) can run, so visitors who leave while it loads become
+    // measurable. Content-free: route, tool, locale and device class only.
+    (function () {
+        try {
+            var path = location.pathname;
+            if (path.slice(-5) === '.html') path = path.slice(0, -5);
+            while (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+            var locale = 'en';
+            if (path === '/urdu' || path.indexOf('/urdu/') === 0) { locale = 'ur'; path = path.slice(5) || '/'; }
+            if (path === '/index') path = '/';
+            var tool = { '/': 'basic_editor', '/urdu-editor': 'rich_editor', '/urdu-keyboard': 'urdu_keyboard' }[path];
+            if (!tool || !navigator.sendBeacon) return;
+            var id = function () {
+                if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+                return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+            };
+            var key = 'write-urdu:telemetry-session:v1';
+            var session = null;
+            try { session = sessionStorage.getItem(key); if (!session) { session = id(); sessionStorage.setItem(key, session); } } catch (error) { session = id(); }
+            var width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+            var device = width < 600 ? 'mobile' : (width < 1024 ? 'tablet' : 'desktop');
+            var body = JSON.stringify({ events: [{ event_id: id(), session_id: session, route: path, locale: locale, tool: tool, event_name: 'writer_arrived', device_class: device }] });
+            navigator.sendBeacon('/api/events', new Blob([body], { type: 'application/json' }));
+        } catch (error) { /* never affect the page */ }
+    }());
+</script>
     <meta charset=utf-8>
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <script src="/locale.config.js" defer></script>

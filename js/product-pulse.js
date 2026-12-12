@@ -311,6 +311,7 @@
     if (kpis.outcome_rate) kpis.outcome_rate.textContent = boundedPercent(conversion.outcome_rate);
 
     renderBars('#activationFunnelBars', [
+      { label: 'Arrived (page started loading)', value: funnel.writer_arrived },
       { label: 'Viewed', value: funnel.writer_viewed },
       { label: 'Focused', value: funnel.writer_focused },
       { label: 'First input', value: funnel.writer_first_input },
@@ -319,6 +320,7 @@
     ], 'label', 'value');
 
     renderBars('#activationClassificationBars', [
+      { label: 'Arrived, left before the page loaded', value: classification.arrived_not_viewed },
       { label: 'Visible, never focused', value: classification.visible_not_focused },
       { label: 'Viewed, no first input', value: classification.visible_no_input },
       { label: 'Input, no Urdu-success event', value: classification.input_no_urdu_success },

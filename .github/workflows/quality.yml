@@ -82,6 +82,7 @@ jobs:
           tests/urdu-cards-own-words.spec.js
           tests/urdu-cards-social-formats.spec.js
           tests/home-featured-card.spec.js
+          tests/writer-arrived.spec.js
           tests/home-critical-path.spec.js
           tests/card-studio-background-collection.spec.js
           tests/wedding-invitation-render-adapter.spec.js
