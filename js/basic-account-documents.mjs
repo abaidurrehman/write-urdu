@@ -135,9 +135,31 @@ function createContinuityCard() {
   return aside;
 }
 
+// The card sits beside the title above the editor. Where it is taller than
+// the title column (1366x768) it grows the row when it appears with the first
+// words, and browser scroll anchoring absorbed only part of that, so the
+// editor dropped under the writer mid-word. Hold the focused editor in place.
+function keepEditorInPlace(change) {
+  const editor = document.getElementById('transliterateTextarea');
+  const focused = editor && document.activeElement === editor ? editor : null;
+  const before = focused ? focused.getBoundingClientRect().top : 0;
+  change();
+  if (!focused) return;
+  const restore = () => {
+    const delta = focused.getBoundingClientRect().top - before;
+    if (Math.abs(delta) >= 1) runtime.scrollBy({ top: delta, left: 0, behavior: 'instant' });
+  };
+  restore();
+  // Scroll anchoring can apply its own adjustment afterwards; correct again
+  // on the next frame against the original position.
+  if (typeof runtime.requestAnimationFrame === 'function') runtime.requestAnimationFrame(restore);
+}
+
 function syncCardVisibility() {
   if (!card) return;
-  card.hidden = !hasWriting(currentSnapshot());
+  const hidden = !hasWriting(currentSnapshot());
+  if (card.hidden === hidden) return;
+  keepEditorInPlace(() => { card.hidden = hidden; });
 }
 
 function revealCard() {
