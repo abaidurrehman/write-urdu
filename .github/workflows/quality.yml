@@ -78,6 +78,7 @@ jobs:
           tests/create-publish-boundaries.spec.js
           tests/v2-creation.spec.js
           tests/card-gallery.spec.js
+          tests/card-studio-silent-conversion.spec.js
           tests/urdu-cards.spec.js
           tests/urdu-cards-own-words.spec.js
           tests/urdu-cards-social-formats.spec.js

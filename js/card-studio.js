@@ -151,6 +151,28 @@
         else setStatus('Copy was not available in this browser.', 'error');
     }
     function setTransliterationStatus(key, failed) { transliterationStatusKey = key; var status = root.querySelector('[data-card-transliteration-status]'); var retry = root.querySelector('[data-card-transliteration-retry]'); if (status) status.textContent = t(key); if (retry) { retry.hidden = !failed; retry.textContent = t('retryTransliteration'); } }
+    // Google's control swaps the typed word a moment after the key is released
+    // and fires no event, so the card (driven by `input`) kept the last word in
+    // English letters. Re-read the field shortly after each key and announce a
+    // change as a normal `input`, as the Card Gallery does.
+    function syncSilentConversions(ids) {
+        ids.forEach(function (id) {
+            var field = document.getElementById(id);
+            if (!field || field.dataset.cardSilentSyncBound) return;
+            field.dataset.cardSilentSyncBound = 'true';
+            var lastSeen = field.value;
+            var timers = [];
+            field.addEventListener('input', function () { lastSeen = field.value; });
+            field.addEventListener('keyup', function () {
+                timers.forEach(function (timer) { window.clearTimeout(timer); });
+                timers = [350, 900].map(function (delay) {
+                    return window.setTimeout(function () {
+                        if (field.value !== lastSeen) field.dispatchEvent(new Event('input', { bubbles: true }));
+                    }, delay);
+                });
+            });
+        });
+    }
     function initialiseTransliteration() {
         var attempt = ++transliterationAttempt;
         setTransliterationStatus('transliterationLoading', false);
@@ -163,6 +185,7 @@
                 var options = { sourceLanguage: google.elements.transliteration.LanguageCode.ENGLISH, destinationLanguage: [google.elements.transliteration.LanguageCode.URDU], shortcutKey: 'ctrl+g', transliterationEnabled: true };
                 var control = new google.elements.transliteration.TransliterationControl(options);
                 control.makeTransliteratable(['cardText', 'cardCanvasEditor']);
+                syncSilentConversions(['cardText', 'cardCanvasEditor']);
                 window.writeUrduTransliterationControl = control;
                 document.dispatchEvent(new CustomEvent('write-urdu:transliteration-ready', { detail: { control: control } }));
                 finished = true;

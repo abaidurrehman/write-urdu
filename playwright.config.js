@@ -16,6 +16,7 @@ module.exports = defineConfig({
     'v2-creation.spec.js',
     'card-studio-background-collection.spec.js',
     'card-gallery.spec.js',
+    'card-studio-silent-conversion.spec.js',
     'urdu-cards.spec.js',
     'urdu-cards-own-words.spec.js',
     'urdu-cards-social-formats.spec.js',
