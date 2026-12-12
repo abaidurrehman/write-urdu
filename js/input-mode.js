@@ -9,16 +9,45 @@
     // Track request outcomes directly so a failed conversion is not silent.
     var providerUnavailable = false;
     // English-letter conversion sends each word to Google's typing service.
-    // Say so once, at the moment it first happens, until the writer dismisses it.
+    // Say so once per browser, when the writer first enters an English-letter
+    // editor and before any word is sent. Showing it as the first word
+    // converted interrupted writers at that exact moment (Dec 2026 read).
+    // A word sent without a detected focus (an editor inside an iframe) still
+    // shows it, as a fallback.
     var PRIVACY_NOTICE_KEY = 'write-urdu:google-typing-notice:v1';
     var providerUsed = false;
+    var privacyNoticeShowing = false;
 
     function privacyNoticeSeen() {
         try { return window.localStorage.getItem(PRIVACY_NOTICE_KEY) === 'seen'; } catch (error) { return false; }
     }
 
-    function markPrivacyNoticeSeen() {
+    function rememberPrivacyNotice() {
         try { window.localStorage.setItem(PRIVACY_NOTICE_KEY, 'seen'); } catch (error) { /* private browsing */ }
+    }
+
+    function showPrivacyNotice() {
+        if (privacyNoticeShowing || privacyNoticeSeen()) return;
+        privacyNoticeShowing = true;
+        // Recorded as soon as it is shown, so later visits start quietly even
+        // if the writer never presses "Got it".
+        rememberPrivacyNotice();
+        rerenderAlerts();
+    }
+
+    // On phones the open keyboard leaves little room, so the notice gives the
+    // editor its space back as soon as the writer starts typing.
+    function hidePrivacyNoticeOnPhoneTyping() {
+        if (!privacyNoticeShowing) return;
+        var width = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        if (width >= 600) return;
+        privacyNoticeShowing = false;
+        rerenderAlerts();
+    }
+
+    function markPrivacyNoticeSeen() {
+        privacyNoticeShowing = false;
+        rememberPrivacyNotice();
         rerenderAlerts();
     }
 
@@ -194,7 +223,7 @@
         var alertAction = alert.querySelector('[data-input-mode-alert-action]');
         var alertDismiss = alert.querySelector('[data-input-mode-alert-dismiss]');
         var unavailable = mode === 'roman' && providerUnavailable;
-        var privacy = mode === 'roman' && !unavailable && providerUsed && !privacyNoticeSeen();
+        var privacy = mode === 'roman' && !unavailable && privacyNoticeShowing;
         var hidden = mode !== 'direct' && !unavailable && !privacy;
         var message = text(unavailable ? 'unavailableAlert' : (privacy ? 'privacyNotice' : 'directAlert'));
         var actionLabel = text(unavailable || privacy ? 'switchToDirect' : 'switchToRoman');
@@ -241,6 +270,10 @@
         var unavailable = !available;
         var firstUse = available && !providerUsed;
         if (available) providerUsed = true;
+        if (firstUse) {
+            var root = document.querySelector('[data-input-mode-control]');
+            if (root && (root.dataset.inputMode || readMode(root)) === 'roman') showPrivacyNotice();
+        }
         if (providerUnavailable === unavailable && !firstUse) return;
         providerUnavailable = unavailable;
         rerenderAlerts();
@@ -300,7 +333,34 @@
         render(root, root.dataset.inputMode || readMode(root));
     }
 
-    function bindAll() { document.querySelectorAll('[data-input-mode-control]').forEach(bind); }
+    // Only the writers show it on focus. In Card Studio, the galleries and the
+    // makers the alert sits above a preview it would push off-screen, so there
+    // it keeps appearing with the first converted word.
+    var NOTICE_ON_FOCUS_STORAGE = ['basic', 'rich'];
+
+    function noticeOnFocus(target) {
+        if (!target || target.nodeType !== 1 || privacyNoticeShowing) return;
+        document.querySelectorAll('[data-input-mode-control]').forEach(function (root) {
+            if (!root.dataset.inputModeBound || root.dataset.inputMode !== 'roman') return;
+            if (NOTICE_ON_FOCUS_STORAGE.indexOf(root.getAttribute('data-input-mode-storage')) < 0) return;
+            if (targets(root).indexOf(target) >= 0) showPrivacyNotice();
+        });
+    }
+
+    function bindAll() {
+        document.querySelectorAll('[data-input-mode-control]').forEach(bind);
+        // An autofocused editor was focused before this script bound.
+        noticeOnFocus(document.activeElement);
+    }
+
+    // An iframe editor receives focus in this document as the iframe element.
+    document.addEventListener('focusin', function (event) {
+        var target = event.target;
+        // Hook an editor iframe the moment it is entered, so its typing is seen
+        // even if the TinyMCE binding below has not caught up yet.
+        if (target && target.tagName === 'IFRAME') { try { if (target.contentDocument) bindPunctuationRepair(target.contentDocument); } catch (error) { /* cross-origin */ } }
+        noticeOnFocus(target);
+    }, true);
 
     function loadWriteMonetization() {
         var path = window.WriteUrduLocaleRoute ? window.WriteUrduLocaleRoute.productPath(window.location && window.location.pathname || '/') : String(window.location && window.location.pathname || '/').replace(/\.html$/, '').replace(/\/$/, '') || '/';
@@ -429,6 +489,7 @@
     function handlePunctuationEvent(event) {
         var target = event.target;
         if (!target || target.nodeType !== 1) return;
+        if (event.type === 'input' && event.isTrusted) hidePrivacyNoticeOnPhoneTyping();
         repairTarget(target);
         // The Google control commits a converted word shortly after the key
         // event, so repeat the check briefly instead of relying on a later key.
@@ -584,6 +645,9 @@
         doc.addEventListener('keyup', handleProtectedKeyup, true);
         doc.addEventListener('focusout', function () { if (pausedControl) window.setTimeout(resumeTransliteration, 0); }, true);
         doc.addEventListener('focusin', function (event) {
+            // Inside an editor iframe (the Rich Editor), a tap's focus does not
+            // always reach the page, so report it as the iframe itself.
+            if (doc !== document) { try { noticeOnFocus(doc.defaultView && doc.defaultView.frameElement); } catch (error) { /* cross-origin */ } }
             var target = event.target;
             if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) wrapFieldValue(target);
         }, true);
