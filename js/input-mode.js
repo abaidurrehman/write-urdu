@@ -408,6 +408,24 @@
         });
     }
 
+    // A full stop typed straight after an Urdu word becomes the Urdu full stop
+    // (U+06D4). Only a letter counts, so "2.5" keeps its point, and addresses
+    // (write-urdu.com, www., emails) keep theirs: their letters stay English.
+    var URDU_FULL_STOP = String.fromCharCode(0x06D4);
+
+    function isUrduLetter(character) {
+        var code = String(character || '').charCodeAt(0);
+        return (code >= 0x0621 && code <= 0x064A) || (code >= 0x066E && code <= 0x06D3) || code === 0x06D5 || (code >= 0x06FA && code <= 0x06FF);
+    }
+
+    function normalizeTrailingFullStop(head) {
+        var text = String(head == null ? '' : head);
+        var dot = text.length - 1;
+        if (dot >= 0 && /\s/.test(text.charAt(dot))) dot -= 1;
+        if (dot < 1 || text.charAt(dot) !== '.' || !isUrduLetter(text.charAt(dot - 1))) return text;
+        return text.slice(0, dot) + URDU_FULL_STOP + text.slice(dot + 1);
+    }
+
     function digitsNormalizationActive(doc) {
         if (doc && doc.__writeUrduPasteAt && Date.now() - doc.__writeUrduPasteAt < PASTE_QUIET_MS) return false;
         var root = document.querySelector('[data-input-mode-control]');
@@ -419,13 +437,13 @@
         if (typeof value !== 'string') return;
         var digitsOn = digitsNormalizationActive(field.ownerDocument);
         var hasMojibake = value.indexOf(MOJIBAKE_MARKER) >= 0;
-        if (!hasMojibake && !(digitsOn && value.search(ARABIC_INDIC_DIGIT) >= 0)) return;
+        if (!hasMojibake && !(digitsOn && (value.search(ARABIC_INDIC_DIGIT) >= 0 || value.indexOf('.') >= 0))) return;
         var start = null;
         var end = null;
         try { start = field.selectionStart; end = field.selectionEnd; } catch (error) { /* input types without selection */ }
         var repaired = repairPunctuation(value);
         var caret = start === null ? repaired.length : repairPunctuation(value.slice(0, start)).length;
-        if (digitsOn) repaired = normalizeTrailingDigits(repaired.slice(0, caret)) + repaired.slice(caret);
+        if (digitsOn) repaired = normalizeTrailingFullStop(normalizeTrailingDigits(repaired.slice(0, caret))) + repaired.slice(caret);
         if (repaired === value) return;
         field.value = repaired;
         if (start !== null) {
@@ -469,7 +487,7 @@
             var repaired = repairPunctuation(original);
             if (digitsOn && node === caretNode) {
                 var caret = repairPunctuation(original.slice(0, caretOffset)).length;
-                repaired = normalizeTrailingDigits(repaired.slice(0, caret)) + repaired.slice(caret);
+                repaired = normalizeTrailingFullStop(normalizeTrailingDigits(repaired.slice(0, caret))) + repaired.slice(caret);
             }
             if (repaired === original) continue;
             node.data = repaired;
@@ -510,7 +528,8 @@
     // string length, so punctuation (which shrinks) is repaired from key events.
     function repairAssignedValue(oldValue, newValue, doc) {
         var next = String(newValue == null ? '' : newValue);
-        if (!digitsNormalizationActive(doc) || next.search(ARABIC_INDIC_DIGIT) < 0) return next;
+        var hasDigits = next.search(ARABIC_INDIC_DIGIT) >= 0;
+        if (!digitsNormalizationActive(doc) || (!hasDigits && next.indexOf('.') < 0)) return next;
         var previous = String(oldValue == null ? '' : oldValue);
         var prefix = 0;
         var limit = Math.min(previous.length, next.length);
@@ -519,7 +538,12 @@
         while (suffix < limit - prefix && previous.charCodeAt(previous.length - 1 - suffix) === next.charCodeAt(next.length - 1 - suffix)) suffix += 1;
         var changed = next.slice(prefix, next.length - suffix);
         if (!changed || changed.length > 40) return next;
-        return next.slice(0, prefix) + changed.replace(ARABIC_INDIC_DIGIT, function (digit) { return String(digit.charCodeAt(0) - 0x0660); }) + next.slice(next.length - suffix);
+        var head = next.slice(0, prefix) + changed.replace(ARABIC_INDIC_DIGIT, function (digit) { return String(digit.charCodeAt(0) - 0x0660); });
+        var tail = next.slice(next.length - suffix);
+        // When the control writes "hai." back as the Urdu word followed by ".",
+        // the full stop just after the converted word becomes the Urdu one.
+        if (tail.charAt(0) === '.' && (tail.length === 1 || /\s/.test(tail.charAt(1))) && isUrduLetter(head.charAt(head.length - 1))) tail = URDU_FULL_STOP + tail.slice(1);
+        return head + tail;
     }
 
     function wrapFieldValue(field) {
@@ -671,7 +695,7 @@
         return true;
     }
 
-    window.WriteUrduPunctuationRepair = { repair: repairPunctuation, normalizeTrailingDigits: normalizeTrailingDigits, startsProtectedToken: startsProtectedToken };
+    window.WriteUrduPunctuationRepair = { repair: repairPunctuation, normalizeTrailingDigits: normalizeTrailingDigits, normalizeTrailingFullStop: normalizeTrailingFullStop, startsProtectedToken: startsProtectedToken };
     bindPunctuationRepair(document);
     if (!bindPunctuationRepairToEditors()) {
         var editorWaits = 0;
