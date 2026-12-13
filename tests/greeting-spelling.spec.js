@@ -7,7 +7,11 @@ const { test, expect } = require('@playwright/test');
 // Real per-word provider outputs recorded on 2026-11-15.
 const PROVIDER = {
   assalam: 'اسسلام', o: 'و', alaikum: 'علیکم', inshallah: 'انشاللہ',
-  jumma: 'جمّ', mubarak: 'مبارک', kal: 'کل', milenge: 'ملینگے'
+  jumma: 'جمّ', mubarak: 'مبارک', kal: 'کل', milenge: 'ملینگے',
+  // Common names, recorded 2026-12-13 (approved list).
+  ali: 'الی', hassan: 'حسسان', hussain: 'حسسیں', abdullah: 'عبدللہ', zeeshan: 'زیشن', abbas: 'ابباس',
+  // Outputs that are real words or other names: must stay as Google gives them.
+  irshad: 'ارشاد', voice: 'وائس', eisha: 'ایشا', sara: 'سارا', aur: 'اور'
 };
 
 async function openWriter(page) {
@@ -48,6 +52,21 @@ test('typed greetings come out correctly spelled and the caret stays at the end'
   const caret = await editor.evaluate(node => [node.selectionStart, node.selectionEnd, node.value.length]);
   expect(caret[0]).toBe(caret[2]);
   expect(caret[1]).toBe(caret[2]);
+});
+
+test('common names come out correctly spelled', async ({ page }) => {
+  const editor = await openWriter(page);
+  await typeWords(page, editor, ['ali', 'aur', 'hassan', 'aur', 'hussain']);
+  await expect(editor).toHaveValue('علی اور حسن اور حسین ');
+  await typeWords(page, editor, ['abdullah', 'zeeshan', 'abbas']);
+  await expect(editor).toHaveValue('علی اور حسن اور حسین عبداللہ ذیشان عباس ');
+});
+
+test('words that share a spelling with other words or names are left as Google gives them', async ({ page }) => {
+  const editor = await openWriter(page);
+  await typeWords(page, editor, ['irshad', 'voice', 'eisha', 'sara']);
+  await page.waitForTimeout(400);
+  await expect(editor).toHaveValue('ارشاد وائس ایشا سارا ');
 });
 
 test('directly typed Urdu is never rewritten', async ({ page }) => {

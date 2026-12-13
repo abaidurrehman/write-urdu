@@ -71,7 +71,15 @@ function createHarness() {
     ['عید ال فطر', 'عید الفطر'],
     ['عید ال آدھا', 'عید الاضحیٰ'],
     ['عید ال اظہا', 'عید الاضحیٰ'],
-    ['فی امنللہ', 'فی امان اللہ']
+    ['فی امنللہ', 'فی امان اللہ'],
+    // Common names (approved 2026-12-13).
+    ['الی', 'علی'],
+    ['حسسان', 'حسن'],
+    ['حسسیں', 'حسین'],
+    ['عبدللہ', 'عبداللہ'],
+    ['زیشن', 'ذیشان'],
+    ['ابباس', 'عباس'],
+    ['میرا نام الی ہے۔', 'میرا نام علی ہے۔']
   ];
   for (const [wrong, right] of corrected) assert.equal(fix(wrong), right, `${wrong} must become ${right}`);
 
@@ -84,7 +92,10 @@ function createHarness() {
   const untouched = [
     'السلام علیکم', 'وعلیکم السلام', 'انشاءاللہ', 'ان شاء اللہ', 'ماشاءاللہ', 'ماشاء اللہ', 'جمعہ مبارک',
     'اسلام', 'اسلام آباد', 'دین اسلام', 'پیسے جما کرو', 'نیا جامہ', 'عید مبارک',
-    'mera khayal hai', ''
+    'mera khayal hai', '',
+    // Real words and other names Google gives for other typed words:
+    // irshad, voice, eisha (Esha), sara (whole), sana (heard), umar (matter).
+    'ارشاد', 'وائس', 'ایشا', 'سارا', 'سنا', 'امر', 'عباسی', 'علیحدہ', 'الیکشن'
   ];
   for (const value of untouched) assert.equal(fix(value), value, `${value} must stay unchanged`);
   assert.equal(fix('مسلمانوں انشاللہی'), 'مسلمانوں انشاللہی', 'Only whole words are corrected.');

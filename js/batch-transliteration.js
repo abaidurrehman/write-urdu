@@ -126,7 +126,16 @@
         ['جامہ مبارک', 'جمعہ مبارک'],
         ['عید ال فطر', 'عید الفطر'],
         ['عید ال آدھا', 'عید الاضحیٰ'],
-        ['عید ال اظہا', 'عید الاضحیٰ']
+        ['عید ال اظہا', 'عید الاضحیٰ'],
+        // Common names (approved 2026-12-13). Only outputs that are not real
+        // words and that no other common typed word produces: arshad (ارشاد =
+        // irshad), owais (وائس = voice) and ayesha (ایشا = Esha) are left out.
+        ['الی', 'علی'],
+        ['حسسان', 'حسن'],
+        ['حسسیں', 'حسین'],
+        ['عبدللہ', 'عبداللہ'],
+        ['زیشن', 'ذیشان'],
+        ['ابباس', 'عباس']
     ].map(function (pair) {
         return { pattern: new RegExp('(^|[^' + WORD_CHARACTERS + '])' + pair[0] + '(?=$|[^' + WORD_CHARACTERS + '])', 'g'), value: pair[1] };
     });
