@@ -13,6 +13,9 @@ const WORDS = {
   mera: 'میرا',
   hai: 'ہے',
   milo: 'ملو',
+  naam: 'نام',
+  '2': '٢',
+  '5': '٥',
   '2026': '٢٠٢٦'
 };
 
@@ -66,6 +69,48 @@ for (const { path, field } of FIELD_PAGES) {
     await expect(editor).toHaveValue(EXPECTED, { timeout: 3000 });
   });
 }
+
+// A full stop typed after an Urdu word becomes the Urdu full stop (۔). A full
+// stop inside a web address or a number stays as typed.
+const SENTENCE = 'mera naam hai. milo 2.5 www.dawn.com hai.';
+const SENTENCE_EXPECTED = 'میرا نام ہے۔ ملو 2.5 www.dawn.com ہے۔';
+
+for (const { path, field } of FIELD_PAGES) {
+  test(`a full stop after Urdu becomes ۔ but addresses and numbers keep theirs on ${path}`, async ({ page }) => {
+    await mockProvider(page);
+    await page.goto(path, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.waitForFunction(() => Boolean(window.writeUrduTransliterationControl), null, { timeout: 15000 });
+    const editor = page.locator(field);
+    await editor.click();
+    await editor.fill('');
+    await typeSlowly(page, SENTENCE);
+    await page.waitForTimeout(400);
+    await expect(editor).toHaveValue(SENTENCE_EXPECTED, { timeout: 3000 });
+  });
+}
+
+test('a full stop after Urdu becomes ۔ in the Rich Editor', async ({ page }) => {
+  await mockProvider(page);
+  await page.goto('/urdu-editor', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.waitForFunction(() => Boolean(window.writeUrduTransliterationControl), null, { timeout: 15000 });
+  const body = page.frameLocator('iframe.tox-edit-area__iframe').first().locator('body');
+  await body.click();
+  await typeSlowly(page, SENTENCE);
+  await expect.poll(async () => (await body.innerText()).split(NBSP).join(' ').trim(), { timeout: 3000 }).toBe(SENTENCE_EXPECTED);
+});
+
+test('direct Urdu typing keeps a typed full stop exactly as typed', async ({ page }) => {
+  await mockProvider(page);
+  await page.addInitScript(() => { try { localStorage.setItem('write-urdu:input-mode:v1:basic', 'direct'); } catch (error) { /* storage unavailable */ } });
+  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.waitForFunction(() => Boolean(window.writeUrduTransliterationControl), null, { timeout: 15000 });
+  const editor = page.locator('#transliterateTextarea');
+  await editor.click();
+  await editor.fill('');
+  await page.keyboard.type('میرا نام ہے.');
+  await page.waitForTimeout(400);
+  await expect(editor).toHaveValue('میرا نام ہے.');
+});
 
 test('typed punctuation, digits and addresses come out clean in the Rich Editor', async ({ page }) => {
   await mockProvider(page);

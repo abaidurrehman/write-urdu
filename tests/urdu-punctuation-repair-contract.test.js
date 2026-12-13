@@ -58,6 +58,19 @@ assert.equal(api.normalizeTrailingDigits(ARABIC_INDIC_2026 + ' \u0645\u06CC\u06B
 assert.equal(api.normalizeTrailingDigits('\u06F2\u06F0\u06F2\u06F6 '), '\u06F2\u06F0\u06F2\u06F6 ', 'Urdu (extended Arabic-Indic) digits typed on purpose are never converted');
 assert.equal(api.normalizeTrailingDigits(''), '', 'empty string is safe');
 assert.equal(api.normalizeTrailingDigits(null), '', 'null is safe');
+// Urdu full stop (decision 2026-12-13): a full stop straight after an Urdu letter
+// becomes U+06D4; numbers, addresses and direct typing keep the Latin point.
+assert.ok(typeof api.normalizeTrailingFullStop === 'function', 'input-mode.js must expose normalizeTrailingFullStop');
+assert.equal(api.normalizeTrailingFullStop('\u0645\u06CC\u0631\u0627 \u06C1\u06D2.'), '\u0645\u06CC\u0631\u0627 \u06C1\u06D2\u06D4', 'a full stop after an Urdu word becomes the Urdu full stop');
+assert.equal(api.normalizeTrailingFullStop('\u06C1\u06D2. '), '\u06C1\u06D2\u06D4 ', 'a full stop followed by a space converts');
+assert.equal(api.normalizeTrailingFullStop('2.'), '2.', 'a point after a digit stays');
+assert.equal(api.normalizeTrailingFullStop('\u0662.'), '\u0662.', 'a point after an Arabic-Indic digit stays');
+assert.equal(api.normalizeTrailingFullStop('\u06F2.'), '\u06F2.', 'a point after an Urdu digit stays');
+assert.equal(api.normalizeTrailingFullStop('www.'), 'www.', 'a point after English letters stays');
+assert.equal(api.normalizeTrailingFullStop('\u06C1\u06D2. \u0645'), '\u06C1\u06D2. \u0645', 'only the full stop just before the caret is touched');
+assert.equal(api.normalizeTrailingFullStop('.'), '.', 'a lone point stays');
+assert.equal(api.normalizeTrailingFullStop(null), '', 'null is safe');
+assert.match(source, /var URDU_FULL_STOP = String\.fromCharCode\(0x06D4\);/, 'the Urdu full stop is written as a char code so the file stays encoding-safe');
 
 // Emails, web addresses and @handles stay as typed: conversion pauses when
 // the text before the caret starts one of them.
