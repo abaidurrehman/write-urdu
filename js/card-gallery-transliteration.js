@@ -36,6 +36,19 @@
         }, true);
     }
 
+    // Greeting and name corrections (جمعہ مبارک, علی…) and phone-keyboard word
+    // conversion come from the shared batch module; cards start here, so they
+    // must read the same as in the Basic Writer.
+    function watchForCorrections(ids) {
+        var batch = root.WriteUrduBatchTransliteration;
+        if (!batch || typeof batch.watchField !== 'function') return;
+        function isRomanMode() {
+            var control = root.document.querySelector('[data-input-mode-control]');
+            return !control || control.dataset.inputMode !== 'direct';
+        }
+        ids.forEach(function (id) { batch.watchField(root.document.getElementById(id), isRomanMode); });
+    }
+
     function ready() {
         try {
             var google = root.google;
@@ -50,6 +63,7 @@
             var control = new google.elements.transliteration.TransliterationControl(options);
             control.makeTransliteratable(ids);
             syncSilentConversions();
+            watchForCorrections(ids);
             root.writeUrduTransliterationControl = control;
             root.document.dispatchEvent(new CustomEvent('write-urdu:transliteration-ready', { detail: { control: control } }));
         } catch (error) { /* Google transliteration unavailable; direct Urdu input still works. */ }

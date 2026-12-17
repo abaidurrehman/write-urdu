@@ -69,6 +69,27 @@ test('words that share a spelling with other words or names are left as Google g
   await expect(editor).toHaveValue('ارشاد وائس ایشا سارا ');
 });
 
+// The Card Gallery is where Jumma and Eid cards start. Its text box had no
+// correction, so cards read "جمّ مبارک الی" (live, 15 Dec 2026).
+test('greetings and names typed in the Card Gallery are corrected on the cards', async ({ page }) => {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1:\d+)/, route => route.abort());
+  await page.route(/www\.google\.com\/inputtools\/request/, route => {
+    const url = route.request().url();
+    const callback = decodeURIComponent((url.match(/[?&]cb=([^&]+)/) || [])[1] || '');
+    const word = decodeURIComponent((url.match(/[?&]text=([^&]+)/) || [])[1] || '');
+    return route.fulfill({ contentType: 'application/javascript', body: `${callback}(["SUCCESS",[[${JSON.stringify(word)},[${JSON.stringify(PROVIDER[word] || word)}]]]])` });
+  });
+  await page.addInitScript(() => { try { localStorage.setItem('write-urdu:google-typing-notice:v1', 'seen'); } catch (error) { /* storage unavailable */ } });
+  await page.goto('/urdu-card-gallery', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.waitForFunction(() => Boolean(window.writeUrduTransliterationControl), null, { timeout: 15000 });
+  const input = page.locator('[data-card-gallery-input]');
+  await input.click();
+  await input.fill('');
+  await typeWords(page, input, ['jumma', 'mubarak', 'ali']);
+  await expect(input).toHaveValue('جمعہ مبارک علی ');
+  await expect(page.locator('[data-card-gallery-preview]').first().locator('.card-gallery-preview-text')).toHaveText('جمعہ مبارک علی');
+});
+
 test('directly typed Urdu is never rewritten', async ({ page }) => {
   const editor = await openWriter(page);
   await page.locator('[data-input-mode-option="direct"]').first().click();
