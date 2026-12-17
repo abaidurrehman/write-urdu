@@ -13,6 +13,14 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'batch-transliteration.js'), 'utf8');
 
+// The Card Gallery (where Jumma and Eid cards start) has no passage panel, so
+// its text box registers itself for the same live corrections (15 Dec 2026).
+const galleryHtml = fs.readFileSync(path.join(__dirname, '..', 'urdu-card-gallery.html'), 'utf8');
+const gallerySource = fs.readFileSync(path.join(__dirname, '..', 'js', 'card-gallery-transliteration.js'), 'utf8');
+assert.match(source, /window\.WriteUrduBatchTransliteration\.watchField = watchField;/, 'Fields without a passage panel must be able to register for live corrections');
+assert.match(galleryHtml, /<script src="\/js\/batch-transliteration\.js" defer><\/script>\s*<script src="\/js\/card-gallery-transliteration\.js" defer><\/script>/, 'The Card Gallery loads the correction module before its transliteration setup');
+assert.match(gallerySource, /batch\.watchField\(root\.document\.getElementById\(id\), isRomanMode\)/, 'Card Gallery text boxes register for greeting and name corrections');
+
 // Real provider outputs recorded on 2026-11-15 for fixed sample phrases.
 const PROVIDER = {
   'assalam o alaikum': 'اسسلام و علیکم',

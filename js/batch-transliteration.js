@@ -247,6 +247,17 @@
         field.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
+    // A text field typed in with English letters gets the greeting and name
+    // corrections, and phone-keyboard word conversion, whether or not it has a
+    // passage-conversion panel (the Card Gallery has none).
+    function watchField(field, isRomanMode) {
+        if (!field || field.tagName === 'IFRAME' || field.dataset.batchLiveField) return;
+        field.dataset.batchLiveField = 'true';
+        liveFields.push({ field: field, isRomanMode: isRomanMode });
+        bindCommittedWords(field, isRomanMode);
+    }
+    window.WriteUrduBatchTransliteration.watchField = watchField;
+
     function correctLiveFields() {
         liveFields.forEach(function (entry) {
             if (document.activeElement === entry.field && entry.isRomanMode()) correctFieldNearCaret(entry.field);
@@ -427,10 +438,7 @@
             }
         }
         panel._batchRefresh = refresh;
-        if (target.tagName !== 'IFRAME') {
-            liveFields.push({ field: target, isRomanMode: isRomanMode });
-            bindCommittedWords(target, isRomanMode);
-        }
+        watchField(target, isRomanMode);
         target.addEventListener('input', refresh);
         target.addEventListener('paste', function () { window.setTimeout(refresh, 0); });
         function bindFrameEvents() {
