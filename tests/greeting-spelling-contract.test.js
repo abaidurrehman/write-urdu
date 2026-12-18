@@ -91,6 +91,14 @@ function createHarness() {
   ];
   for (const [wrong, right] of corrected) assert.equal(fix(wrong), right, `${wrong} must become ${right}`);
 
+  // The Rich Editor separates words with no-break spaces; phrases still match
+  // and the following no-break space is kept (17 Dec 2026).
+  const NBSP = String.fromCharCode(160);
+  assert.equal(fix('جمّ' + NBSP + 'مبارک' + NBSP), 'جمعہ مبارک' + NBSP, 'A greeting written with no-break spaces is corrected');
+  assert.equal(fix('میرا' + NBSP + 'نام' + NBSP + 'الی' + NBSP), 'میرا' + NBSP + 'نام' + NBSP + 'علی' + NBSP, 'A name between no-break spaces is corrected and the spaces kept');
+  assert.match(source, /function correctFrameNearCaret\(frame\)/, 'The Rich Editor iframe gets live corrections at the caret');
+  assert.match(source, /if \(entry\.field\.tagName === 'IFRAME'\) correctFrameNearCaret\(entry\.field\);/, 'Live corrections route editor iframes to the frame path');
+
   // Corrections apply inside sentences and keep the surrounding text and punctuation.
   assert.equal(fix('سب کو اسسلام و علیکم، کیسے ہیں؟'), 'سب کو السلام علیکم، کیسے ہیں؟');
   assert.equal(fix('انشاللہ کل ملینگے۔\nجمّ مبارک!'), 'انشاءاللہ کل ملینگے۔\nجمعہ مبارک!');

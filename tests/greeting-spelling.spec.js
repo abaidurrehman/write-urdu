@@ -90,6 +90,40 @@ test('greetings and names typed in the Card Gallery are corrected on the cards',
   await expect(page.locator('[data-card-gallery-preview]').first().locator('.card-gallery-preview-text')).toHaveText('جمعہ مبارک علی');
 });
 
+// The Rich Editor writes inside a TinyMCE iframe and had no live correction:
+// "jumma mubarak ali" stayed "جمّ مبارک الی" (live, 15 Dec 2026).
+test('greetings and names typed in the Rich Editor are corrected and typing carries on at the end', async ({ page }) => {
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1:\d+)/, route => route.abort());
+  // TinyMCE's setup calls jQuery from a CDN; offline, a tiny stand-in lets it initialise.
+  await page.route(/ajax\.googleapis\.com\/ajax\/libs\/jquery\//, route => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'window.jQuery = window.$ = function () { var api = { find: function () { return api; }, append: function () { return api; }, hide: function () { return api; }, show: function () { return api; }, ready: function (fn) { if (typeof fn === "function") fn(); return api; }, on: function () { return api; } }; return api; };'
+  }));
+  await page.route(/www\.google\.com\/inputtools\/request/, route => {
+    const url = route.request().url();
+    const callback = decodeURIComponent((url.match(/[?&]cb=([^&]+)/) || [])[1] || '');
+    const word = decodeURIComponent((url.match(/[?&]text=([^&]+)/) || [])[1] || '');
+    return route.fulfill({ contentType: 'application/javascript', body: `${callback}(["SUCCESS",[[${JSON.stringify(word)},[${JSON.stringify(PROVIDER[word] || word)}]]]])` });
+  });
+  await page.addInitScript(() => { try { localStorage.setItem('write-urdu:google-typing-notice:v1', 'seen'); } catch (error) { /* storage unavailable */ } });
+  await page.goto('/urdu-editor', { waitUntil: 'domcontentloaded', timeout: 15000 });
+  await page.waitForFunction(() => Boolean(window.writeUrduTransliterationControl), null, { timeout: 15000 });
+  const body = page.frameLocator('iframe.tox-edit-area__iframe').first().locator('body');
+  await body.click();
+  const text = async () => (await body.innerText()).split(String.fromCharCode(160)).join(' ').trim();
+  for (const character of 'jumma mubarak ali inshallah ') {
+    await page.keyboard.type(character);
+    if (character === ' ') await page.waitForTimeout(300);
+  }
+  await expect.poll(text, { timeout: 3000 }).toBe('جمعہ مبارک علی انشاءاللہ');
+  // The caret stays at the end: the next word lands after the corrected ones.
+  for (const character of 'kal ') {
+    await page.keyboard.type(character);
+    if (character === ' ') await page.waitForTimeout(300);
+  }
+  await expect.poll(text, { timeout: 3000 }).toBe('جمعہ مبارک علی انشاءاللہ کل');
+});
+
 test('directly typed Urdu is never rewritten', async ({ page }) => {
   const editor = await openWriter(page);
   await page.locator('[data-input-mode-option="direct"]').first().click();

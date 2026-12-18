@@ -137,7 +137,9 @@
         ['زیشن', 'ذیشان'],
         ['ابباس', 'عباس']
     ].map(function (pair) {
-        return { pattern: new RegExp('(^|[^' + WORD_CHARACTERS + '])' + pair[0] + '(?=$|[^' + WORD_CHARACTERS + '])', 'g'), value: pair[1] };
+        // The Rich Editor separates words with no-break spaces (U+00A0).
+        var source = pair[0].split(' ').join('[ ' + String.fromCharCode(160) + ']');
+        return { pattern: new RegExp('(^|[^' + WORD_CHARACTERS + '])' + source + '(?=$|[^' + WORD_CHARACTERS + '])', 'g'), value: pair[1] };
     });
 
     function correctPhrases(value) {
@@ -251,16 +253,49 @@
     // corrections, and phone-keyboard word conversion, whether or not it has a
     // passage-conversion panel (the Card Gallery has none).
     function watchField(field, isRomanMode) {
-        if (!field || field.tagName === 'IFRAME' || field.dataset.batchLiveField) return;
+        if (!field || field.dataset.batchLiveField) return;
         field.dataset.batchLiveField = 'true';
         liveFields.push({ field: field, isRomanMode: isRomanMode });
-        bindCommittedWords(field, isRomanMode);
+        if (field.tagName !== 'IFRAME') bindCommittedWords(field, isRomanMode);
     }
     window.WriteUrduBatchTransliteration.watchField = watchField;
 
+    // The Rich Editor (an editor iframe): correct the words just written in
+    // the text node at the caret, and keep the caret after them.
+    function correctFrameNearCaret(frame) {
+        var doc = null;
+        try { doc = frame.contentDocument; } catch (error) { return; }
+        var selection = doc && doc.getSelection && doc.getSelection();
+        if (!selection || !selection.isCollapsed || !selection.anchorNode) return;
+        var node = selection.anchorNode;
+        var caret = selection.anchorOffset;
+        if (node.nodeType !== 3) {
+            var before = node.childNodes[caret - 1];
+            while (before && before.nodeType === 1 && before.lastChild) before = before.lastChild;
+            if (!before || before.nodeType !== 3) return;
+            node = before;
+            caret = node.data.length;
+        }
+        var value = node.data;
+        var start = Math.max(0, caret - CORRECTION_REACH);
+        if (start > 0) {
+            var edge = value.slice(start, caret).search(/\s/);
+            if (edge < 0) return;
+            start += edge;
+        }
+        var recent = value.slice(start, caret);
+        var fixed = correctPhrases(recent);
+        if (fixed === recent) return;
+        node.data = value.slice(0, start) + fixed + value.slice(caret);
+        try { selection.collapse(node, start + fixed.length); } catch (error) { /* selection is best effort */ }
+        dispatchInput(frame);
+    }
+
     function correctLiveFields() {
         liveFields.forEach(function (entry) {
-            if (document.activeElement === entry.field && entry.isRomanMode()) correctFieldNearCaret(entry.field);
+            if (document.activeElement !== entry.field || !entry.isRomanMode()) return;
+            if (entry.field.tagName === 'IFRAME') correctFrameNearCaret(entry.field);
+            else correctFieldNearCaret(entry.field);
         });
     }
 
