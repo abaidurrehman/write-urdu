@@ -219,11 +219,34 @@
         return voiceController;
     }
 
+    // Text on either side of the caret within its paragraph, so a spoken
+    // phrase gets the same spacing as in the Basic Writer. Speech services send
+    // the first phrase of each session without a leading space.
+    function textAroundCaret(editor) {
+        try {
+            var range = editor.selection.getRng();
+            var block = editor.dom.getParent(range.startContainer, editor.dom.isBlock) || editor.getBody();
+            var before = editor.getDoc().createRange();
+            before.setStart(block, 0);
+            before.setEnd(range.startContainer, range.startOffset);
+            var after = editor.getDoc().createRange();
+            after.setStart(range.endContainer, range.endOffset);
+            after.setEnd(block, block.childNodes.length);
+            return { before: before.toString(), after: after.toString() };
+        } catch (error) {
+            return { before: '', after: '' };
+        }
+    }
+
     function createRichTextAdapter(editor) {
         return {
             insertText: function (text) {
+                var spoken = String(text == null ? '' : text).replace(/^\s+|\s+$/g, '');
+                if (!spoken) return;
+                var around = textAroundCaret(editor);
+                var unified = root.WriteUrduUnifiedInput;
                 var holder = root.document.createElement('div');
-                holder.textContent = text;
+                holder.textContent = unified && unified.spaceAround ? unified.spaceAround(around.before, spoken, around.after) : text;
                 editor.insertContent(holder.innerHTML);
             }
         };

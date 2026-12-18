@@ -172,6 +172,42 @@ test('Rich Editor voice inserts into the real TinyMCE document at the current se
   expect(await page.evaluate(() => window.__writerVoiceStartCount)).toBe(3);
 });
 
+// Speech services send the first phrase of each session without a leading
+// space, so after a restart or reconnect the Rich Editor glued it to the
+// previous word ("جملہدوسرا", live 18 Dec 2026). Basic and Keyboard space it.
+test('Rich Editor voice keeps a space between phrases and before following text', async ({ page }) => {
+  await installRecognitionStub(page);
+  await blockExternalServices(page);
+  await page.goto('/urdu-editor.html', { waitUntil: 'commit', timeout: 15000 });
+
+  const frameBody = page.frameLocator('#basic-example_ifr').locator('body');
+  await expect(frameBody).toBeVisible({ timeout: 20000 });
+  await frameBody.fill('السلام علیکم');
+  const text = async () => (await frameBody.innerText()).split(String.fromCharCode(160)).join(' ').trim();
+
+  await expect(page.locator('[data-wu-voice-method]')).toBeEnabled({ timeout: 20000 });
+  await page.locator('[data-wu-voice-method]').click();
+  await frameBody.press('End');
+  await page.locator('[data-wu-voice-start]').click();
+  await expect(page.locator('[data-wu-voice-status]')).toHaveText('Listening…');
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('خوش آمدید', true));
+  await expect.poll(text).toBe('السلام علیکم خوش آمدید');
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('بہت شکریہ', true));
+  await expect.poll(text).toBe('السلام علیکم خوش آمدید بہت شکریہ');
+  // Closing punctuation attaches to the word before it.
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('۔', true));
+  await expect.poll(text).toBe('السلام علیکم خوش آمدید بہت شکریہ۔');
+
+  // Speaking with the caret before a word leaves a space after the new phrase.
+  await page.evaluate(() => {
+    const editor = window.tinymce.get('basic-example');
+    const node = editor.getBody().firstChild.firstChild;
+    editor.selection.setCursorLocation(node, 0);
+  });
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('جناب', true));
+  await expect.poll(text).toBe('جناب السلام علیکم خوش آمدید بہت شکریہ۔');
+});
+
 test('My Documents "Start with voice" handoff opens the Basic Writer panel without requesting the microphone', async ({ page }) => {
   await installRecognitionStub(page);
   await blockExternalServices(page);
