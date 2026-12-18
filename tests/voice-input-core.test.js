@@ -467,6 +467,13 @@ assert.equal(voice.errorCategory('unexpected-browser-value'), 'unknown');
   controller.destroy();
 }
 
+// The Rich Editor uses the same spacing rule as text fields (18 Dec 2026).
+assert.equal(unified.spaceAround('پہلا جملہ', 'دوسرا', ''), ' دوسرا', 'a phrase after a word gets a leading space');
+assert.equal(unified.spaceAround('پہلا' + String.fromCharCode(160), 'دوسرا', ''), 'دوسرا', 'a no-break space before the caret counts as a space');
+assert.equal(unified.spaceAround('', 'جناب', 'السلام'), 'جناب ', 'a phrase before a word gets a trailing space');
+assert.equal(unified.spaceAround('شکریہ', '۔', ''), '۔', 'closing punctuation attaches to the word before it');
+assert.equal(unified.spaceAround('', 'متن', ''), 'متن', 'an empty paragraph gets no spaces');
+
 const root = path.join(__dirname, '..');
 const coreSource = fs.readFileSync(path.join(root, 'js', 'voice-input-core.js'), 'utf8');
 const adapterSource = fs.readFileSync(path.join(root, 'js', 'unified-urdu-input.js'), 'utf8');

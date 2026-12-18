@@ -75,6 +75,12 @@
         return true;
     }
 
+    // The spoken phrase with the spaces it needs between the text before and
+    // after it. Shared by plain text fields and the Rich Editor document.
+    function spaceAround(before, spoken, after) {
+        return (needsSpace(before, spoken) ? ' ' : '') + spoken + (needsSpace(spoken, after) ? ' ' : '');
+    }
+
     function insertTextAtSelection(value, selectionStart, selectionEnd, insertion) {
         var current = String(value == null ? '' : value);
         var start = clamp(selectionStart, 0, current.length);
@@ -84,7 +90,7 @@
 
         var prefix = current.slice(0, start);
         var suffix = current.slice(end);
-        var committed = (needsSpace(prefix, spoken) ? ' ' : '') + spoken + (needsSpace(spoken, suffix) ? ' ' : '');
+        var committed = spaceAround(prefix, spoken, suffix);
         var caret = prefix.length + committed.length;
         return {
             value: prefix + committed + suffix,
@@ -343,6 +349,7 @@
 
     return {
         insertTextAtSelection: insertTextAtSelection,
+        spaceAround: spaceAround,
         createTextControlAdapter: createTextControlAdapter,
         createVoiceInputController: createVoiceInputController,
         VOICE_COPY: VOICE_COPY
