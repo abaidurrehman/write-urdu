@@ -31,7 +31,10 @@
             offlineNote: 'You’re offline. Voice typing needs an internet connection. You can keep typing with English letters or direct Urdu.',
             serviceNote: 'Your browser couldn’t reach its speech service. Try again, or use Chrome or Safari. Some browsers, such as Brave, don’t support voice typing.',
             serviceRepeatNote: 'Voice typing isn’t working in this browser right now. Keep typing with English letters or direct Urdu, or open this page in Chrome or Safari.',
-            startFailedNote: 'Voice typing didn’t start. Try again, or keep typing with English letters or direct Urdu.'
+            startFailedNote: 'Voice typing didn’t start. Try again, or keep typing with English letters or direct Urdu.',
+            reconnecting: 'Reconnecting…',
+            reconnectingNote: 'The connection dropped. Reconnecting voice typing. Your text is kept.',
+            connectionLostNote: 'Voice typing lost its connection. Your text is kept. Press Start voice typing to carry on.'
         },
         ur: {
             method: 'بول کر اردو لکھیں',
@@ -55,7 +58,10 @@
             offlineNote: 'آپ آف لائن ہیں۔ آواز سے لکھنے کے لیے انٹرنیٹ کنکشن ضروری ہے۔ آپ انگریزی حروف یا براہِ راست اردو سے لکھتے رہ سکتے ہیں۔',
             serviceNote: 'آپ کا براؤزر آواز پہچاننے کی سروس سے رابطہ نہیں کر سکا۔ دوبارہ کوشش کریں، یا کروم یا سفاری استعمال کریں۔ کچھ براؤزر، جیسے بریو، آواز سے لکھنے کی سہولت نہیں دیتے۔',
             serviceRepeatNote: 'اس وقت اس براؤزر میں آواز سے لکھنا کام نہیں کر رہا۔ انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں، یا یہ صفحہ کروم یا سفاری میں کھولیں۔',
-            startFailedNote: 'آواز سے لکھنا شروع نہیں ہو سکا۔ دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔'
+            startFailedNote: 'آواز سے لکھنا شروع نہیں ہو سکا۔ دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔',
+            reconnecting: 'دوبارہ منسلک ہو رہا ہے…',
+            reconnectingNote: 'رابطہ ٹوٹ گیا۔ آواز سے لکھنا دوبارہ منسلک ہو رہا ہے۔ آپ کا متن محفوظ ہے۔',
+            connectionLostNote: 'آواز سے لکھنے کا رابطہ ٹوٹ گیا۔ آپ کا متن محفوظ ہے۔ جاری رکھنے کے لیے آواز سے لکھنا شروع کریں دبائیں۔'
         }
     };
 
@@ -142,6 +148,40 @@
         var stateKey = 'ready';
         var noticeKey = 'readyNote';
         var errorState = false;
+        // A connection drop in the middle of working dictation reconnects once
+        // by itself (production Nov-Dec 2026: 199 of 212 network errors came
+        // while voice was already adding text). Only after new text, never
+        // offline, and never for a browser that has not produced text.
+        var RECONNECT_DELAY_MS = 1000;
+        var timerHost = options.host || root;
+        var sessionHadText = false;
+        var heardSinceStart = false;
+        var reconnectPending = false;
+        var reconnectTimer = null;
+        var automaticStart = false;
+
+        function clearReconnect() {
+            reconnectPending = false;
+            if (reconnectTimer !== null && timerHost && typeof timerHost.clearTimeout === 'function') timerHost.clearTimeout(reconnectTimer);
+            reconnectTimer = null;
+        }
+
+        function reconnect() {
+            reconnectTimer = null;
+            var documentRef = options.document || (root && root.document);
+            if (documentRef && documentRef.hidden) {
+                // Never reopen the microphone in a tab the writer has left.
+                setListening(false);
+                setState('stopped', null);
+                return;
+            }
+            automaticStart = true;
+            if (controller.start()) return;
+            automaticStart = false;
+            setListening(false);
+            errorState = true;
+            setState('error', 'connectionLostNote');
+        }
 
         function locale() {
             if (typeof options.locale === 'function') return options.locale() === 'ur' ? 'ur' : 'en';
@@ -197,15 +237,19 @@
                 if (state === 'hearing-speech') setState('hearing', null);
             },
             onStart: function () {
+                var automatic = automaticStart;
+                automaticStart = false;
                 errorState = false;
                 setListening(true);
                 setState('listening', null);
-                if (typeof options.onStart === 'function') options.onStart();
+                if (!automatic && typeof options.onStart === 'function') options.onStart();
             },
             onInterim: function (value) {
                 if (elements.interim) elements.interim.textContent = value || (listening ? text('listening') : '');
             },
             onFinal: function (value) {
+                sessionHadText = true;
+                heardSinceStart = true;
                 adapter.insertText(value);
                 if (elements.interim) elements.interim.textContent = '';
                 setState('added', null);
@@ -213,14 +257,31 @@
             },
             onError: function (category, info) {
                 if (category === 'aborted') return;
+                var offline = Boolean(info && info.offline);
+                if (category === 'network' && heardSinceStart && !offline) {
+                    heardSinceStart = false;
+                    reconnectPending = true;
+                    setState('reconnecting', 'reconnectingNote');
+                    if (typeof options.onError === 'function') options.onError(category);
+                    return;
+                }
+                automaticStart = false;
                 errorState = true;
                 var copy = errorCopy(category, info);
+                if (category === 'network' && sessionHadText && !offline) copy = { state: 'error', notice: 'connectionLostNote' };
                 setState(copy.state, copy.notice);
                 if (typeof options.onError === 'function') options.onError(category);
             },
             onEnd: function () {
-                setListening(false);
                 if (elements.interim) elements.interim.textContent = '';
+                if (reconnectPending) {
+                    reconnectPending = false;
+                    reconnectTimer = timerHost && typeof timerHost.setTimeout === 'function' ? timerHost.setTimeout(reconnect, RECONNECT_DELAY_MS) : null;
+                    if (reconnectTimer !== null) return;
+                    errorState = true;
+                    setState('error', 'connectionLostNote');
+                }
+                setListening(false);
                 if (!errorState) setState('stopped', null);
                 if (typeof options.onEnd === 'function') options.onEnd();
             }
@@ -238,13 +299,23 @@
 
         function start() {
             if (!supported || listening) return false;
+            clearReconnect();
+            sessionHadText = false;
+            heardSinceStart = false;
             errorState = false;
             noticeKey = null;
             return controller.start();
         }
 
         function stop() {
+            if (reconnectTimer !== null) {
+                clearReconnect();
+                setListening(false);
+                setState('stopped', null);
+                return true;
+            }
             if (!listening) return false;
+            reconnectPending = false;
             return controller.stop();
         }
 
@@ -264,6 +335,7 @@
             destroy: function () {
                 if (elements.startButton) elements.startButton.removeEventListener('click', startClick);
                 if (elements.stopButton) elements.stopButton.removeEventListener('click', stopClick);
+                clearReconnect();
                 controller.destroy();
             }
         };

@@ -64,6 +64,47 @@ test('Urdu Keyboard voice shares the same writing target as the on-screen keys',
   await expect(editor).toHaveValue('ا بولا ہوا متنب');
 });
 
+// Production Nov-Dec 2026: most voice network errors came mid-dictation, and
+// the writer had to press Start again. A drop after new text reconnects once.
+test('a connection drop during dictation reconnects by itself and keeps the text', async ({ page }) => {
+  await installRecognitionStub(page);
+  await blockExternalServices(page);
+  await page.goto('/urdu-keyboard.html', { waitUntil: 'commit', timeout: 15000 });
+
+  const editor = page.locator('#write');
+  const status = page.locator('[data-wu-voice-status]');
+  const stop = page.locator('[data-wu-voice-stop]');
+  await expect(page.locator('[data-wu-voice-method]')).toBeEnabled({ timeout: 10000 });
+  await page.locator('[data-wu-voice-method]').click();
+  await page.locator('[data-wu-voice-start]').click();
+  await expect(status).toHaveText('Listening…');
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('پہلا جملہ', true));
+  await expect(editor).toHaveValue('پہلا جملہ');
+
+  await page.evaluate(() => {
+    const recognition = window.__writerVoiceRecognition;
+    recognition.onerror({ error: 'network' });
+    recognition.onend();
+  });
+  await expect(status).toHaveText('Reconnecting…');
+  await expect(page.locator('[data-wu-voice-panel]')).toContainText('Your text is kept');
+  await expect(stop).toBeVisible();
+  await expect(status).toHaveText('Listening…', { timeout: 4000 });
+  expect(await page.evaluate(() => window.__writerVoiceStartCount)).toBe(2);
+  await page.evaluate(() => window.__writerVoiceRecognition.emit('دوسرا جملہ', true));
+  await expect(editor).toHaveValue('پہلا جملہ دوسرا جملہ');
+
+  // A reconnect that fails before new text stops and says so, without blaming the browser.
+  await page.evaluate(() => { const r = window.__writerVoiceRecognition; r.onerror({ error: 'network' }); r.onend(); });
+  await expect(status).toHaveText('Listening…', { timeout: 4000 });
+  await page.evaluate(() => { const r = window.__writerVoiceRecognition; r.onerror({ error: 'network' }); r.onend(); });
+  await expect(page.locator('[data-wu-voice-start]')).toBeVisible();
+  await expect(page.locator('[data-wu-voice-panel]')).toContainText('lost its connection');
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__writerVoiceStartCount)).toBe(3);
+  await expect(editor).toHaveValue('پہلا جملہ دوسرا جملہ');
+});
+
 test('unsupported Urdu Keyboard voice leaves direct typing and on-screen keys available', async ({ page }) => {
   await page.addInitScript(() => {
     delete window.SpeechRecognition;

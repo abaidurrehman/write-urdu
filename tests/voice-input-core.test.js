@@ -351,6 +351,121 @@ assert.equal(voice.errorCategory('unexpected-browser-value'), 'unknown');
   assert.match(elements.notice.textContent, /آف لائن/, 'offline guidance has Urdu copy');
   controller.destroy();
 }
+{
+  // A connection drop in the middle of working dictation reconnects once by
+  // itself and keeps the text (production, Nov-Dec 2026: 199 of 212 network
+  // errors came while voice was already adding text).
+  const { Recognition, state } = recognitionDouble();
+  const env = fakeEnvironment(Recognition);
+  env.host.navigator = { onLine: true };
+  const timers = [];
+  env.host.setTimeout = (fn, ms) => { timers.push({ fn, ms, done: false }); return timers.length; };
+  env.host.clearTimeout = (id) => { if (timers[id - 1]) timers[id - 1].done = true; };
+  const runReconnect = () => {
+    const pending = timers.filter(t => !t.done && t.ms >= 500 && t.ms <= 3000);
+    assert.equal(pending.length, 1, 'exactly one reconnect is scheduled');
+    pending[0].done = true;
+    pending[0].fn();
+  };
+  const el = () => ({ textContent: '', hidden: false, disabled: false, attrs: {}, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(n, h) { this.listeners[n] = h; }, removeEventListener(n) { delete this.listeners[n]; }, click() { if (this.listeners.click) this.listeners.click(); } });
+  const elements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el() };
+  const target = fakeTarget('');
+  let currentLocale = 'en';
+  let starts = 0;
+  const errors = [];
+  const controller = unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(target), host: env.host, document: env.document, Recognition, elements, locale: () => currentLocale, onStart: () => { starts += 1; }, onError: (category) => errors.push(category) });
+  const recognition = () => state.instances[state.instances.length - 1];
+
+  elements.startButton.click();
+  recognition().result([result('پہلا جملہ', true)]);
+  recognition().error('network');
+  assert.deepEqual(errors, ['network'], 'the drop is still reported to telemetry as a network error');
+  assert.equal(elements.status.textContent, 'Reconnecting…', 'the writer sees that voice is reconnecting');
+  assert.match(elements.notice.textContent, /text is kept/, 'the writer is told the text is kept');
+  assert.doesNotMatch(elements.notice.textContent, /Brave|Chrome/, 'a drop in a working browser does not blame the browser');
+  recognition().onend();
+  assert.equal(elements.stopButton.hidden, false, 'Stop stays available while reconnecting');
+  const startsBefore = state.starts;
+  runReconnect();
+  assert.equal(state.starts, startsBefore + 1, 'voice restarts by itself');
+  assert.equal(starts, 1, 'the automatic restart is not counted as a new start by the writer');
+  assert.equal(elements.status.textContent, 'Listening…');
+  recognition().result([result('دوسرا جملہ', true)]);
+  assert.equal(target.value, 'پہلا جملہ دوسرا جملہ', 'dictation carries on after the reconnect');
+
+  // A later drop, after more text, reconnects again.
+  recognition().error('network');
+  recognition().onend();
+  runReconnect();
+  assert.equal(elements.status.textContent, 'Listening…', 'each drop after new text gets its own reconnect');
+
+  // If the reconnect itself fails before any new text, voice stops with honest copy.
+  recognition().result([result('تیسرا جملہ', true)]);
+  recognition().error('network');
+  assert.equal(elements.status.textContent, 'Reconnecting…');
+  recognition().onend();
+  runReconnect();
+  recognition().error('network');
+  recognition().onend();
+  assert.equal(timers.filter(t => !t.done && t.ms >= 500 && t.ms <= 3000).length, 0, 'a failed reconnect is not retried again');
+  assert.equal(elements.startButton.hidden, false, 'Start is shown again');
+  assert.match(elements.notice.textContent, /lost its connection/, 'the writer is told the connection was lost');
+  assert.match(elements.notice.textContent, /text is kept/);
+  assert.doesNotMatch(elements.notice.textContent, /Brave|in this browser/, 'a browser that was working is not blamed');
+  currentLocale = 'ur';
+  controller.refreshLocale();
+  assert.match(elements.notice.textContent, /متن محفوظ ہے/, 'connection-lost guidance has Urdu copy');
+  currentLocale = 'en';
+
+  // Pressing Stop while waiting to reconnect cancels it.
+  elements.startButton.click();
+  recognition().result([result('تیسرا', true)]);
+  recognition().error('network');
+  recognition().onend();
+  const before = state.starts;
+  elements.stopButton.click();
+  assert.equal(timers.filter(t => !t.done && t.ms >= 500 && t.ms <= 3000).length, 0, 'Stop cancels the pending reconnect');
+  assert.equal(state.starts, before, 'voice does not restart after Stop');
+  assert.equal(elements.startButton.hidden, false);
+
+  // Leaving the tab while waiting to reconnect does not reopen the microphone.
+  elements.startButton.click();
+  recognition().result([result('چوتھا', true)]);
+  recognition().error('network');
+  recognition().onend();
+  env.document.hidden = true;
+  const beforeHidden = state.starts;
+  runReconnect();
+  assert.equal(state.starts, beforeHidden, 'no restart in a hidden tab');
+  assert.equal(elements.startButton.hidden, false);
+  env.document.hidden = false;
+  controller.destroy();
+}
+{
+  // No reconnect when voice never added text, or when the browser is offline.
+  const { Recognition, state } = recognitionDouble();
+  const env = fakeEnvironment(Recognition);
+  env.host.navigator = { onLine: true };
+  const timers = [];
+  env.host.setTimeout = (fn, ms) => { timers.push({ fn, ms }); return timers.length; };
+  env.host.clearTimeout = () => {};
+  const el = () => ({ textContent: '', hidden: false, disabled: false, attrs: {}, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(n, h) { this.listeners[n] = h; }, removeEventListener(n) { delete this.listeners[n]; }, click() { if (this.listeners.click) this.listeners.click(); } });
+  const elements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el() };
+  const controller = unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(fakeTarget('')), host: env.host, document: env.document, Recognition, elements, locale: () => 'en' });
+  elements.startButton.click();
+  state.instances[0].error('network');
+  state.instances[0].onend();
+  assert.equal(timers.filter(t => t.ms >= 500 && t.ms <= 3000).length, 0, 'a browser that never produced text is not retried');
+  assert.match(elements.notice.textContent, /speech service/, 'the existing speech-service guidance still applies');
+  elements.startButton.click();
+  state.instances[0].result([result('متن', true)]);
+  env.host.navigator.onLine = false;
+  state.instances[0].error('network');
+  state.instances[0].onend();
+  assert.equal(timers.filter(t => t.ms >= 500 && t.ms <= 3000).length, 0, 'an offline browser is not retried');
+  assert.match(elements.notice.textContent, /offline/i);
+  controller.destroy();
+}
 
 const root = path.join(__dirname, '..');
 const coreSource = fs.readFileSync(path.join(root, 'js', 'voice-input-core.js'), 'utf8');
