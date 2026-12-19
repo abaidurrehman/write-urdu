@@ -24,6 +24,32 @@
     var currentStateKey = 'checking-support';
     var currentNoticeKey = null;
     var finalCommittedSinceStart = false;
+    // A connection drop in the middle of working dictation reconnects once by
+    // itself, as in the writers (#328): only after new text, never offline,
+    // never after Stop and never in a hidden tab.
+    var RECONNECT_DELAY_MS = 1000;
+    var sessionHadText = false;
+    var heardSinceStart = false;
+    var reconnectPending = false;
+    var reconnectTimer = null;
+    var automaticStart = false;
+
+    // Voice starts, text and errors, as the writers record them. No speech,
+    // transcript or audio is sent.
+    var VOICE_EVENTS = { started: 'voice_started', final: 'voice_final', error: 'voice_error' };
+    var ERROR_CATEGORIES = ['permission-denied', 'audio-capture', 'no-speech', 'network', 'language-not-supported', 'unknown'];
+    function voiceTelemetry(kind, category) {
+        var telemetry = window.WriteUrduTelemetry;
+        var eventName = VOICE_EVENTS[kind];
+        if (!telemetry || !eventName) return;
+        var detail = { input_mode: 'voice' };
+        if (kind === 'error') {
+            if (ERROR_CATEGORIES.indexOf(category) === -1) return;
+            detail.error_category = category;
+        }
+        if (typeof telemetry.trackInteraction === 'function') telemetry.trackInteraction(eventName, detail);
+        else if (typeof telemetry.trackOutcome === 'function') telemetry.trackOutcome(eventName, detail);
+    }
 
     var STR = {
         'start-voice-typing': { en: 'Start voice typing', ur: 'آواز سے ٹائپنگ شروع کریں' },
@@ -37,6 +63,9 @@
         'no-speech-detected': { en: 'No speech detected', ur: 'کوئی آواز نہیں ملی' },
         'voice-typing-error': { en: 'Voice typing error', ur: 'آواز سے ٹائپنگ میں خرابی' },
         'could-not-start': { en: 'Could not start', ur: 'شروع نہیں ہو سکا' },
+        reconnecting: { en: 'Reconnecting', ur: 'دوبارہ منسلک ہو رہا ہے' },
+        'network-reconnecting': { en: 'The connection dropped. Reconnecting voice typing. Your text is kept.', ur: 'رابطہ ٹوٹ گیا۔ آواز سے ٹائپنگ دوبارہ منسلک ہو رہی ہے۔ آپ کا متن محفوظ ہے۔' },
+        'network-lost': { en: 'Voice typing lost its connection. Your text is kept. Press Start voice typing to carry on.', ur: 'آواز سے ٹائپنگ کا رابطہ ٹوٹ گیا۔ آپ کا متن محفوظ ہے۔ جاری رکھنے کے لیے آواز سے ٹائپنگ شروع کریں دبائیں۔' },
         'not-supported': { en: 'Not supported', ur: 'معاونت دستیاب نہیں' },
         'listening-ellipsis': { en: 'Listening…', ur: 'سن رہا ہے…' },
         'speak-naturally': { en: 'Speak naturally in Urdu. Your words will appear in the text box.', ur: 'اردو میں قدرتی انداز میں بولیں۔ آپ کے الفاظ ٹیکسٹ باکس میں ظاہر ہوں گے۔' },
@@ -177,9 +206,14 @@
             if (state === 'hearing-speech') setStatus('hearing-speech');
         },
         onStart: function () {
+            var automatic = automaticStart;
+            automaticStart = false;
             listening = true;
-            startedAt = Date.now();
-            finalCommittedSinceStart = false;
+            if (!automatic) {
+                startedAt = Date.now();
+                finalCommittedSinceStart = false;
+                voiceTelemetry('started');
+            }
             startButton.hidden = true;
             stopButton.hidden = false;
             interim.textContent = t('listening-ellipsis');
@@ -193,6 +227,11 @@
         onFinal: function (text) {
             transcriptTarget.insertText(text);
             if (/[\u0600-\u06FF]/.test(String(text || ''))) finalCommittedSinceStart = true;
+            if (String(text || '').trim()) {
+                sessionHadText = true;
+                heardSinceStart = true;
+            }
+            voiceTelemetry('final');
             interim.textContent = listening ? t('listening-ellipsis') : '';
             refreshActions();
         },
@@ -201,26 +240,67 @@
                 setStatus(hasText() ? 'text-ready' : 'ready');
                 return;
             }
-            setNotice(friendlyErrorKey(category, info), 'error');
+            voiceTelemetry('error', category);
+            var offline = Boolean(info && info.offline);
+            if (category === 'network' && heardSinceStart && !offline) {
+                heardSinceStart = false;
+                reconnectPending = true;
+                setStatus('reconnecting');
+                setNotice('network-reconnecting', 'success');
+                return;
+            }
+            automaticStart = false;
+            setNotice(category === 'network' && sessionHadText && !offline ? 'network-lost' : friendlyErrorKey(category, info), 'error');
             setStatus(errorState(category));
         },
         onEnd: function () {
-            listening = false;
-            startButton.hidden = false;
-            stopButton.hidden = true;
             interim.textContent = '';
-            if (['permission-blocked', 'no-speech-detected', 'voice-typing-error', 'could-not-start'].indexOf(currentStateKey) === -1) {
-                setStatus(hasText() ? 'text-ready' : 'ready');
-                if (startedAt && hasText()) setNotice('done-edit', 'success');
+            if (reconnectPending) {
+                reconnectPending = false;
+                reconnectTimer = window.setTimeout(reconnect, RECONNECT_DELAY_MS);
+                return;
             }
-            refreshActions();
-            var successfulIdleCommit = finalCommittedSinceStart && hasText();
-            finalCommittedSinceStart = false;
-            if (successfulIdleCommit) {
-                document.dispatchEvent(new CustomEvent('write-urdu:voice-success-idle', { detail: { workspace: 'voice-typing' } }));
-            }
+            finishSession();
         }
     });
+
+    function clearReconnect() {
+        reconnectPending = false;
+        if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+
+    function reconnect() {
+        reconnectTimer = null;
+        if (document.hidden) {
+            // Never reopen the microphone in a tab the writer has left.
+            finishSession();
+            return;
+        }
+        automaticStart = true;
+        if (controller.start()) return;
+        automaticStart = false;
+        setNotice('network-lost', 'error');
+        setStatus('voice-typing-error');
+        finishSession();
+    }
+
+    function finishSession() {
+        listening = false;
+        startButton.hidden = false;
+        stopButton.hidden = true;
+        interim.textContent = '';
+        if (['permission-blocked', 'no-speech-detected', 'voice-typing-error', 'could-not-start'].indexOf(currentStateKey) === -1) {
+            setStatus(hasText() ? 'text-ready' : 'ready');
+            if (startedAt && hasText()) setNotice('done-edit', 'success');
+        }
+        refreshActions();
+        var successfulIdleCommit = finalCommittedSinceStart && hasText();
+        finalCommittedSinceStart = false;
+        if (successfulIdleCommit) {
+            document.dispatchEvent(new CustomEvent('write-urdu:voice-success-idle', { detail: { workspace: 'voice-typing' } }));
+        }
+    }
 
     function restorePageIdentity() {
         statusPill.textContent = t(currentStateKey);
@@ -237,15 +317,25 @@
 
     function startRecognition() {
         if (!controller.isSupported() || listening) return;
+        clearReconnect();
+        sessionHadText = false;
+        heardSinceStart = false;
         setNotice(null);
         controller.start();
     }
 
     function stopRecognition() {
+        if (reconnectTimer !== null) {
+            clearReconnect();
+            finishSession();
+            return;
+        }
+        reconnectPending = false;
         controller.stop();
     }
 
     function abortRecognition() {
+        clearReconnect();
         controller.abort();
         listening = false;
     }
