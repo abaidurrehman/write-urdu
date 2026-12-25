@@ -153,6 +153,17 @@
   font-size: 0.86rem;
 }
 
+/* Nastaliq needs about twice the line height of Latin text, or the lines of a
+   wrapped voice message overlap on Urdu pages. */
+html[lang="ur"] .wu-voice-feedback {
+  font-size: 0.86rem;
+  line-height: 2.1;
+}
+
+html[lang="ur"] .wu-voice-feedback strong {
+  font-size: 0.92rem;
+}
+
 .wu-voice-interim {
   overflow: hidden;
   color: #647c70;

@@ -355,3 +355,44 @@ test('tapping unavailable Urdu Keyboard voice explains why instead of doing noth
   await page.locator('#sater1 input[value="ا"]').click();
   await expect(page.locator('#write')).toHaveValue('ا');
 });
+
+// Nastaliq needs about twice the line height of Latin text. At the default
+// 1.35, wrapped Urdu voice messages overlapped and were hard to read.
+for (const [path, prefix] of [['/urdu/', 'data-wu-basic-voice'], ['/urdu/urdu-keyboard.html', 'data-wu-voice']]) {
+  test(`Urdu voice messages on ${path} have room between their lines`, async ({ page }) => {
+    await page.addInitScript(() => {
+      delete window.SpeechRecognition;
+      delete window.webkitSpeechRecognition;
+    });
+    await blockExternalServices(page);
+    await page.goto(path, { waitUntil: 'commit', timeout: 15000 });
+
+    const method = page.locator(`[${prefix}-method]`);
+    await expect(method).toBeDisabled({ timeout: 10000 });
+    await method.click({ force: true });
+    const notice = page.locator(`[${prefix}-notice]`);
+    await expect(notice).toContainText('دستیاب نہیں');
+    const ratio = await notice.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(1.9);
+  });
+}
+
+test('English voice messages keep their compact line height', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete window.SpeechRecognition;
+    delete window.webkitSpeechRecognition;
+  });
+  await blockExternalServices(page);
+  await page.goto('/urdu-keyboard.html', { waitUntil: 'commit', timeout: 15000 });
+  const method = page.locator('[data-wu-voice-method]');
+  await expect(method).toBeDisabled({ timeout: 10000 });
+  await method.click({ force: true });
+  const ratio = await page.locator('[data-wu-voice-notice]').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+  });
+  expect(ratio).toBeLessThan(1.5);
+});
