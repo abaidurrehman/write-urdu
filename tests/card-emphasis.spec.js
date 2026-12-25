@@ -72,6 +72,8 @@ test('Make the first line a heading switches emphasis on and off and can be undo
   await expect.poll(() => page.evaluate(() => window.WriteUrduCardStudioApp.getState().text.emphasis)).toBe('first-line');
   await toggle.uncheck();
   await expect.poll(() => page.evaluate(() => window.WriteUrduCardStudioApp.getState().text.emphasis)).toBe('none');
+  // Slice O: on phones Undo sits under More in the finish row.
+  if (await page.locator('[data-card-more-toggle]').isVisible()) await page.locator('[data-card-more-toggle]').click();
   await page.locator('[data-card-ui-action="undo"]').first().click();
   await expect.poll(() => page.evaluate(() => window.WriteUrduCardStudioApp.getState().text.emphasis)).toBe('first-line');
   await expect(toggle).toBeChecked();

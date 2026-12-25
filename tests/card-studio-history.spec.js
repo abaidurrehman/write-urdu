@@ -95,6 +95,8 @@ test('Reset asks nothing and can be undone, photo included', async ({ page }) =>
   await page.locator('#cardText').blur();
   await upload(page, '#224466');
   const before = await state(page);
+  // Slice O: on phones Reset and Your published cards sit under More in the finish row.
+  if (await page.locator('[data-card-more-toggle]').isVisible()) await page.locator('[data-card-more-toggle]').click();
   await page.locator('[data-card-action="reset"]').first().click();
   expect(page.__sawDialog, 'no confirm() dialog').toBeUndefined();
   await expect.poll(async () => (await state(page)).text.value).not.toBe('یہ میرا کارڈ ہے');

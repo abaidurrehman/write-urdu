@@ -73,12 +73,15 @@ test.describe('phones', () => {
     await page.locator('#cardText').fill('میرا نام');
     await page.locator('[data-card-mobile-stepbar] [data-card-step="format"]').tap();
     await page.waitForTimeout(900);
-    const top = await page.evaluate(() => {
+    // Slice O: on phones the card preview stays at the top, so the choices land just below it, above the bottom bars.
+    const r = await page.evaluate(() => {
       const panel = [...document.querySelectorAll('[data-card-step-panel][data-card-step="format"]')].find(node => !node.hidden && node.getClientRects().length);
-      return panel.getBoundingClientRect().top;
+      const preview = document.querySelector('.card-studio-preview').getBoundingClientRect();
+      const bars = [...document.querySelectorAll('[data-card-finish-row], [data-card-mobile-stepbar]')].map(bar => bar.getBoundingClientRect().top).filter(Boolean);
+      return { top: panel.getBoundingClientRect().top, previewBottom: preview.bottom, barsTop: Math.min(innerHeight, ...bars) };
     });
-    expect(top).toBeGreaterThanOrEqual(0);
-    expect(top).toBeLessThan(await page.evaluate(() => window.innerHeight / 2));
+    expect(r.top).toBeGreaterThanOrEqual(r.previewBottom - 1);
+    expect(r.top).toBeLessThan(r.barsTop - 40);
   });
 
   for (const width of [360, 375, 393]) {

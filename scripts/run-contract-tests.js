@@ -156,6 +156,7 @@ const tests = [
   'tests/page-integrity-contract.test.js',
   'tests/transliteration-availability-contract.test.js',
   'tests/whatsapp-status-mobile-order-contract.test.js',
+  'tests/card-studio-mobile-hierarchy-contract.test.js',
   'tests/mobile-tool-entry-contract.test.js',
   'tests/mobile-a11y-contract.test.js',
   'tests/trust-hygiene-contract.test.js',
