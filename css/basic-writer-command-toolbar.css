@@ -346,7 +346,8 @@ body[data-wu-basic-command-toolbar="true"] .wu-basic-voice-method.is-active {
   background: #0c9a58;
 }
 
-body[data-wu-basic-command-toolbar="true"] .wu-basic-voice-method:disabled {
+body[data-wu-basic-command-toolbar="true"] .wu-basic-voice-method:disabled,
+body[data-wu-basic-command-toolbar="true"] .wu-basic-voice-method[aria-disabled="true"] {
   opacity: 0.52;
   cursor: not-allowed;
 }

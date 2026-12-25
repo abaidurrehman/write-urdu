@@ -318,10 +318,14 @@
         var supported = controller.isSupported();
         if (elements.startButton) elements.startButton.disabled = !supported;
         if (elements.methodButton) {
-            elements.methodButton.disabled = !supported;
+            // Not the disabled attribute: a disabled button ignores taps and
+            // phones show no tooltip, so the writer would never learn why
+            // voice is off. The surface opens the panel with the reason instead.
             elements.methodButton.setAttribute('aria-disabled', supported ? 'false' : 'true');
         }
         setListening(false);
+        // Nothing to start: the panel shows only why voice is unavailable.
+        if (!supported && elements.startButton) elements.startButton.hidden = true;
         var unavailableNoteKey = browserKind() === 'in-app' ? 'inAppNote' : 'unavailableNote';
         if (!supported && elements.methodButton) elements.methodButton.setAttribute('title', text(unavailableNoteKey));
         setState(supported ? 'ready' : 'unavailable', supported ? 'readyNote' : unavailableNoteKey);

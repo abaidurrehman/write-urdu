@@ -223,13 +223,13 @@
         });
 
         methodButton.addEventListener('click', function () {
-            if (!voiceController.isSupported()) return;
             var opening = panel.hidden;
             if (opening) {
                 panel.hidden = false;
                 methodButton.classList.add('is-active');
                 methodButton.setAttribute('aria-expanded', 'true');
-                telemetry('voice-selected');
+                // Unsupported: the panel only shows why voice is unavailable.
+                if (voiceController.isSupported()) telemetry('voice-selected');
             } else closeVoicePanel(methodButton, panel);
         });
 

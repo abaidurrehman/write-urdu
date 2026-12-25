@@ -322,4 +322,36 @@ test('inside the Facebook app browser, voice says to open the page in Chrome or 
   const method = page.locator('[data-wu-basic-voice-method]');
   await expect(method).toBeDisabled({ timeout: 10000 });
   await expect(method).toHaveAttribute('title', /Open this page in Chrome or Safari/);
+
+  // Phones show no tooltips, so a tap opens the panel with the reason.
+  // aria-disabled (not disabled) keeps it tappable; Playwright needs force.
+  await method.click({ force: true });
+  await expect(page.locator('[data-wu-basic-voice-panel]')).toBeVisible();
+  await expect(page.locator('[data-wu-basic-voice-status]')).toHaveText('Voice unavailable');
+  await expect(page.locator('[data-wu-basic-voice-notice]')).toContainText('Open this page in Chrome or Safari');
+  await expect(page.locator('[data-wu-basic-voice-start]')).toBeHidden();
+  await page.locator('#transliterateTextarea').fill('عام اردو لکھائی جاری ہے');
+  await expect(page.locator('#transliterateTextarea')).toHaveValue('عام اردو لکھائی جاری ہے');
+});
+
+test('tapping unavailable Urdu Keyboard voice explains why instead of doing nothing', async ({ page }) => {
+  await page.addInitScript(() => {
+    delete window.SpeechRecognition;
+    delete window.webkitSpeechRecognition;
+  });
+  await blockExternalServices(page);
+  await page.goto('/urdu-keyboard.html', { waitUntil: 'commit', timeout: 15000 });
+
+  const method = page.locator('[data-wu-voice-method]');
+  await expect(method).toBeDisabled({ timeout: 10000 });
+  await method.click({ force: true });
+  await expect(page.locator('[data-wu-voice-panel]')).toBeVisible();
+  await expect(page.locator('[data-wu-voice-status]')).toHaveText('Voice unavailable');
+  await expect(page.locator('[data-wu-voice-notice]')).toContainText('unavailable in this browser');
+  await expect(page.locator('[data-wu-voice-start]')).toBeHidden();
+  expect(await page.evaluate(() => Boolean(window.__writerVoiceStartCount))).toBe(false);
+  await method.click({ force: true });
+  await expect(page.locator('[data-wu-voice-panel]')).toBeHidden();
+  await page.locator('#sater1 input[value="ا"]').click();
+  await expect(page.locator('#write')).toHaveValue('ا');
 });

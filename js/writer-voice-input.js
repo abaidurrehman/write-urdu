@@ -198,13 +198,13 @@
         });
 
         widget.methodButton.addEventListener('click', function () {
-            if (!voiceController.isSupported()) return;
             var opening = widget.panel.hidden;
             if (opening) {
                 widget.panel.hidden = false;
                 widget.methodButton.classList.add('is-active');
                 widget.methodButton.setAttribute('aria-expanded', 'true');
-                telemetry(workspace, 'voice-selected');
+                // Unsupported: the panel only shows why voice is unavailable.
+                if (voiceController.isSupported()) telemetry(workspace, 'voice-selected');
             } else closePanel(widget);
         });
 

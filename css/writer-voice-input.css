@@ -81,7 +81,8 @@
   background: #fff;
 }
 
-.wu-voice-method:disabled {
+.wu-voice-method:disabled,
+.wu-voice-method[aria-disabled="true"] {
   opacity: 0.52;
   cursor: not-allowed;
   box-shadow: none;
