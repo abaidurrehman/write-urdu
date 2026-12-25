@@ -332,7 +332,7 @@ test('voice permission denial is bounded and leaves typing available', async ({ 
   await page.evaluate(() => window.__urduCardsRecognition.onerror({ error: 'not-allowed' }));
 
   await expect(page.locator('[data-wu-voice-status]')).toHaveText('Permission blocked');
-  await expect(page.locator('[data-wu-voice-notice]')).toContainText('Allow microphone access');
+  await expect(page.locator('[data-wu-voice-notice]')).toContainText('set Microphone to Allow');
   await page.locator('[data-urdu-cards-own-input]').fill('مائیک نہ ہو تب بھی میں لکھ سکتا ہوں۔');
   await expect(page.locator('#card-dua-1 .card-gallery-preview-text')).toHaveText('مائیک نہ ہو تب بھی میں لکھ سکتا ہوں۔');
 });

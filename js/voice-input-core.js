@@ -24,6 +24,18 @@
         return ERROR_CATEGORIES[String(code || '')] || 'unknown';
     }
 
+    // Where the microphone setting lives differs by browser, so blocked-mic
+    // help names the right place. In-app browsers (Facebook, Instagram,
+    // TikTok, Android WebViews) usually cannot use voice typing at all.
+    function browserKind(nav) {
+        var ua = String(nav && nav.userAgent || '');
+        if (/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Snapchat|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(ua)) return 'in-app';
+        var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && Number(nav && nav.maxTouchPoints) > 1);
+        if (ios) return /CriOS|FxiOS|EdgiOS/.test(ua) ? 'ios-app' : 'ios';
+        if (/Android/.test(ua)) return 'android';
+        return 'desktop';
+    }
+
     function create(options) {
         options = options || {};
         var host = options.host || (typeof window !== 'undefined' ? window : null);
@@ -231,6 +243,7 @@
     return {
         create: create,
         recognitionConstructor: recognitionConstructor,
-        errorCategory: errorCategory
+        errorCategory: errorCategory,
+        browserKind: browserKind
     };
 }));

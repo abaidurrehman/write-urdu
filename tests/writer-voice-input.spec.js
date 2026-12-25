@@ -255,3 +255,71 @@ test('unsupported Rich Editor voice leaves Roman and direct typing available', a
   await frameBody.fill('یہ عام ٹائپنگ ہے۔');
   await expect(frameBody).toContainText('یہ عام ٹائپنگ ہے۔');
 });
+
+// Production Dec 2026: a blocked microphone was the top reason voice stopped
+// before any text in the writers (81 in 30 days), and the note only said
+// "allow it in your browser settings". The note now names where that is.
+async function installUserAgent(page, userAgent) {
+  await page.addInitScript((ua) => {
+    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => ua, configurable: true });
+  }, userAgent);
+}
+
+async function denyMicrophone(page) {
+  await page.addInitScript(() => {
+    window.SpeechRecognition.prototype.start = function () {
+      window.__writerVoiceStartCount = (window.__writerVoiceStartCount || 0) + 1;
+      queueMicrotask(() => {
+        if (this.onerror) this.onerror({ error: 'not-allowed' });
+        if (this.onend) this.onend();
+      });
+    };
+  });
+}
+
+test('a blocked microphone on Android Chrome shows the Chrome steps and keeps typing available', async ({ page }) => {
+  await installUserAgent(page, 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36');
+  await installRecognitionStub(page);
+  await denyMicrophone(page);
+  await blockExternalServices(page);
+  await page.goto('/?wu-voice=1', { waitUntil: 'commit', timeout: 15000 });
+
+  await expect(page.locator('[data-wu-basic-voice-method]')).toBeEnabled({ timeout: 10000 });
+  await page.locator('[data-wu-basic-voice-start]').click();
+  await expect(page.locator('[data-wu-basic-voice-status]')).toHaveText('Permission blocked');
+  const notice = page.locator('[data-wu-basic-voice-notice]');
+  await expect(notice).toContainText('site controls icon beside the address bar');
+  await expect(notice).toContainText('set Microphone to Allow');
+  await expect(page.locator('[data-wu-basic-voice-start]')).toBeVisible();
+});
+
+test('a blocked microphone on iPhone Safari in the Urdu Keyboard shows the Safari steps', async ({ page }) => {
+  await installUserAgent(page, 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1');
+  await installRecognitionStub(page);
+  await denyMicrophone(page);
+  await blockExternalServices(page);
+  await page.goto('/urdu-keyboard.html', { waitUntil: 'commit', timeout: 15000 });
+
+  const method = page.locator('[data-wu-voice-method]');
+  await expect(method).toBeEnabled({ timeout: 10000 });
+  await method.click();
+  await page.locator('[data-wu-voice-start]').click();
+  await expect(page.locator('[data-wu-voice-status]')).toHaveText('Permission blocked');
+  await expect(page.locator('[data-wu-voice-notice]')).toContainText('Website Settings → Microphone → Allow');
+  await page.locator('#sater1 input[value="ا"]').click();
+  await expect(page.locator('#write')).toHaveValue('ا');
+});
+
+test('inside the Facebook app browser, voice says to open the page in Chrome or Safari', async ({ page }) => {
+  await installUserAgent(page, 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/139.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0.0.0;]');
+  await page.addInitScript(() => {
+    delete window.SpeechRecognition;
+    delete window.webkitSpeechRecognition;
+  });
+  await blockExternalServices(page);
+  await page.goto('/?wu-voice=1', { waitUntil: 'commit', timeout: 15000 });
+
+  const method = page.locator('[data-wu-basic-voice-method]');
+  await expect(method).toBeDisabled({ timeout: 10000 });
+  await expect(method).toHaveAttribute('title', /Open this page in Chrome or Safari/);
+});

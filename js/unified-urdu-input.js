@@ -24,7 +24,11 @@
             noSpeech: 'No speech heard',
             error: 'Voice typing could not continue',
             readyNote: 'Tap Start voice typing, then speak Urdu.',
-            permissionNote: 'Allow microphone access in your browser settings and try again.',
+            permissionNote: 'The microphone is blocked. Click the icon beside the address bar, open this site’s permissions and set Microphone to Allow. Then press Start voice typing again.',
+            permissionAndroidNote: 'The microphone is blocked. In Chrome, tap the site controls icon beside the address bar, then Permissions, and set Microphone to Allow. Then press Start voice typing again.',
+            permissionIosNote: 'The microphone is blocked. In Safari, tap the Page Menu in the address bar, then More → Website Settings → Microphone → Allow. If it’s still blocked, open Settings → Apps → Safari → Microphone. Then press Start voice typing again.',
+            permissionIosAppNote: 'The microphone is blocked. Open iPhone or iPad Settings → Apps, choose this browser and turn on Microphone. Then come back and press Start voice typing again.',
+            inAppNote: 'This app’s built-in browser blocks voice typing. Open this page in Chrome or Safari: tap the ⋮ or ⋯ menu and choose Open in browser. Copy your text first, because it won’t move to the other browser.',
             unavailableNote: 'Voice typing is unavailable in this browser. You can keep typing normally.',
             noSpeechNote: 'No speech was detected. Try again after Listening appears.',
             errorNote: 'Try again, or keep typing with English letters or direct Urdu.',
@@ -51,7 +55,11 @@
             noSpeech: 'کوئی آواز نہیں ملی',
             error: 'آواز سے لکھنا جاری نہیں رہ سکا',
             readyNote: 'آواز سے لکھنا شروع کریں دبائیں، پھر اردو بولیں۔',
-            permissionNote: 'براؤزر کی ترتیبات میں مائیک کی اجازت دیں اور دوبارہ کوشش کریں۔',
+            permissionNote: 'مائیک مسدود ہے۔ ایڈریس بار کے ساتھ موجود آئیکن سے اس سائٹ کی Permissions کھولیں اور Microphone کو Allow کریں۔ پھر دوبارہ آواز سے لکھنا شروع کریں دبائیں۔',
+            permissionAndroidNote: 'مائیک مسدود ہے۔ Chrome میں ایڈریس بار کے ساتھ Site controls آئیکن دبائیں، پھر Permissions کھولیں اور Microphone کو Allow کریں۔ پھر دوبارہ آواز سے لکھنا شروع کریں دبائیں۔',
+            permissionIosNote: 'مائیک مسدود ہے۔ Safari میں ایڈریس بار کا Page Menu دبائیں، پھر More → Website Settings → Microphone → Allow منتخب کریں۔ اگر پھر بھی بند ہو تو Settings → Apps → Safari → Microphone کھولیں۔ پھر دوبارہ آواز سے لکھنا شروع کریں دبائیں۔',
+            permissionIosAppNote: 'مائیک مسدود ہے۔ iPhone یا iPad کی Settings → Apps میں یہ براؤزر منتخب کریں اور Microphone آن کریں۔ پھر واپس آ کر آواز سے لکھنا شروع کریں دبائیں۔',
+            inAppNote: 'اس ایپ کا اندرونی براؤزر آواز سے لکھنے نہیں دیتا۔ یہ صفحہ کروم یا سفاری میں کھولیں: ⋮ یا ⋯ مینو چھوئیں اور Open in browser منتخب کریں۔ پہلے اپنا متن کاپی کر لیں، کیونکہ یہ دوسرے براؤزر میں منتقل نہیں ہوگا۔',
             unavailableNote: 'اس براؤزر میں آواز سے لکھنا دستیاب نہیں۔ آپ معمول کے مطابق لکھ سکتے ہیں۔',
             noSpeechNote: 'کوئی آواز نہیں ملی۔ سن رہا ہے ظاہر ہونے کے بعد دوبارہ بولیں۔',
             errorNote: 'دوبارہ کوشش کریں، یا انگریزی حروف یا براہِ راست اردو سے لکھتے رہیں۔',
@@ -221,9 +229,23 @@
             if (elements.stopButton) elements.stopButton.hidden = !listening;
         }
 
+        function browserKind() {
+            var host = options.host || root;
+            return voiceApi && typeof voiceApi.browserKind === 'function' ? voiceApi.browserKind(host && host.navigator) : 'desktop';
+        }
+
+        function permissionNoteKey() {
+            return {
+                'in-app': 'inAppNote',
+                android: 'permissionAndroidNote',
+                ios: 'permissionIosNote',
+                'ios-app': 'permissionIosAppNote'
+            }[browserKind()] || 'permissionNote';
+        }
+
         function errorCopy(category, info) {
             info = info || {};
-            if (category === 'permission-denied') return { state: 'permission', notice: 'permissionNote' };
+            if (category === 'permission-denied') return { state: 'permission', notice: permissionNoteKey() };
             if (category === 'no-speech') return { state: 'noSpeech', notice: 'noSpeechNote' };
             if (category === 'network') return { state: 'error', notice: info.offline ? 'offlineNote' : (info.repeat ? 'serviceRepeatNote' : 'serviceNote') };
             if (category === 'start-failed') return { state: 'error', notice: 'startFailedNote' };
@@ -298,10 +320,11 @@
         if (elements.methodButton) {
             elements.methodButton.disabled = !supported;
             elements.methodButton.setAttribute('aria-disabled', supported ? 'false' : 'true');
-            if (!supported) elements.methodButton.setAttribute('title', text('unavailableNote'));
         }
         setListening(false);
-        setState(supported ? 'ready' : 'unavailable', supported ? 'readyNote' : 'unavailableNote');
+        var unavailableNoteKey = browserKind() === 'in-app' ? 'inAppNote' : 'unavailableNote';
+        if (!supported && elements.methodButton) elements.methodButton.setAttribute('title', text(unavailableNoteKey));
+        setState(supported ? 'ready' : 'unavailable', supported ? 'readyNote' : unavailableNoteKey);
 
         function start() {
             if (!supported || listening) return false;
