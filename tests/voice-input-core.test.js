@@ -482,4 +482,75 @@ for (const source of [coreSource, adapterSource]) {
   assert.doesNotMatch(source, /getUserMedia\s*\(/, 'shared input modules must use browser recognition without recording audio');
 }
 
+{
+  // A blocked microphone names where the setting lives in this browser.
+  // Production Dec 2026: blocked microphones were the top dead start in the
+  // writers (81 in 30 days), and they only said "allow it in settings".
+  const UA = {
+    android: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36',
+    ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+    iosChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/139.0.0.0 Mobile/15E148 Safari/604.1',
+    facebook: 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/139.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0.0.0;]',
+    instagramIos: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0',
+    ipadDesktop: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+    desktop: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36'
+  };
+  assert.equal(voice.browserKind({ userAgent: UA.android }), 'android');
+  assert.equal(voice.browserKind({ userAgent: UA.ios }), 'ios');
+  assert.equal(voice.browserKind({ userAgent: UA.iosChrome }), 'ios-app');
+  assert.equal(voice.browserKind({ userAgent: UA.facebook }), 'in-app');
+  assert.equal(voice.browserKind({ userAgent: UA.instagramIos }), 'in-app');
+  assert.equal(voice.browserKind({ userAgent: UA.ipadDesktop, maxTouchPoints: 5 }), 'ios', 'iPad reporting a Mac user agent is still iOS');
+  assert.equal(voice.browserKind({ userAgent: UA.ipadDesktop, maxTouchPoints: 0 }), 'desktop');
+  assert.equal(voice.browserKind({ userAgent: UA.desktop }), 'desktop');
+  assert.equal(voice.browserKind(null), 'desktop');
+
+  const el = () => ({ textContent: '', hidden: false, disabled: false, attrs: {}, listeners: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(n, h) { this.listeners[n] = h; }, removeEventListener(n) { delete this.listeners[n]; }, click() { if (this.listeners.click) this.listeners.click(); } });
+  function blockedNotice(userAgent, locale) {
+    const { Recognition, state } = recognitionDouble();
+    const env = fakeEnvironment(Recognition);
+    env.host.navigator = { onLine: true, userAgent };
+    const elements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el() };
+    const controller = unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(fakeTarget('')), host: env.host, document: env.document, Recognition, elements, locale: () => locale || 'en' });
+    elements.startButton.click();
+    state.instances[0].error('not-allowed');
+    const result = { status: elements.status.textContent, notice: elements.notice.textContent };
+    controller.destroy();
+    return result;
+  }
+  const android = blockedNotice(UA.android);
+  assert.equal(android.status, 'Permission blocked');
+  assert.match(android.notice, /site controls icon/);
+  assert.match(android.notice, /Microphone to Allow/);
+  assert.match(blockedNotice(UA.ios).notice, /Website Settings → Microphone → Allow/);
+  assert.match(blockedNotice(UA.ios).notice, /Settings → Apps → Safari → Microphone/);
+  assert.match(blockedNotice(UA.iosChrome).notice, /choose this browser and turn on Microphone/);
+  assert.match(blockedNotice(UA.facebook).notice, /built-in browser blocks voice typing/);
+  assert.match(blockedNotice(UA.facebook).notice, /Copy your text first/);
+  assert.match(blockedNotice(UA.desktop).notice, /icon beside the address bar/);
+  assert.match(blockedNotice(UA.android, 'ur').notice, /Site controls/);
+  assert.match(blockedNotice(UA.android, 'ur').notice, /مائیک مسدود ہے/);
+  assert.match(blockedNotice(UA.facebook, 'ur').notice, /اندرونی براؤزر/);
+  for (const ua of Object.values(UA)) {
+    assert.match(blockedNotice(ua).notice, /Start voice typing|Copy your text first/, 'every blocked-mic note says what to do next');
+  }
+
+  // In an in-app browser without speech recognition, the unavailable note
+  // says to open the page in a real browser.
+  const env = fakeEnvironment(null);
+  env.host.navigator = { onLine: true, userAgent: UA.facebook };
+  const elements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el(), methodButton: el() };
+  const inApp = unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(fakeTarget('')), host: env.host, document: env.document, elements, locale: () => 'en' });
+  assert.equal(inApp.isSupported(), false);
+  assert.equal(elements.status.textContent, 'Voice unavailable');
+  assert.match(elements.notice.textContent, /Open this page in Chrome or Safari/);
+  assert.match(elements.methodButton.attrs.title, /Open this page in Chrome or Safari/);
+  inApp.destroy();
+  const plainEnv = fakeEnvironment(null);
+  plainEnv.host.navigator = { onLine: true, userAgent: UA.desktop };
+  const plainElements = { root: el(), startButton: el(), stopButton: el(), status: el(), notice: el(), interim: el(), methodLabel: el(), methodButton: el() };
+  unified.createVoiceInputController({ voiceApi: voice, adapter: unified.createTextControlAdapter(fakeTarget('')), host: plainEnv.host, document: plainEnv.document, elements: plainElements, locale: () => 'en' }).destroy();
+  assert.match(plainElements.notice.textContent, /unavailable in this browser/);
+}
+
 console.log('Shared Urdu voice core and target adapter tests passed.');
