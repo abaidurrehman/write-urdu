@@ -255,5 +255,11 @@ html[dir="rtl"] .wu-skip-link { left: auto; right: 8px; }
   }
   .wu-mobile-jump:hover,
   .wu-mobile-jump:focus-visible { background: #0d5331; color: #fff; outline: 3px solid #f2c94c; outline-offset: 2px; }
+  /* The v2 shell colours every link green (body.wu-v2-shell a), which beat
+     the white label above and left green text on a green button. */
+  body a.wu-mobile-jump,
+  body.wu-v2-shell a.wu-mobile-jump,
+  body.wu-v2-shell a.wu-mobile-jump:hover,
+  body.wu-v2-shell a.wu-mobile-jump:focus-visible { color: #fff; }
   #qrType, #voice-control-title, #practice-workspace-title, #cleanerSource, #nameArtText { scroll-margin-top: 88px; }
 }
