@@ -11,6 +11,21 @@ const PAGES = [
   { path: '/urdu-name-art-maker', href: '#nameArtText', label: 'Type your name' }
 ];
 
+async function labelContrast(jump) {
+  // Contrast ratio between the shortcut's text and its own background (WCAG).
+  return jump.evaluate((el) => {
+    const parse = (value) => (value.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const luminance = ([r, g, b]) => {
+      const channel = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    };
+    const style = getComputedStyle(el);
+    const a = luminance(parse(style.color));
+    const b = luminance(parse(style.backgroundColor));
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+}
+
 async function open(page, path) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1:)/, route => route.abort());
   await page.goto(path, { waitUntil: 'domcontentloaded', timeout: 15000 });
@@ -27,6 +42,9 @@ for (const item of PAGES) {
     }
     await expect(jump).toBeVisible();
     await expect(jump).toContainText(item.label);
+    // Production Dec 2026: the v2 shell link colour made this label green on
+    // a green button, so the shortcut read as a blank bar.
+    expect(await labelContrast(jump)).toBeGreaterThanOrEqual(4.5);
     const box = await jump.boundingBox();
     const viewport = page.viewportSize();
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
@@ -46,4 +64,5 @@ test('the Urdu voice typing page shows the shortcut in Urdu', async ({ page }, t
   test.skip(!testInfo.project.name.includes('mobile'), 'mobile-only control');
   await open(page, '/urdu/tools/urdu-voice-typing');
   await expect(page.locator('.wu-mobile-jump')).toHaveText('ابھی اردو بولیں');
+  expect(await labelContrast(page.locator('.wu-mobile-jump'))).toBeGreaterThanOrEqual(4.5);
 });
