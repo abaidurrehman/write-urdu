@@ -217,7 +217,7 @@
     function createToolsPanel(kind) {
         var root = document.createElement('section');
         root.className = 'editor-productivity';
-        root.setAttribute('aria-label', 'Writing tools, drafts and editor options');
+        root.setAttribute('aria-label', uiText('Writing tools, drafts and editor options', 'Writing tools, drafts and editor options'));
         root.setAttribute('data-editor-kind', kind);
         root.innerHTML =
             '<div class="editor-draft-recovery" data-draft-recovery hidden>' +
@@ -229,8 +229,8 @@
             '</div>' +
             '<div class="editor-productivity-main">' +
                 '<p class="editor-stats" aria-live="polite">' +
-                    '<span data-word-count>0 words</span><span aria-hidden="true">·</span>' +
-                    '<span data-character-count>0 characters</span><span aria-hidden="true">·</span>' +
+                    '<span data-word-count>0 ' + uiText('words', 'words') + '</span><span aria-hidden="true">·</span>' +
+                    '<span data-character-count>0 ' + uiText('characters', 'characters') + '</span><span aria-hidden="true">·</span>' +
                     '<span data-save-status>Drafts are saved only on this device</span>' +
                 '</p>' +
                 '<div class="editor-tool-actions">' +
@@ -460,8 +460,8 @@
         if (!toolActions || !findPanel || !historyPanel) return;
         var toolMenu = document.createElement('details');
         toolMenu.className = 'action-menu editor-tools-menu';
-        toolMenu.setAttribute('aria-label', 'Writing tools');
-        toolMenu.innerHTML = '<summary class="btn btn-quiet" role="button"><i class="fas fa-wrench" aria-hidden="true"></i> Tools</summary><div class="editor-tools-menu-panel"></div>';
+        toolMenu.setAttribute('aria-label', uiText('Writing tools', 'Writing tools'));
+        toolMenu.innerHTML = '<summary class="btn btn-quiet" role="button"><i class="fas fa-wrench" aria-hidden="true"></i> ' + uiText('Tools', 'Tools') + '</summary><div class="editor-tools-menu-panel"></div>';
         var toolMenuPanel = toolMenu.querySelector('.editor-tools-menu-panel');
         var historyList = historyPanel.querySelector('[data-history-list]');
         if (!historyList) {
@@ -607,8 +607,8 @@
             var text = adapter.getText();
             var words = countWords(text);
             var characters = Array.from(text).length;
-            wordCount.textContent = words + (words === 1 ? ' word' : ' words');
-            characterCount.textContent = characters + (characters === 1 ? ' character' : ' characters');
+            wordCount.textContent = words + ' ' + (words === 1 ? uiText('word', 'word') : uiText('words', 'words'));
+            characterCount.textContent = characters + ' ' + (characters === 1 ? uiText('character', 'character') : uiText('characters', 'characters'));
         }
 
         function writeDraft() {

@@ -74,6 +74,7 @@ jobs:
           tests/rich-editor-mobile-activation.spec.js
           tests/rich-editor-copy.spec.js
           tests/clear-button-contrast.spec.js
+          tests/urdu-rich-editor-labels.spec.js
           tests/workspace-next-step.spec.js
           tests/core-workspace-convergence.spec.js
           tests/capture-continuity.spec.js

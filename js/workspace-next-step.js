@@ -13,6 +13,37 @@
     'use strict';
 
     var MAX_VISIBLE = 3;
+    // The Urdu pages share this panel. Labels come from the registry in English and are shown in Urdu when the page
+    // language is Urdu (static /urdu/ pages, or the language switch on an English page).
+    var URDU_TEXT = {
+        'Continue with…': 'آگے بڑھیں…',
+        'What do you want to do next?': 'اب آپ کیا کرنا چاہتے ہیں؟',
+        'Choose the next workspace for the Urdu text you just prepared.': 'اپنے تیار کیے ہوئے اردو متن کے لیے اگلا ٹول منتخب کریں۔',
+        'More ways to continue': 'آگے بڑھنے کے مزید طریقے',
+        'More options': 'مزید اختیارات',
+        'Create a card': 'کارڈ بنائیں',
+        'Create a card with this text': 'اس متن سے کارڈ بنائیں',
+        'Make a QR code from this text': 'اس متن سے QR کوڈ بنائیں',
+        'Format this as a document': 'اسے دستاویز کی شکل دیں',
+        'Fix this Urdu text': 'اس اردو متن کو درست کریں',
+        'Continue writing': 'لکھنا جاری رکھیں',
+        'Start from a template': 'ٹیمپلیٹ سے شروع کریں',
+        'Basic writer': 'بنیادی ایڈیٹر',
+        'Card Studio': 'کارڈ اسٹوڈیو',
+        'QR Code Generator': 'QR کوڈ جنریٹر',
+        'Rich Text Editor': 'رچ ٹیکسٹ ایڈیٹر',
+        'Urdu Text Cleaner & RTL Fixer': 'اردو ٹیکسٹ کلینر',
+        'Template Library': 'ٹیمپلیٹ لائبریری'
+    };
+
+    function pageIsUrdu() {
+        var lang = root && root.document && root.document.documentElement.getAttribute('lang');
+        return /^ur/i.test(lang || '');
+    }
+
+    function t(text) {
+        return pageIsUrdu() && URDU_TEXT[text] ? URDU_TEXT[text] : text;
+    }
     var CAPTURE_WORKSPACES = ['image-to-urdu-text', 'voice-typing', 'inpage-converter'];
     var SHARED_WORKSPACES = ['basic-writer', 'urdu-keyboard', 'rich-editor', 'text-cleaner'].concat(CAPTURE_WORKSPACES);
     var BIND_TIMEOUT_MS = 6000;
@@ -95,7 +126,8 @@
             workspaceId,
             model.visible.map(function (action) { return action.id; }).join(','),
             model.more.map(function (action) { return action.id; }).join(','),
-            model.visible.length ? 'visible' : 'hidden'
+            model.visible.length ? 'visible' : 'hidden',
+            pageIsUrdu() ? 'ur' : 'en'
         ].join('|');
     }
 
@@ -204,9 +236,9 @@
         // The preview is filled with textContent in render(); never put writing in markup.
         var preview = withPreview ? '<span class="wu-continue-card-preview" data-wu-card-preview aria-hidden="true" dir="rtl" lang="ur"></span>' : '';
         // The mini card already shows the text, so the short label is enough and fits narrow screens.
-        var label = withPreview ? 'Create a card' : action.label;
+        var label = t(withPreview ? 'Create a card' : action.label);
         return '<a class="wu-continue-action' + (primary ? ' is-primary' : '') + (withPreview ? ' has-card-preview' : '') + '" href="' + action.href + '" data-wu-continuity-target="' + action.target + '" data-wu-next-step-action="' + action.id + '" data-wu-journey="' + action.id + '">' +
-            '<strong>' + label + '</strong><small>' + action.technicalLabel + '</small>' + preview + '</a>';
+            '<strong>' + label + '</strong><small>' + t(action.technicalLabel) + '</small>' + preview + '</a>';
     }
 
     function panelMarkup(model, compact, textLength) {
@@ -217,11 +249,11 @@
             return actionMarkup(action, index === 0, compact && index > 0 && action.target === 'card-studio');
         }).join('');
         var more = hidden.length ?
-            '<details class="wu-continue-more"><summary>' + (compact ? 'More ways to continue' : 'More options') + '</summary><div class="wu-continue-more-actions">' +
+            '<details class="wu-continue-more"><summary>' + t(compact ? 'More ways to continue' : 'More options') + '</summary><div class="wu-continue-more-actions">' +
             hidden.map(function (action) { return actionMarkup(action, false); }).join('') + '</div></details>' : '';
-        return '<p class="wu-continue-eyebrow">Continue with…</p>' +
-            '<h2 id="wu-next-step-title">What do you want to do next?</h2>' +
-            '<p class="wu-continue-copy">Choose the next workspace for the Urdu text you just prepared.</p>' +
+        return '<p class="wu-continue-eyebrow">' + t('Continue with…') + '</p>' +
+            '<h2 id="wu-next-step-title">' + t('What do you want to do next?') + '</h2>' +
+            '<p class="wu-continue-copy">' + t('Choose the next workspace for the Urdu text you just prepared.') + '</p>' +
             '<div class="wu-continue-actions' + (shown.length > 1 && compact ? ' has-two' : '') + '">' + visible + '</div>' + more;
     }
 
@@ -355,6 +387,7 @@
         else bindStandardInput(workspace.id);
         root.addEventListener && root.addEventListener('pageshow', render);
         root.document.addEventListener('write-urdu:handoff-imported', function () { root.setTimeout(render, 0); });
+        root.document.addEventListener('write-urdu:locale-change', function () { root.setTimeout(render, 0); });
     }
 
     if (root && root.document) {

@@ -84,7 +84,14 @@ function ensureRemoteStatus() {
   return node;
 }
 
-function setStatus(message, state = '') {
+// Status and button text follow the page language (the Urdu pages share these modules).
+function uiText(text) {
+  const locale = window.WriteUrduLocale;
+  return locale && typeof locale.translateUi === 'function' ? locale.translateUi(text, text) : text;
+}
+
+function setStatus(rawMessage, state = '') {
+  const message = uiText(rawMessage);
   if (statusNode) {
     statusNode.textContent = message;
     statusNode.dataset.state = state;
@@ -99,7 +106,7 @@ function setStatus(message, state = '') {
 function setSaving(value) {
   if (!saveButton) return;
   saveButton.disabled = value;
-  saveButton.textContent = value ? 'Saving…' : (metadata ? 'Save now' : 'Save to my account');
+  saveButton.textContent = uiText(value ? 'Saving…' : (metadata ? 'Save now' : 'Save to my account'));
 }
 
 function createAccountPanel() {
@@ -165,7 +172,7 @@ function resetAssociation(message) {
   conflictPaused = false;
   runtime.clearTimeout(syncTimer);
   syncTimer = 0;
-  if (saveButton) saveButton.textContent = 'Save to my account';
+  if (saveButton) saveButton.textContent = uiText('Save to my account');
   setStatus(message || 'Not saved to your account', 'idle');
 }
 
