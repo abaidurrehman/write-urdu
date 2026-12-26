@@ -128,6 +128,8 @@ test('Your published cards shows a picture and the words, and Make a new version
   await page.locator('#cardText').fill('یہ ایک نیا کارڈ ہے');
   await expect.poll(() => page.evaluate(() => window.WriteUrduCardStudioApp.getState().text.value)).toBe('یہ ایک نیا کارڈ ہے');
 
+  // Slice O: on phones Reset and Your published cards sit under More in the finish row.
+  if (await page.locator('[data-card-more-toggle]').isVisible()) await page.locator('[data-card-more-toggle]').click();
   await page.locator('.wu-share-manage-trigger').first().click();
   const dialog = page.locator('.wu-share-dialog');
   await expect(dialog.locator('h2')).toHaveText('Your published cards');
@@ -148,6 +150,8 @@ test('Make a new version reopens the design from its page when the card is no lo
   await openStudio(page);
   await page.evaluate(id => localStorage.setItem('writeUrdu.shareManagement.v1', JSON.stringify({ items: { [id]: { token: 't', url: location.origin + '/s/' + id, createdAt: new Date().toISOString(), excerpt: 'عید مبارک ہو', thumbnail: '', projectId: 'card_gone_elsewhere' } } })), SHARE_ID);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  // Slice O: on phones Reset and Your published cards sit under More in the finish row.
+  if (await page.locator('[data-card-more-toggle]').isVisible()) await page.locator('[data-card-more-toggle]').click();
   await page.locator('.wu-share-manage-trigger').first().click();
   const row = page.locator('.wu-share-dialog .wu-share-list-item').first();
   await expect(row).toContainText('عید مبارک ہو');

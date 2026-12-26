@@ -1,4 +1,4 @@
-import { launch, newSession, shot, box, step, summarize, BASE, EVID } from './lib.mjs';
+import { launch, newSession, shot, box, step, summarize, openMoreIfPhone, BASE, EVID } from './lib.mjs';
 import fs from 'node:fs';
 const browser = await launch();
 const { context, page, trace } = await newSession(browser, 'android');
@@ -56,6 +56,9 @@ await page.keyboard.insertText('صبح بخیر\nاللہ آپ کا دن خوش�
 await page.waitForTimeout(800);
 step(trace, 'Direct Urdu greeting typed', { value: await page.locator('#cardText').inputValue() });
 // Find floral background: where is it?
+// Since Slice E the background collection lives on the Format step, so open it first.
+await page.locator('[data-card-mobile-stepbar] [data-card-step="format"]').tap();
+await page.waitForTimeout(800);
 const lib = page.locator('[data-card-built-in-library]');
 R.libBox = await box(page, '[data-card-built-in-library]');
 R.chips = await page.$$eval('[data-card-background-filter]', b => b.map(x => x.innerText.trim()));
@@ -85,6 +88,7 @@ step(trace, 'Download PNG', { download: R.download, status: R.downloadStatus, st
 // Share image only (no Web Share in headless chromium)
 R.hasShare = await page.evaluate(() => ({ share: !!navigator.share, canShare: !!navigator.canShare }));
 dl = null; page.once('download', d => dl = d);
+await openMoreIfPhone(page);
 await page.locator('.card-studio-top-actions [data-card-action="share"]').tap();
 await page.waitForTimeout(2500);
 R.shareImageOnly = { downloadedInstead: !!dl, status: await page.locator('[data-card-status]').innerText(), webShare: R.hasShare };

@@ -123,3 +123,48 @@ html[lang="en"] #cardText[data-input-mode="roman"]::placeholder{font-family:Inte
    publish dialogs (the earlier rules removed the outline for a faint shadow), and readable guidance on phones. */
 .card-studio-shell :is(button,a[href],input,select,textarea,summary,[tabindex]):focus-visible,.wu-share-dialog :is(button,a[href],input):focus-visible{outline:3px solid #0b6fc2!important;outline-offset:2px}
 @media(max-width:900px){.card-studio-shell .wu-share-publish-note,.card-studio-shell .card-studio-help{font-size:14px;line-height:1.5}}
+
+/* WU-UXR-002 Slice O, Card Studio on phones only (D-UX2-1, 2026-12-25). A compact card preview stays in view at
+   the top while the controls scroll beneath it, step panels land just below it, and the toolbar becomes a finish
+   row above the step bar: Download, Publish & Share and More (everything else). While a field has focus the card
+   shrinks and both bottom bars step aside for the on-screen keyboard. Instagram/WhatsApp makers are not marked. */
+@media(max-width:767px){
+  [data-card-phone-layout] .card-studio-guided-header{margin-bottom:8px;padding:6px 8px}
+  [data-card-phone-layout] .card-studio-topbar{margin-bottom:10px}
+  [data-card-phone-layout] .card-studio-topbar [data-card-i18n="subtitle"]{display:none}
+  [data-card-phone-layout] .card-studio-layout{gap:10px}
+  [data-card-phone-layout] .card-studio-preview{position:sticky;top:var(--card-sticky-top,0px);z-index:6;max-height:38vh;padding:6px;gap:0;border-radius:0 0 12px 12px;box-shadow:0 8px 18px rgba(20,55,36,.14)}
+  [data-card-phone-layout] .card-studio-artboard-wrap{width:auto;max-width:100%}
+  [data-card-phone-layout] .card-studio-canvas{width:auto;max-width:100%;max-height:calc(38vh - 12px)}
+  [data-card-phone-layout] .card-studio-canvas-help{display:none}
+  [data-card-phone-layout] .card-studio-dimensions{display:none}
+  [data-card-phone-layout] .card-studio-canvas-toolbar{top:calc(100% + 8px)}
+  [data-card-phone-layout] [data-card-step-panel]{scroll-margin-top:calc(var(--card-sticky-top,0px) + 38vh + 12px)}
+  [data-card-phone-layout] #cardText{scroll-margin-top:calc(var(--card-sticky-top,0px) + 38vh + 40px)}
+  [data-card-phone-typing] #cardText{scroll-margin-top:calc(var(--card-sticky-top,0px) + 24vh + 40px)}
+  [data-card-phone-layout] .card-studio-topbar>[data-card-action="back"]{align-self:flex-start;margin-top:8px}
+  [data-card-studio][data-card-phone-layout]{padding-bottom:150px}
+  .card-studio-finish-row{position:fixed;left:6px;right:6px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;align-items:stretch;gap:6px;padding:6px;border:1px solid #c9ddd0;border-radius:14px;background:rgba(255,255,255,.97);box-shadow:0 10px 26px rgba(20,55,36,.16)}
+  .card-studio-finish-row .card-studio-button{min-height:44px;padding:8px 10px;font-size:.8rem;line-height:1.2;white-space:normal}
+  .card-studio-more-toggle{flex:0 0 auto}
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-top-actions,
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-action-group,
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-action-group-buttons{display:contents!important}
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-action-group-label,
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-history-actions,
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-action-group:not(.card-studio-action-group-export),
+  .card-studio-finish-row:not([data-card-more-open]) .wu-share-help-row,
+  .card-studio-finish-row:not([data-card-more-open]) .card-studio-action-group-export .card-studio-action-group-buttons>:not([data-card-action="download"]):not([data-card-action="publish"]){display:none!important}
+  .card-studio-finish-row:not([data-card-more-open]) [data-card-action="download"],
+  .card-studio-finish-row:not([data-card-more-open]) [data-card-action="publish"]{flex:1 1 0;min-width:0}
+  .card-studio-finish-row[data-card-more-open]{flex-direction:column}
+  .card-studio-finish-row[data-card-more-open] .card-studio-top-actions{display:flex;flex-direction:column;gap:8px;max-height:min(62vh,520px);overflow-y:auto;margin:0}
+  .card-studio-finish-row[data-card-more-open] .card-studio-action-group{width:auto}
+  .card-studio-finish-row[data-card-more-open] .card-studio-action-group-buttons{flex-wrap:wrap}
+  .card-studio-finish-row[data-card-more-open] .card-studio-action-group-buttons .card-studio-button{flex:1 1 40%}
+  [data-card-phone-typing] .card-studio-finish-row,[data-card-phone-typing] .card-studio-mobile-stepbar{display:none!important}
+  [data-card-phone-typing] .card-studio-preview{max-height:24vh}
+  [data-card-phone-typing] .card-studio-canvas{max-height:calc(24vh - 12px)}
+  [data-card-phone-typing] [data-card-step-panel]{scroll-margin-top:calc(var(--card-sticky-top,0px) + 24vh + 12px)}
+  [data-card-phone-layout] ~ .card-studio-toast,body:has([data-card-phone-layout]) .card-studio-toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
+}

@@ -33,7 +33,8 @@
             useCases: { quote: ['Quote / Poetry', 'Balanced square card'], social: ['Social post', 'Shareable square design'], story: ['Status / Story', 'Tall mobile-first layout'], greeting: ['Greeting', 'Square card for Eid, birthdays and good wishes'], notice: ['Notice', 'Tall card with a clear heading'], facebook: ['Facebook post', '1200 × 630 wide layout'] },
             useCaseApplied: 'Recommended {name} layout applied.',
             sample: 'Use sample text', clear: 'Clear text', sampleAdded: 'Sample Urdu text added.', cleared: 'Card text cleared.',
-            shareImageOnly: 'Send picture', shareImageTitle: 'Send the picture file — no link is created'
+            shareImageOnly: 'Send picture', shareImageTitle: 'Send the picture file — no link is created',
+            more: 'More', moreClose: 'Close', moreTitle: 'More card actions', finishLabel: 'Finish your card'
         },
         ur: {
             steps: { content: ['متن', 'اپنا متن لکھیں'], format: ['سائز', 'کارڈ کی قسم چنیں'], style: ['انداز', 'شکل نکھاریں'], export: ['مکمل', 'ڈاؤن لوڈ اور شیئر'] },
@@ -45,7 +46,8 @@
             useCases: { quote: ['اقتباس / شاعری', 'متوازن چوکور کارڈ'], social: ['سوشل پوسٹ', 'شیئر کے لیے چوکور ڈیزائن'], story: ['اسٹیٹس / اسٹوری', 'فون کے لیے لمبا ڈیزائن'], greeting: ['مبارکباد / سلام', 'عید، سالگرہ اور نیک خواہشات کے لیے چوکور کارڈ'], notice: ['اعلان / نوٹس', 'واضح سرخی والا لمبا کارڈ'], facebook: ['فیس بک پوسٹ', '1200 × 630 چوڑا ڈیزائن'] },
             useCaseApplied: '{name} کے لیے موزوں ترتیب لگ گئی۔',
             sample: 'نمونے کا متن لگائیں', clear: 'متن صاف کریں', sampleAdded: 'نمونے کا اردو متن لگ گیا۔', cleared: 'کارڈ کا متن صاف ہو گیا۔',
-            shareImageOnly: 'تصویر بھیجیں', shareImageTitle: 'صرف تصویر کی فائل بھیجیں، کوئی لنک نہیں بنتا'
+            shareImageOnly: 'تصویر بھیجیں', shareImageTitle: 'صرف تصویر کی فائل بھیجیں، کوئی لنک نہیں بنتا',
+            more: 'مزید', moreClose: 'بند کریں', moreTitle: 'کارڈ کے مزید اختیارات', finishLabel: 'کارڈ مکمل کریں'
         }
     };
     function uiLocale() {
@@ -138,6 +140,14 @@
             button.setAttribute('aria-pressed', selected ? 'true' : 'false');
         });
     }
+    // Slice O: the site header stays at the top on phones, so the card preview sticks just below it. Measured
+    // before each step scroll too, because the header is built after start-up.
+    function syncPhoneStickyTop() {
+        var header = document.querySelector('.wu-site-header');
+        var position = header ? window.getComputedStyle(header).position : '';
+        var top = header && (position === 'sticky' || position === 'fixed') ? Math.round(header.getBoundingClientRect().height) : 0;
+        root.style.setProperty('--card-sticky-top', top + 'px');
+    }
     // A step tap takes the person to that step: scroll its first visible panel into view and focus its
     // first control, so on phones the step bar actually reaches the text box (WU-UXR-002 Slice E, CARD-UX-001).
     function revealStep(step) {
@@ -146,7 +156,11 @@
         });
         if (!panel) return;
         var reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        if (panel.scrollIntoView) panel.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+        // On phones (Slice O) Content lands on the text box itself, just below the card preview.
+        if (root.hasAttribute('data-card-phone-layout')) syncPhoneStickyTop();
+        var field = step === 'content' && root.hasAttribute('data-card-phone-layout') ? root.querySelector('#cardText') : null;
+        var scrollTarget = field && field.getClientRects().length ? field : panel;
+        if (scrollTarget.scrollIntoView) scrollTarget.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
         var target = panel.querySelector('[data-card-step-focus]') || Array.prototype.find.call(panel.querySelectorAll('textarea, input, select, button, a[href]'), function (node) {
             return !node.disabled && node.getClientRects().length > 0;
         });
@@ -273,6 +287,137 @@
         window.setTimeout(function () { roleEnforcing = false; }, 0);
     }
 
+    // WU-UXR-002 Slice O, Card Studio on phones (CARD-UX-001, 008). D-UX2-1 approved for phones only on
+    // 2026-12-25: the text box sat about 2,100 px down, below the size switcher, a 550 px toolbar and the card.
+    // On phones the toolbar becomes a finish row fixed at the bottom (Download, Publish & Share, More), the
+    // size switcher moves into the Format step, and CSS keeps a compact card preview in view at the top.
+    // Whole containers move, never copies, so every button keeps its handlers and data-* hooks. Tablets,
+    // computers and the Instagram/WhatsApp makers keep their layout.
+    function setupPhoneHierarchy() {
+        if (typeof window.matchMedia !== 'function') return;
+        if (root.dataset.cardSocialMode && root.dataset.cardSocialMode !== 'facebook') return;
+        var phone = window.matchMedia('(max-width: 767px)');
+        var actions = root.querySelector('.card-studio-top-actions');
+        var topbar = root.querySelector('.card-studio-topbar');
+        if (!actions || !topbar) return;
+        if (!actions.id) actions.id = 'cardStudioMoreActions';
+        var row = null;
+        var toggle = null;
+        // "Back to your writing" is the way home for text that came from a writer, so on phones it stays in
+        // view at the top instead of going under More.
+        var back = root.querySelector('[data-card-action="back"]');
+        var backHome = back ? back.parentNode : null;
+        var backNext = back ? back.nextSibling : null;
+        function setOpen(open) {
+            if (!row) return;
+            if (open) row.setAttribute('data-card-more-open', 'true'); else row.removeAttribute('data-card-more-open');
+            toggle.setAttribute('aria-expanded', String(Boolean(open)));
+            toggle.textContent = open ? tu('moreClose') : tu('more');
+        }
+        function ensureRow() {
+            if (row) return row;
+            row = document.createElement('div');
+            row.className = 'card-studio-finish-row';
+            row.setAttribute('data-card-finish-row', '');
+            row.setAttribute('role', 'region');
+            toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'card-studio-button card-studio-more-toggle';
+            toggle.setAttribute('data-card-more-toggle', '');
+            toggle.setAttribute('aria-controls', actions.id);
+            toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
+            row.appendChild(toggle);
+            // Any action chosen under More closes the sheet; Download and Publish & Share stay in the row.
+            actions.addEventListener('click', function (event) {
+                if (!row.hasAttribute('data-card-more-open') || !phone.matches) return;
+                if (event.target.closest && event.target.closest('button, a[href]')) window.setTimeout(function () { setOpen(false); }, 0);
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && row.hasAttribute('data-card-more-open')) { setOpen(false); toggle.focus(); }
+            });
+            document.addEventListener('click', function (event) {
+                if (row.hasAttribute('data-card-more-open') && !row.contains(event.target)) setOpen(false);
+            }, true);
+            return row;
+        }
+        function localize() {
+            if (!row) return;
+            row.setAttribute('aria-label', tu('finishLabel'));
+            toggle.title = tu('moreTitle');
+            setOpen(row.hasAttribute('data-card-more-open'));
+        }
+        function formatPanel() {
+            return root.querySelector('[data-card-step-panel][data-card-step="format"]');
+        }
+        function placeFormats() {
+            var formats = root.querySelector('[data-create-format-continuity]');
+            var panel = formatPanel();
+            if (!formats) return;
+            if (phone.matches) {
+                if (panel && formats.parentNode !== panel) panel.insertBefore(formats, panel.firstChild);
+            } else if (formats.parentNode !== root) {
+                root.insertBefore(formats, topbar);
+            }
+        }
+        var syncStickyTop = syncPhoneStickyTop;
+        function apply() {
+            if (phone.matches) {
+                syncStickyTop();
+                ensureRow();
+                if (actions.parentNode !== row) row.insertBefore(actions, toggle);
+                if (row.parentNode !== root) root.appendChild(row);
+                root.setAttribute('data-card-phone-layout', 'true');
+                if (back && back.parentNode !== topbar) topbar.appendChild(back);
+                localize();
+            } else {
+                if (row) { setOpen(false); row.remove(); }
+                if (actions.parentNode !== topbar) topbar.appendChild(actions);
+                if (back && backHome && back.parentNode !== backHome) backHome.insertBefore(back, backNext && backNext.parentNode === backHome ? backNext : null);
+                root.removeAttribute('data-card-phone-layout');
+                syncTyping();
+            }
+            placeFormats();
+        }
+        // While the on-screen keyboard is open over a field in the controls, the card shrinks and the bottom
+        // bars step aside (CSS). Closing the keyboard brings them back even if the field keeps focus, as it
+        // does after the Android back button.
+        function isTypingField(node) {
+            return Boolean(node && node.closest && node.closest('.card-studio-panel') && node.matches('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="url"], input[type="number"], [contenteditable="true"]'));
+        }
+        function syncTyping() {
+            var viewport = window.visualViewport;
+            var keyboardOpen = Boolean(viewport && window.innerHeight - viewport.height > 150);
+            if (phone.matches && keyboardOpen && isTypingField(document.activeElement)) {
+                if (!root.hasAttribute('data-card-phone-typing')) { root.setAttribute('data-card-phone-typing', 'true'); setOpen(false); }
+            } else {
+                root.removeAttribute('data-card-phone-typing');
+            }
+        }
+        root.addEventListener('focusin', function () { window.setTimeout(syncTyping, 0); });
+        root.addEventListener('focusout', function () { window.setTimeout(syncTyping, 0); });
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', syncTyping);
+        // The site header is built after start-up, so measure again on load, resize and (once a frame) on scroll.
+        var stickyQueued = false;
+        function queueStickyTop() {
+            if (!phone.matches || stickyQueued) return;
+            stickyQueued = true;
+            window.requestAnimationFrame(function () { stickyQueued = false; syncStickyTop(); });
+        }
+        window.addEventListener('resize', queueStickyTop);
+        window.addEventListener('load', queueStickyTop);
+        window.addEventListener('scroll', queueStickyTop, { passive: true });
+        apply();
+        if (typeof phone.addEventListener === 'function') phone.addEventListener('change', apply);
+        else if (typeof phone.addListener === 'function') phone.addListener(apply);
+        document.addEventListener('write-urdu:locale-change', localize);
+        // The size switcher is added after start-up, at the top of the studio.
+        if (typeof MutationObserver === 'function') {
+            var observer = new MutationObserver(function () { if (phone.matches) placeFormats(); });
+            observer.observe(root, { childList: true });
+            window.setTimeout(function () { observer.disconnect(); }, 15000);
+        }
+    }
+
     function bind() {
         root.querySelectorAll('button[data-card-step]').forEach(function (button) { button.addEventListener('click', function () { setStep(button.dataset.cardStep); }); });
         root.querySelectorAll('[data-card-ui-mode]').forEach(function (button) { button.addEventListener('click', function () { setMode(button.dataset.cardUiMode); }); });
@@ -307,6 +452,7 @@
         root.dataset.v2CreationWorkspace = 'card-studio';
         ensureFacebookEntry();
         bind();
+        setupPhoneHierarchy();
         ui.capabilities.isMobile = Boolean(window.matchMedia && window.matchMedia('(max-width: 900px)').matches);
         ui.capabilities.supportsNativeKeyboard = Boolean(root.querySelector('[data-card-canvas-editor]'));
         applyFacebookPresentation();

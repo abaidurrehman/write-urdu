@@ -38,7 +38,9 @@ test('Facebook role exports a direct 1200x630 JPEG', async ({ page, isMobile }) 
   const downloadButton = page.locator('.card-studio-export-section [data-card-action="download"]');
   await expect(downloadButton).toHaveText('Download JPEG');
 
+  // Slice O pins the phone preview (position: sticky), so measure the stacking order from the top of the page.
   const metrics = await page.evaluate(() => {
+    window.scrollTo(0, 0);
     const p = document.querySelector('.card-studio-preview').getBoundingClientRect();
     const c = document.querySelector('.card-studio-panel').getBoundingClientRect();
     return [p.top,p.width,c.top,c.width,document.documentElement.scrollWidth-document.documentElement.clientWidth];

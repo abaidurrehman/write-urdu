@@ -124,6 +124,8 @@ test('reconstructible public share restores Card Studio style and keeps 6B forma
   expect(page.url()).not.toContain(encodeURIComponent(publicText));
   expect(await page.evaluate(() => sessionStorage.getItem('write-urdu:workspace-handoff:v2:card-studio'))).toBeNull();
 
+  // Slice O: on phones Card Studio keeps the size switcher in its Format step.
+  await page.evaluate(() => { if (document.querySelector('[data-card-phone-layout]')) window.WriteUrduCardStudioUi.setStep('format'); });
   const whatsapp = page.locator('[data-create-format-target="whatsapp-status"]');
   await expect(whatsapp).toBeVisible();
   await whatsapp.click();

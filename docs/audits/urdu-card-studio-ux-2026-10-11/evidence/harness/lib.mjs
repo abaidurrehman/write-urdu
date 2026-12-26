@@ -41,6 +41,12 @@ export async function newSession(browser, device, opts = {}) {
   return { context, page, trace };
 }
 
+// Slice O: on phones Card Studio keeps Undo, Reset, Send picture and the rest under More in the finish row.
+export async function openMoreIfPhone(page) {
+  const more = page.locator('[data-card-more-toggle]');
+  if (await more.isVisible().catch(() => false) && (await more.getAttribute('aria-expanded')) !== 'true') { await more.tap(); await page.waitForTimeout(200); }
+}
+
 export async function shot(page, name, full = false) {
   const file = path.join(EVID, name + '.png');
   await page.screenshot({ path: file, fullPage: full });

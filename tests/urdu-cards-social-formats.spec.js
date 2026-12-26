@@ -29,6 +29,11 @@ async function expectSocialSeed(page, target, text, presetId, socialMode, backgr
 }
 
 async function waitForContinuity(page, workspace) {
+  // Slice O: on phones Card Studio keeps the size switcher in its Format step.
+  if (workspace === 'card-studio') {
+    await page.waitForFunction(() => Boolean(window.WriteUrduCardStudioUi), null, { timeout: 15000 });
+    await page.evaluate(() => { if (document.querySelector('[data-card-phone-layout]')) window.WriteUrduCardStudioUi.setStep('format'); });
+  }
   await expect(page.locator(`[data-create-format-continuity="${workspace}"]`)).toBeVisible({ timeout: 15000 });
   await expect(page.locator(`[data-create-format-target="${workspace}"]`)).toHaveAttribute('aria-current', 'page');
 }
