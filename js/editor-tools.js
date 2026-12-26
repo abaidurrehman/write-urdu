@@ -946,6 +946,8 @@
             }, 0);
         });
 
+        // The counts can render before the page language is known; redraw them once it is.
+        document.addEventListener('write-urdu:locale-change', updateStats);
         window.addEventListener('pagehide', writeDraft);
         window.WriteUrduTools = {
             adapter: adapter,

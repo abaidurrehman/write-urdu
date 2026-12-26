@@ -82,13 +82,13 @@
         </header>
 
         <div class="card-studio-guided-header">
-            <nav class="card-studio-stepper" data-card-stepper aria-label="Card creation steps">
+            <nav class="card-studio-stepper" data-card-stepper aria-label="کارڈ بنانے کے مراحل">
                 <button type="button" class="card-studio-step is-active" data-card-step="content" aria-current="step"><span>1</span><strong>Content</strong><small>Write your text</small></button>
                 <button type="button" class="card-studio-step" data-card-step="format"><span>2</span><strong>Format</strong><small>Choose a use case</small></button>
                 <button type="button" class="card-studio-step" data-card-step="style"><span>3</span><strong>Style</strong><small>Refine the look</small></button>
                 <button type="button" class="card-studio-step" data-card-step="export"><span>4</span><strong>Export</strong><small>Download and share</small></button>
             </nav>
-            <div class="card-studio-mode-switch" role="group" aria-label="Studio detail level">
+            <div class="card-studio-mode-switch" role="group" aria-label="اسٹوڈیو میں تفصیل کی سطح">
                 <span class="card-studio-mode-label">New to Card Studio?</span>
                 <button type="button" class="card-studio-mode-button is-active" data-card-ui-mode="quick" aria-pressed="true">Quick mode</button>
                 <button type="button" class="card-studio-mode-button" data-card-ui-mode="advanced" aria-pressed="false">Advanced mode</button>
@@ -97,7 +97,7 @@
         </div>
 
         <div class="card-studio-layout">
-            <aside class="card-studio-panel" aria-label="Card controls">
+            <aside class="card-studio-panel" aria-label="کارڈ کے کنٹرول">
                 <section class="card-studio-section" data-card-step="format" data-card-step-panel>
                     <div class="card-studio-step-intro">
                         <span class="card-studio-eyebrow">Start with a strong direction</span>
@@ -143,13 +143,13 @@
                         <span data-batch-guide>Type Roman Urdu and press Space after each word, or paste/finish a longer passage and convert it to Urdu script in one step.</span>
                         <small data-batch-note>This is transliteration: it changes sounds into Urdu script, not English meaning.</small>
                     </div>
-                    <div class="card-studio-content-actions" role="group" aria-label="Text actions">
+                    <div class="card-studio-content-actions" role="group" aria-label="متن کے اقدامات">
                         <button type="button" class="card-studio-button" data-card-content-action="sample">Use sample text</button>
                         <button type="button" class="card-studio-button quiet" data-card-content-action="clear">Clear text</button>
                     </div>
                     <section class="card-studio-recent" data-card-recent hidden aria-labelledby="cardRecentTitle"><h3 id="cardRecentTitle" data-card-i18n="recentTitle">Recent cards on this device</h3><ul data-card-recent-list></ul><p class="card-studio-help" data-card-i18n="recentNote">Saved only in this browser. Other phones and cleared browsers won't have them.</p></section>
                     <div class="card-studio-transliteration" aria-live="polite"><span data-card-transliteration-status>Roman Urdu input is loading…</span><button class="card-studio-transliteration-retry" type="button" data-card-transliteration-retry hidden>Retry</button></div>
-                    <div class="input-mode-control input-mode-control-card" data-input-mode-control data-input-mode-storage="card" data-input-mode-targets="#cardText,#cardCanvasEditor" role="group" aria-label="Input mode">
+                    <div class="input-mode-control input-mode-control-card" data-input-mode-control data-input-mode-storage="card" data-input-mode-targets="#cardText,#cardCanvasEditor" role="group" aria-label="تحریر کا طریقہ">
                         <span class="input-mode-title" data-input-mode-title>Input mode</span>
                         <button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">Roman Urdu → Urdu</button>
                         <button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">Direct Urdu / English</button>
@@ -158,7 +158,7 @@
                     <p class="card-studio-help" data-card-character-help><span data-card-i18n="characters">0 characters</span></p>
                     <p class="card-studio-text-warning" data-card-text-warning hidden></p>
                     <label class="card-studio-label" for="cardAttribution" data-card-i18n="attributionLabel">Author or source (optional)</label>
-                    <input class="card-studio-input" id="cardAttribution" data-card-field="attribution.value" dir="auto" type="text" placeholder="e.g. Unknown">
+                    <input class="card-studio-input" id="cardAttribution" data-card-field="attribution.value" dir="auto" type="text" placeholder="مثلاً نامعلوم">
                     <label class="card-studio-check"><input type="checkbox" data-card-field="attribution.enabled"><span data-card-i18n="showAttribution">Show author or source</span></label>
                 </section>
 
@@ -258,7 +258,7 @@
                         <button type="button" class="card-studio-icon-button card-studio-icon-button-success" data-card-object-action="done" data-card-tooltip="done" aria-label="Done" title="Done editing" hidden><span class="card-toolbar-icon" aria-hidden="true">✓</span><span class="card-toolbar-label" data-card-i18n="done">Done</span></button>
                         <button type="button" class="card-studio-icon-button card-studio-icon-button-danger" data-card-object-action="cancel" data-card-tooltip="cancel" aria-label="Cancel" title="Cancel editing" hidden><span class="card-toolbar-icon" aria-hidden="true">×</span><span class="card-toolbar-label" data-card-i18n="cancel">Cancel</span></button>
                     </div>
-                    <div class="card-studio-interaction-layer" data-card-interaction-layer tabindex="0" role="group" aria-label="Editable card preview" aria-describedby="cardCanvasHelp">
+                    <div class="card-studio-interaction-layer" data-card-interaction-layer tabindex="0" role="group" aria-label="قابلِ ترمیم کارڈ کا پیش منظر" aria-describedby="cardCanvasHelp">
                         <div class="card-studio-selection-box" data-card-selection-box hidden aria-hidden="true">
                             <span class="card-studio-selection-label" data-card-selection-label></span>
                             <button type="button" class="card-studio-resize-handle left" data-card-resize="left" aria-label="Resize text box from the left"></button>
@@ -274,7 +274,7 @@
                 <figcaption id="cardPreviewTitle" class="card-studio-sr-only">Preview of your Urdu card. <span data-accessible-card-text></span></figcaption>
             </figure>
         </div>
-        <nav class="card-studio-mobile-stepbar" data-card-mobile-stepbar aria-label="Card creation steps">
+        <nav class="card-studio-mobile-stepbar" data-card-mobile-stepbar aria-label="کارڈ بنانے کے مراحل">
             <button type="button" data-card-step="content" aria-current="step"><span>1</span>Content</button>
             <button type="button" data-card-step="format"><span>2</span>Format</button>
             <button type="button" data-card-step="style"><span>3</span>Style</button>
@@ -300,7 +300,7 @@
         <details><summary data-wu-l10n="urdu-card-studio.q3">کیا میں پس منظر کی تصویر شامل کر سکتا ہوں؟</summary><p data-wu-l10n="urdu-card-studio.a3">جی ہاں۔ اپنے آلے سے JPG، PNG یا WebP تصویر منتخب کریں۔ ڈیزائن بناتے وقت یہ اسی آلے پر رہتی ہے۔</p></details>
         <details><summary data-wu-l10n="urdu-card-studio.q4">طویل اقتباس چھوٹا کیوں نظر آتا ہے؟</summary><p data-wu-l10n="urdu-card-studio.a4">خودکار فٹ ضرورت پڑنے پر فونٹ سائز کم کر دیتا ہے تاکہ مکمل اقتباس منتخب کارڈ لے آؤٹ میں پڑھنے کے قابل رہے۔ بڑے حروف کے لیے متن مختصر کریں یا ٹیکسٹ باکس چوڑا کریں۔</p></details>
         <details><summary data-wu-l10n="urdu-card-studio.q5">کیا میں رومن اردو سے کارڈ بنا سکتا ہوں؟</summary><p data-wu-l10n="urdu-card-studio.a5">پہلے بنیادی ایڈیٹر میں رومن اردو ٹائپ کریں، پھر نتیجے میں آنے والا اردو متن اسٹوڈیو میں بھیجنے کے لیے اردو کارڈ بنائیں منتخب کریں، آپ کا اصل مسودہ تبدیل ہوئے بغیر۔</p></details>
-        <nav class="related-resources" aria-labelledby="card-related-title"><h3 id="card-related-title" data-wu-l10n="urdu-card-studio.relatedTitle">متعلقہ ٹولز اور گائیڈز</h3><ul><li><a href="/urdu/urdu-card-gallery">Compare your Urdu text across many card designs first</a></li><li><a href="/urdu/urdu-cards">Browse ready-made Urdu cards for dua, Eid, wedding and more</a></li><li><a href="/urdu-wedding-invitation-maker">Make Nikah, Mehndi, Baraat and Walima invitations</a></li><li><a href="/urdu/" data-wu-l10n="urdu-card-studio.related1">بنیادی ایڈیٹر میں رومن اردو ٹائپ کریں</a></li><li><a href="/urdu/urdu-editor" data-wu-l10n="urdu-card-studio.related2">طویل اردو دستاویز فارمیٹ کریں</a></li><li><a href="/urdu-phrases-copy-paste" data-wu-l10n="urdu-card-studio.relatedPhrases">کارڈ پر لکھنے کے لیے اردو اور عربی جملے</a></li><li><a href="/urdu-editor-features" data-wu-l10n="urdu-card-studio.related3">اردو فونٹس اور ترتیب کے بارے میں جانیں</a></li><li><a href="/write-urdu-privacy" data-wu-l10n="urdu-card-studio.related4">رازداری کی پالیسی پڑھیں</a></li></ul></nav>
+        <nav class="related-resources" aria-labelledby="card-related-title"><h3 id="card-related-title" data-wu-l10n="urdu-card-studio.relatedTitle">متعلقہ ٹولز اور گائیڈز</h3><ul><li><a href="/urdu/urdu-card-gallery">پہلے اپنا اردو متن کئی کارڈ ڈیزائنوں میں دیکھیں</a></li><li><a href="/urdu/urdu-cards">دعا، عید، شادی اور دیگر موقعوں کے تیار اردو کارڈ دیکھیں</a></li><li><a href="/urdu-wedding-invitation-maker">نکاح، مہندی، بارات اور ولیمہ کے دعوت نامے بنائیں</a></li><li><a href="/urdu/" data-wu-l10n="urdu-card-studio.related1">بنیادی ایڈیٹر میں رومن اردو ٹائپ کریں</a></li><li><a href="/urdu/urdu-editor" data-wu-l10n="urdu-card-studio.related2">طویل اردو دستاویز فارمیٹ کریں</a></li><li><a href="/urdu-phrases-copy-paste" data-wu-l10n="urdu-card-studio.relatedPhrases">کارڈ پر لکھنے کے لیے اردو اور عربی جملے</a></li><li><a href="/urdu-editor-features" data-wu-l10n="urdu-card-studio.related3">اردو فونٹس اور ترتیب کے بارے میں جانیں</a></li><li><a href="/write-urdu-privacy" data-wu-l10n="urdu-card-studio.related4">رازداری کی پالیسی پڑھیں</a></li></ul></nav>
     </section>
     <section class="wu-product-video" aria-labelledby="card-studio-video-title">
         <div class="wu-product-video-copy">
@@ -309,7 +309,7 @@
             <p data-wu-l10n="urdu-card-studio.videoDescription">اپنا اردو متن لکھیں، ٹیمپلیٹ منتخب کریں، انداز بہتر بنائیں اور تیار کارڈ PNG میں ڈاؤن لوڈ کریں۔</p>
             <a class="wu-product-video-link" href="/urdu/how-to-write-urdu-on-photo" data-wu-l10n="urdu-card-studio.videoLink">تصویر پر اردو لکھنے کی گائیڈ پڑھیں ←</a>
         </div>
-        <video class="wu-product-video-player" controls playsinline preload="none" width="1920" height="1080" poster="/assets/videos/urdu-card-studio-poster.webp" aria-label="Urdu Card Studio walkthrough with Urdu captions">
+        <video class="wu-product-video-player" controls playsinline preload="none" width="1920" height="1080" poster="/assets/videos/urdu-card-studio-poster.webp" aria-label="اردو کیپشن کے ساتھ اردو کارڈ اسٹوڈیو کی ویڈیو رہنمائی">
             <source src="/assets/videos/urdu-card-studio.webm" type="video/webm">
             <p>Your browser cannot play this video. <a href="/assets/videos/urdu-card-studio.webm">Open the video directly</a>.</p>
         </video>

@@ -508,6 +508,11 @@
         });
         document.documentElement.lang = locale === 'ur' ? 'ur' : 'en';
         document.documentElement.dir = locale === 'ur' ? 'rtl' : 'ltr';
+        // A status shown before the page language was known (the privacy note for a returning card) follows the language.
+        var statusNode = root.querySelector('[data-card-status]');
+        if (statusNode) ['privacy', 'saved'].forEach(function (key) {
+            if (statusNode.textContent && (statusNode.textContent === copy.en[key] || statusNode.textContent === copy.ur[key])) statusNode.textContent = t(key);
+        });
         root.querySelector('[data-card-character-help]').firstElementChild.textContent = t('characters', String(state.text.value || '').length);
         var names = copy[locale] && copy[locale].templateNames;
         root.querySelector('[data-card-templates]').querySelectorAll('[data-card-template]').forEach(function (button) { var item = core.TEMPLATES.find(function (template) { return template.id === button.dataset.cardTemplate; }); if (item) button.textContent = names && names[item.id] || item.name; });
