@@ -380,6 +380,52 @@
         else notifyText('Sharing was blocked. Copy the text and share it manually.', 'Sharing was blocked. Copy the text and share it manually.', 'error');
     }
 
+    // Phones have no Edit menu or keyboard shortcut in the Rich Editor, so Copy text copies the document as formatted
+    // HTML (pastes with bold, headings and lists into Word or email) plus plain text (WhatsApp, SMS).
+    function copyDocument(adapter) {
+        var text = adapter.getText().trim();
+        if (!text) {
+            notifyText('Type some Urdu text before copying.', 'Type some Urdu text before copying.', 'error');
+            return;
+        }
+        var html = adapter.getContent ? adapter.getContent() : '';
+        function selectionCopy() {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+            area.remove();
+            return copied ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+        }
+        var copyPromise;
+        var clipboard = navigator.clipboard;
+        if (clipboard && window.isSecureContext && html && typeof window.ClipboardItem === 'function' && typeof clipboard.write === 'function') {
+            copyPromise = clipboard.write([new window.ClipboardItem({
+                'text/html': new Blob([html], { type: 'text/html' }),
+                'text/plain': new Blob([text], { type: 'text/plain' })
+            })]).catch(function () { return clipboard.writeText(text); }).catch(selectionCopy);
+        } else if (clipboard && window.isSecureContext && typeof clipboard.writeText === 'function') {
+            copyPromise = clipboard.writeText(text).catch(selectionCopy);
+        } else {
+            copyPromise = selectionCopy();
+        }
+        copyPromise.then(function () {
+            notifyText('Urdu text copied to the clipboard.', 'Urdu text copied to the clipboard.', 'success');
+            if (window.WriteUrduTelemetry && typeof window.WriteUrduTelemetry.trackOutcome === 'function') {
+                window.WriteUrduTelemetry.trackOutcome('copy_completed', { format: 'clipboard', success: true });
+            }
+        }).catch(function () {
+            var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            if (touch) notifyText('Copy failed. Press and hold the text, then tap Copy.', 'Copy failed. Press and hold the text, then tap Copy.', 'error');
+            else notifyText('Copy failed. Select the text and press Ctrl+C.', 'Copy failed. Select the text and press Ctrl+C.', 'error');
+        });
+    }
+
     // These tools are part of the writing workspace. If the post-workspace ad
     // boundary was set on the editor before this panel mounted, extend it to
     // the panel so the ad never separates the editor from its own tools.
@@ -878,6 +924,10 @@
 
         document.querySelectorAll('[data-write-urdu-share]').forEach(function (button) {
             button.addEventListener('click', function () { shareText(adapter); });
+        });
+
+        document.querySelectorAll('[data-write-urdu-copy]').forEach(function (button) {
+            button.addEventListener('click', function () { copyDocument(adapter); });
         });
 
         var clearButton = document.getElementById('clear');
