@@ -263,6 +263,7 @@ before marking content final. Standard validation + harness p4/p8. Update checkl
 - [x] D-UX2-1 approved with production evidence (Card Studio, phones only, 2026-12-25)
 - [x] Sticky preview, Format switcher in Format step, sticky finish row + ⋯ More (Card Studio, ≤ 767 px)
 - [x] `card-studio-mobile-hierarchy.spec.js`
+- [x] Short-phone follow-up (2026-12-26): whole card above the finish row on first load at 390×664, 375×667 and 360×640 (compact title card, card height capped to the room left)
 - [ ] Real-device keyboard check (Android Chrome + iPhone Safari)
 
 **Prompt**

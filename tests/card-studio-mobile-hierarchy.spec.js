@@ -160,6 +160,29 @@ test.describe('phones', () => {
   });
 });
 
+// Short phones (iPhone 13 and Galaxy S9+ browser heights, iPhone SE 3rd gen). On first load the whole card sits
+// above the finish row, and the title, steps and Quick/Advanced choice stay on screen.
+for (const size of [{ width: 390, height: 664 }, { width: 360, height: 640 }, { width: 375, height: 667 }]) {
+  test.describe(`short phone ${size.width}x${size.height}`, () => {
+    test.beforeEach(({ isMobile }) => test.skip(!isMobile, 'phone layout'));
+    test.use({ viewport: size });
+
+    test('the whole card is above the finish row on first load', async ({ page }) => {
+      await openStudio(page);
+      const m = await page.evaluate(() => {
+        const box = sel => document.querySelector(sel).getBoundingClientRect();
+        return { canvas: box('#cardCanvas'), finish: box('[data-card-finish-row]'), title: box('.card-studio-topbar h1'), quick: box('[data-card-ui-mode="quick"]'), advanced: box('[data-card-ui-mode="advanced"]') };
+      });
+      expect(m.canvas.bottom, 'card bottom clears the finish row').toBeLessThanOrEqual(m.finish.top);
+      expect(m.canvas.height, 'card stays a usable size').toBeGreaterThanOrEqual(180);
+      expect(m.title.height).toBeGreaterThan(0);
+      expect(m.quick.height).toBeGreaterThan(0);
+      expect(m.advanced.height).toBeGreaterThan(0);
+      expect(await onScreen(page, '.card-studio-stepper [data-card-step="content"]')).toBe(true);
+    });
+  });
+}
+
 test('computers keep the toolbar at the top and the size switcher above the studio', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop layout');
   await openStudio(page);
