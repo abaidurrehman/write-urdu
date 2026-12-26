@@ -36,6 +36,7 @@ module.exports = defineConfig({
     'writer-voice-input.spec.js',
     'mobile-editor-activation.spec.js',
     'rich-editor-mobile-activation.spec.js',
+    'clear-button-contrast.spec.js',
     'rich-editor-copy.spec.js',
     'urdu-locale.spec.js',
     'v3-visual-quality.spec.js',

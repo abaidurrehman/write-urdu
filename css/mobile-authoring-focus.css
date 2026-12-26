@@ -128,7 +128,13 @@
     min-width: 44px !important;
     margin: 0 !important;
     overflow: visible !important;
-    color: #8b2f2f !important;
+    /* Back in flow Clear is the red danger button again, so its label and icon go white like on computers
+       (the old dark red text gave 1.28:1 on the red background). */
+    color: #fff !important;
+  }
+
+  body.wu-v2-shell.rich-editor-page #clear i {
+    color: inherit !important;
   }
 
   body.wu-v2-shell.rich-editor-page .batch-transliteration-panel {
