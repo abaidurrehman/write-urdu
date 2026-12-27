@@ -23,6 +23,7 @@ module.exports = defineConfig({
     'home-featured-card.spec.js',
     'writer-arrived.spec.js',
     'home-critical-path.spec.js',
+    'phone-tap-prompt.spec.js',
     'whatsapp-status-discovery.spec.js',
     'whatsapp-status-mobile-order.spec.js',
     'card-studio-mobile-hierarchy.spec.js',
