@@ -556,6 +556,25 @@ module.exports = {
     }
   },
   literalReplacements: {
+    '/urdu-card-studio': [
+      ['aria-label="Card creation steps"', 'aria-label="کارڈ بنانے کے مراحل"'],
+      ['aria-label="Studio detail level"', 'aria-label="اسٹوڈیو میں تفصیل کی سطح"'],
+      ['aria-label="Card controls"', 'aria-label="کارڈ کے کنٹرول"'],
+      ['aria-label="Text actions"', 'aria-label="متن کے اقدامات"'],
+      ['aria-label="Input mode"', 'aria-label="تحریر کا طریقہ"'],
+      ['placeholder="e.g. Unknown"', 'placeholder="مثلاً نامعلوم"'],
+      ['aria-label="Editable card preview"', 'aria-label="قابلِ ترمیم کارڈ کا پیش منظر"'],
+      ['aria-label="Urdu Card Studio walkthrough with Urdu captions"', 'aria-label="اردو کیپشن کے ساتھ اردو کارڈ اسٹوڈیو کی ویڈیو رہنمائی"'],
+      ['>Compare your Urdu text across many card designs first<', '>پہلے اپنا اردو متن کئی کارڈ ڈیزائنوں میں دیکھیں<'],
+      ['>Browse ready-made Urdu cards for dua, Eid, wedding and more<', '>دعا، عید، شادی اور دیگر موقعوں کے تیار اردو کارڈ دیکھیں<'],
+      ['>Make Nikah, Mehndi, Baraat and Walima invitations<', '>نکاح، مہندی، بارات اور ولیمہ کے دعوت نامے بنائیں<']
+    ],
+    '/tools/urdu-voice-typing': [
+      ['aria-label="Voice typing highlights"', 'aria-label="آواز سے لکھنے کی خصوصیات"'],
+      ['aria-label="Voice typing example"', 'aria-label="آواز سے لکھنے کی مثال"'],
+      ['aria-label="Using Urdu voice typing"', 'aria-label="اردو آواز سے لکھنے کا طریقہ"'],
+      ['aria-label="Urdu voice typing walkthrough with Urdu captions"', 'aria-label="اردو کیپشن کے ساتھ آواز سے اردو لکھنے کی ویڈیو رہنمائی"']
+    ],
     '/urdu-card-gallery': [
       ['aria-label="Input mode"', 'aria-label="تحریر کا طریقہ"'],
       ['aria-label="Filter card backgrounds"', 'aria-label="کارڈ کے پس منظر چھانٹیں"'],
@@ -566,6 +585,7 @@ module.exports = {
       ['aria-label="Ready-made Urdu cards"', 'aria-label="تیار شدہ اردو کارڈز"']
     ],
     '/': [
+      ['aria-label="English-to-Urdu typing walkthrough with Urdu captions"', 'aria-label="اردو کیپشن کے ساتھ انگریزی حروف سے اردو لکھنے کی ویڈیو رہنمائی"'],
       ['aria-label="Editor highlights"', 'aria-label="ایڈیٹر کی نمایاں خصوصیات"'],
       ['aria-label="Get started"', 'aria-label="شروع کریں"'],
       ['aria-label="Editor actions"', 'aria-label="ایڈیٹر کے اقدامات"'],
