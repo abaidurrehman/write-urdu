@@ -76,6 +76,7 @@ jobs:
           tests/clear-button-contrast.spec.js
           tests/urdu-rich-editor-labels.spec.js
           tests/urdu-pages-english-sweep.spec.js
+          tests/urdu-leftovers.spec.js
           tests/workspace-next-step.spec.js
           tests/core-workspace-convergence.spec.js
           tests/capture-continuity.spec.js

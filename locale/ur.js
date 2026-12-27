@@ -564,6 +564,7 @@ module.exports = {
       ['aria-label="Input mode"', 'aria-label="تحریر کا طریقہ"'],
       ['placeholder="e.g. Unknown"', 'placeholder="مثلاً نامعلوم"'],
       ['aria-label="Editable card preview"', 'aria-label="قابلِ ترمیم کارڈ کا پیش منظر"'],
+      ['class="card-studio-sr-only">Preview of your Urdu card. <span', 'class="card-studio-sr-only">آپ کے اردو کارڈ کا پیش منظر۔ <span'],
       ['aria-label="Urdu Card Studio walkthrough with Urdu captions"', 'aria-label="اردو کیپشن کے ساتھ اردو کارڈ اسٹوڈیو کی ویڈیو رہنمائی"'],
       ['>Compare your Urdu text across many card designs first<', '>پہلے اپنا اردو متن کئی کارڈ ڈیزائنوں میں دیکھیں<'],
       ['>Browse ready-made Urdu cards for dua, Eid, wedding and more<', '>دعا، عید، شادی اور دیگر موقعوں کے تیار اردو کارڈ دیکھیں<'],
@@ -691,6 +692,8 @@ module.exports = {
       ['<li><a href="/urdu-faq">Write Urdu FAQ</a></li>', '<li><a href="/urdu-faq">رائٹ اردو سوالات</a></li>']
     ],
     '/urdu-editor': [
+      // Urdu toolbar, menu and screen-reader labels for TinyMCE (tinymce/langs/ur.js).
+      ['            promotion: false,\n', '            promotion: false,\n            language: \'ur\',\n            language_url: \'/tinymce/langs/ur.js\',\n'],
       ['Write, format and export Urdu documents online', 'اردو دستاویز لکھیں، فارمیٹ کریں اور محفوظ کریں'],
       ['aria-label="Writing mode"', 'aria-label="لکھنے کا طریقہ"'],
       ['aria-label="Create with your document"', 'aria-label="اپنی دستاویز سے تخلیق کریں"'],
