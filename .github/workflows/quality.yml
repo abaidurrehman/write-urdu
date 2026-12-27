@@ -89,6 +89,7 @@ jobs:
           tests/home-featured-card.spec.js
           tests/writer-arrived.spec.js
           tests/home-critical-path.spec.js
+          tests/phone-tap-prompt.spec.js
           tests/card-studio-background-collection.spec.js
           tests/wedding-invitation-render-adapter.spec.js
           tests/whatsapp-status-discovery.spec.js

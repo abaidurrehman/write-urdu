@@ -1,5 +1,5 @@
 // Refresh cached authoring assets within the governed v53 shell generation.
-const CACHE_NAME = 'write-urdu-shell-v114';
+const CACHE_NAME = 'write-urdu-shell-v115';
 const APP_SHELL = [
   './',
   './index.html',
@@ -127,6 +127,7 @@ const APP_SHELL = [
   './js/curated-card-share.js',
   './js/share-publish-core.js',
   './js/home-featured-card.js',
+  './js/phone-tap-prompt.js',
   './js/card-studio-background-library.js',
   './js/card-studio-entry.js',
   './js/social-direct-workspace.js',
