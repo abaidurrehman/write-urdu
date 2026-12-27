@@ -76,6 +76,8 @@
     }
 
     function notify(message) {
+        var locale = root && root.WriteUrduLocale;
+        if (locale && typeof locale.translateUi === 'function') message = locale.translateUi(message, message);
         if (root && root.WriteUrduUI && typeof root.WriteUrduUI.notify === 'function') root.WriteUrduUI.notify(message, 'error');
     }
 
