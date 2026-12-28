@@ -252,6 +252,9 @@
         if (state.startedAt || !Core.graphemes(state.typed).length) return;
         state.startedAt=Date.now(); root.setAttribute('data-session-state','running');
         track('typing_practice_started',{ format:state.mode, input_mode:state.inputMode });
+        // typing_practice_started is not a server event, so also record the shared
+        // tool engagement (sent once per visit) that the hourly totals count.
+        if (window.WriteUrduTelemetry && typeof window.WriteUrduTelemetry.engage === 'function') window.WriteUrduTelemetry.engage();
         state.timer=window.setInterval(function () {
             if (state.mode === 'test' && elapsedSeconds() >= state.duration) finishSession(); else updateStats();
         },250);
