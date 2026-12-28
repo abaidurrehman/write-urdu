@@ -72,3 +72,15 @@ for (const [path, expected] of [['/urdu/urdu-editor.html', 'منتخب اردو 
     expect(message).toBe(expected);
   });
 }
+
+test('Urdu Rich Editor loads its helper scripts without failed requests', async ({ page }) => {
+  const failed = [];
+  page.on('response', response => { if (response.status() >= 400 && /127\.0\.0\.1/.test(response.url()) && !/\/api\//.test(response.url())) failed.push(response.status() + ' ' + response.url()); });
+  await open(page, '/urdu/urdu-editor.html');
+  await page.waitForFunction(() => window.WriteUrduWorkspaceRegistry && window.WriteUrduWorkspaceHandoff && window.WriteUrduCoreContinuity, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.tinymce && window.tinymce.get('basic-example') && window.tinymce.get('basic-example').initialized, null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  expect(failed).toEqual([]);
+  const resize = await page.evaluate(() => window.tinymce.get('basic-example').translate('Press the Up and Down arrow keys to resize the editor.'));
+  expect(resize).toBe('ایڈیٹر کا سائز بدلنے کے لیے اوپر اور نیچے والے تیر کے بٹن دبائیں۔');
+});
