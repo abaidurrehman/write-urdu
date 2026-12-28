@@ -40,9 +40,9 @@
             document.head.appendChild(script);
         }
 
-        load('js/workspace-journey-registry.js', function () { return Boolean(window.WriteUrduWorkspaceRegistry); }, function () {
-            load('js/workspace-handoff.js', function () { return Boolean(window.WriteUrduWorkspaceHandoff); }, function () {
-                load('js/core-continuity.js', function () { return Boolean(window.WriteUrduCoreContinuity); }, function () {});
+        load('/js/workspace-journey-registry.js', function () { return Boolean(window.WriteUrduWorkspaceRegistry); }, function () {
+            load('/js/workspace-handoff.js', function () { return Boolean(window.WriteUrduWorkspaceHandoff); }, function () {
+                load('/js/core-continuity.js', function () { return Boolean(window.WriteUrduCoreContinuity); }, function () {});
             });
         });
     }

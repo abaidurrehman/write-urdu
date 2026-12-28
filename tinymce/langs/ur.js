@@ -45,6 +45,8 @@ tinymce.addI18n('ur', {
   'Rich Text Area': 'ایڈیٹر کا متن',
   'Press {0} for help': 'مدد کے لیے {0} دبائیں',
   'Build with {0}': '{0} سے تیار کردہ',
+  'Press the Up and Down arrow keys to resize the editor.': 'ایڈیٹر کا سائز بدلنے کے لیے اوپر اور نیچے والے تیر کے بٹن دبائیں۔',
+  'Press the arrow keys to resize the editor.': 'ایڈیٹر کا سائز بدلنے کے لیے تیر کے بٹن دبائیں۔',
   'File': 'فائل',
   'Edit': 'ترمیم',
   'View': 'دیکھیں',
