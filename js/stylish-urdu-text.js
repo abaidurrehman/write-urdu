@@ -17,6 +17,9 @@
     var textarea = document.getElementById('stylishText'), grid = root.querySelector('[data-stylish-results]'), count = root.querySelector('[data-stylish-count]'), status = root.querySelector('[data-stylish-status]');
     var query = root.querySelector('[data-stylish-query]'), category = root.querySelector('[data-stylish-category]'), intensity = root.querySelector('[data-stylish-intensity]');
     var offset = 0, timer = 0;
+    // Shown in the styles while the box is empty. It is not put in the box, so
+    // typing never joins the example ("آپ کا اردو نامالی").
+    var SAMPLE_TEXT = 'آپ کا اردو نام';
     var INCOMING_KEY = 'writeUrdu.stylishText.incoming.v1';
     var state = { favorites: readList(core.STORAGE_KEYS.favorites), recents: readList(core.STORAGE_KEYS.recents), collections: readObject(core.STORAGE_KEYS.collections) };
     function readList(key) { try { var value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; } catch (error) { return []; } }
@@ -46,7 +49,7 @@
     function getOptions() { return { category: category ? category.value : 'all', intensity: intensity ? intensity.value : 'all', query: query ? query.value : '', offset: offset, limit: 24 }; }
     function render(reset) {
         if (reset) offset = 0;
-        var result = core.generateStyles(textarea.value, getOptions());
+        var result = core.generateStyles(textarea.value.trim() ? textarea.value : SAMPLE_TEXT, getOptions());
         if (reset) grid.innerHTML = '';
         result.items.forEach(function (item) {
             var card = document.createElement('article'); card.className = 'stylish-card'; card.dataset.styleId = item.id;
@@ -75,6 +78,17 @@
     }
     function schedule() { window.clearTimeout(timer); timer = window.setTimeout(function () { render(true); saveRecentInput(); }, 180); }
     textarea.addEventListener('input', schedule);
+    // Google's control swaps the typed word a moment after the key is released
+    // and fires no event, so styles (and Copy) kept the English letters. Re-read
+    // the box shortly after each key, as the Card Gallery does.
+    var renderedValue = textarea.value, settleTimers = [];
+    textarea.addEventListener('input', function () { renderedValue = textarea.value; });
+    textarea.addEventListener('keyup', function () {
+        settleTimers.forEach(window.clearTimeout);
+        settleTimers = [350, 900].map(function (delay) {
+            return window.setTimeout(function () { if (textarea.value !== renderedValue) { renderedValue = textarea.value; schedule(); } }, delay);
+        });
+    });
     if (query) query.addEventListener('input', function () { render(true); });
     [category, intensity].forEach(function (input) { if (input) input.addEventListener('change', function () { render(true); }); });
     root.querySelectorAll('[data-stylish-example]').forEach(function (button) { button.addEventListener('click', function () { textarea.value = button.getAttribute('data-stylish-example') || ''; textarea.dispatchEvent(new Event('input', { bubbles: true })); textarea.focus(); }); });

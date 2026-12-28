@@ -42,6 +42,7 @@ module.exports = defineConfig({
     'urdu-rich-editor-labels.spec.js',
     'urdu-pages-english-sweep.spec.js',
     'urdu-leftovers.spec.js',
+    'stylish-text-input.spec.js',
     'urdu-locale.spec.js',
     'v3-visual-quality.spec.js',
     'inpage.spec.js',
