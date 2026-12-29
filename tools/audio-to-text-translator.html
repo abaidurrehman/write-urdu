@@ -17,10 +17,14 @@
     <link rel="icon" href="/image/logo10.png" type="image/png">
     <link rel="stylesheet" href="/css/site-header.css">
     <link rel="stylesheet" href="/css/audio-to-text-translator.css">
+    <link rel="stylesheet" href="/css/input-mode.css">
     <script src="/site-header.js" defer></script>
     <script src="/js/site-runtime.js" defer></script>
     <script src="/js/audio-transcription-core.js" defer></script>
     <script src="/js/audio-to-text-translator.js" defer></script>
+    <script src="/google_jsapi.js"></script>
+    <script src="/js/input-mode.js" defer></script>
+    <script src="/js/urdu-field-input.js" defer></script>
 </head>
 <body class="urdu-tool-page audio-transcription-page">
     <nav class="navbar" aria-label="Primary navigation"><a href="/">Write Urdu</a></nav>
@@ -74,7 +78,8 @@
                         <label id="audio-transcript-title" for="audioTranscript" data-audio-transcript-label>Urdu transcript</label>
                         <span class="urdu-tool-helper">Editable before translation</span>
                     </div>
-                    <textarea id="audioTranscript" class="urdu-tool-textarea audio-transcription-urdu-text" dir="rtl" lang="ur" maxlength="5000" spellcheck="true" data-audio-transcript placeholder="Your transcript appears here after transcription."></textarea>
+                    <div class="input-mode-control" data-input-mode-control data-input-mode-storage="audio-translator" data-input-mode-targets="#audioTranscript,#audioTranslation" role="group" aria-label="Input mode"><span class="input-mode-title" data-input-mode-title>Input mode</span><button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">English letters → Urdu</button><button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">Type Urdu directly</button><span class="input-mode-note" data-input-mode-note></span></div>
+                    <textarea id="audioTranscript" data-input-mode-follow-lang class="urdu-tool-textarea audio-transcription-urdu-text" dir="rtl" lang="ur" maxlength="5000" spellcheck="true" data-audio-transcript placeholder="Your transcript appears here after transcription."></textarea>
                     <div class="urdu-tool-actions">
                         <button class="urdu-tool-button primary" type="button" data-audio-translate disabled>Translate to English</button>
                         <button class="urdu-tool-button" type="button" data-audio-copy-transcript disabled>Copy transcript</button>
@@ -86,7 +91,7 @@
                         <label id="audio-translation-title" for="audioTranslation" data-audio-translation-label>English translation</label>
                         <span class="urdu-tool-helper">Optional</span>
                     </div>
-                    <textarea id="audioTranslation" class="urdu-tool-textarea" dir="ltr" lang="en" spellcheck="true" data-audio-translation placeholder="Optional translation appears here after you review the transcript."></textarea>
+                    <textarea id="audioTranslation" data-input-mode-follow-lang class="urdu-tool-textarea" dir="ltr" lang="en" spellcheck="true" data-audio-translation placeholder="Optional translation appears here after you review the transcript."></textarea>
                     <div class="urdu-tool-actions">
                         <button class="urdu-tool-button" type="button" data-audio-copy-translation disabled>Copy translation</button>
                     </div>
