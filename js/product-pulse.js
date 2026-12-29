@@ -596,8 +596,15 @@
       if (body) body.innerHTML = '<tr><td colspan="5" class="os-empty">No words counted yet.</td></tr>';
       return;
     }
-    var values = { total: current.total, per_day: Math.round(Number(current.total || 0) / Math.max(1, Number(data.days || 1))), typed: current.typed, voice: current.voice, pasted: current.pasted };
-    keys.forEach(function (key) { var node = q('[data-word-kpi="' + key + '"]'); if (node) node.textContent = fmt(values[key]); });
+    var total = Number(current.total || 0);
+    var perDay = total / Math.max(1, Number(data.days || 1));
+    var values = { total: current.total, per_day: perDay, typed: current.typed, voice: current.voice, pasted: current.pasted };
+    keys.forEach(function (key) {
+      var node = q('[data-word-kpi="' + key + '"]');
+      if (!node) return;
+      // A few words over a long period average below one a day: say so rather than show 0.
+      node.textContent = key === 'per_day' && total > 0 && perDay < 1 ? '<1' : fmt(Math.round(Number(values[key] || 0)));
+    });
     var meta = q('[data-word-compare="total"]');
     if (meta) {
       var comparison = compareText(current.total, (words.previous || {}).total);
@@ -612,7 +619,9 @@
       var daily = words.daily || [];
       if (!daily.length) chart.innerHTML = '<div class="os-empty">No words counted yet.</div>';
       var max = Math.max.apply(null, daily.map(function (item) { return Number(item.total || 0); }).concat([1]));
-      daily.forEach(function (item) {
+      // Label about eight days on long periods so the dates stay readable; the newest day is always labelled.
+      var labelEvery = Math.max(1, Math.ceil(daily.length / 8));
+      daily.forEach(function (item, index) {
         var day = document.createElement('div');
         day.className = 'os-day';
         day.title = item.day + ': ' + fmt(item.total) + ' words (' + fmt(item.typed) + ' typed, ' + fmt(item.voice) + ' spoken, ' + fmt(item.pasted) + ' pasted)';
@@ -631,7 +640,8 @@
         bars.appendChild(stack);
         var label = document.createElement('div');
         label.className = 'os-day-label';
-        label.textContent = safeText(item.day).slice(5);
+        var showLabel = (daily.length - 1 - index) % labelEvery === 0;
+        label.textContent = showLabel ? safeText(item.day).slice(5) : '\u00a0';
         day.appendChild(bars);
         day.appendChild(label);
         chart.appendChild(day);

@@ -14,6 +14,10 @@
     var PASTE_WINDOW_MS = 1500;
     var SETTLE_MS = 250;
     var LATE_CHECK_MS = 900;
+    // Nobody types or speaks this many words between two checks a fraction of a
+    // second apart: a jump that large is restored or inserted text, not writing.
+    var STEP_LIMIT = { typed: 20, voice: 80 };
+    var MODIFIER_KEYS = /^(Control|Meta|Alt|AltGraph|Shift|CapsLock|OS|Fn)$/;
     var URDU_LETTER = /[\u0621-\u064A\u0679-\u06D3\u06D5\u0750-\u077F]/;
     var TOOLS = {
         '/': 'basic_editor',
@@ -165,6 +169,7 @@
         // A sample, template, restored draft or tool result is not the person writing.
         var kind = kindFor(state, now());
         if (!kind) return;
+        if (STEP_LIMIT[kind] && added > STEP_LIMIT[kind]) return;
         totals[kind] = Math.min(VISIT_LIMIT, totals[kind] + added);
     }
 
@@ -184,11 +189,21 @@
     }
 
     function onKey(event) {
-        if (!event.isTrusted || event.ctrlKey || event.metaKey) return;
+        if (!event.isTrusted) return;
         var field = fieldFor(event.target);
         if (!field) return;
         var state = stateFor(field);
         if (!state) return;
+        // Rich editors run Ctrl+Z / Ctrl+Y themselves, with no undo input event,
+        // and letting go of Ctrl alone is not writing either.
+        if (event.ctrlKey || event.metaKey) {
+            if (/^[zy]$/i.test(String(event.key || ''))) {
+                state.undoAt = now();
+                schedule(field);
+            }
+            return;
+        }
+        if (MODIFIER_KEYS.test(String(event.key || ''))) return;
         state.keyAt = now();
         schedule(field);
     }

@@ -99,6 +99,9 @@ td.num, th.num { text-align: right; }
 .os-legend { display: flex; gap: 16px; color: var(--os-muted); font-size: 12px; margin-top: 12px; }
 .os-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; background: var(--os-green); }
 .os-legend span:last-child::before { opacity: .42; }
+.os-word-daily { justify-content: safe center; }
+.os-word-daily .os-day { min-width: 0; max-width: 64px; grid-template-columns: minmax(0, 1fr); }
+.os-word-daily .os-day-label { overflow: visible; }
 .os-word-stack { width: 58%; min-width: 6px; height: 100%; display: flex; flex-direction: column-reverse; }
 .os-word-part { width: 100%; background: var(--os-green); }
 .os-word-part.is-voice { background: #2f6fb3; }

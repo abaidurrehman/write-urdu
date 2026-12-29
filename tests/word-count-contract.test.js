@@ -103,6 +103,8 @@ const otherRollups = (db) => db.statements.filter((statement) => /INSERT INTO pr
   assert.match(pulse, /words\n  \}\);|words\r?\n  \}\);/);
   assert.match(read('os/product-pulse.html'), /id="wordCountPanel"[\s\S]*id="wordDailyChart"[\s\S]*id="wordToolRows"/);
   assert.match(read('js/product-pulse.js'), /renderWords\(data\)/);
+  assert.match(read('js/product-pulse.js'), /perDay < 1 \? '<1'/, 'A few words over a long period show <1 a day, not 0');
+  assert.match(read('css/product-pulse.css'), /\.os-word-daily \.os-day \{[^}]*max-width: 64px/, 'One day of data does not stretch into one wide bar');
   assert.match(read('write-urdu-privacy.html'), /Urdu words were typed, spoken or pasted \(a number only\)/);
 
   console.log('word count contract passed');
