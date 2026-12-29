@@ -31,6 +31,7 @@ const tests = [
   'tests/measurement-gaps-contract.test.js',
   'tests/voice-exposure-telemetry-honesty.test.js',
   'tests/telemetry-batch-resilience.test.js',
+  'tests/word-count-contract.test.js',
   'tests/home-first-paint-stability-contract.test.js',
   'tests/home-critical-path-contract.test.js',
   'tests/continuation-release-marker-contract.test.js',

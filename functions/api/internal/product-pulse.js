@@ -615,6 +615,37 @@ async function shareLoopForWindow(db, bounds) {
   };
 }
 
+function wordRow(row) {
+  const typed = n(row, 'words_typed');
+  const voice = n(row, 'words_voice');
+  const pasted = n(row, 'words_pasted');
+  return { typed, voice, pasted, total: typed + voice + pasted };
+}
+
+// Urdu words people added (typed, spoken or pasted), counted in the browser and
+// stored only as hourly totals. Never the writing itself.
+async function wordsForWindow(db, bounds) {
+  if (!(await tableExists(db, 'word_hourly_counts'))) return { ready: false };
+  const sums = 'SUM(words_typed) AS words_typed, SUM(words_voice) AS words_voice, SUM(words_pasted) AS words_pasted';
+  const [current, previous, daily, tools, devices] = await Promise.all([
+    db.prepare(`SELECT ${sums}, MAX(latest_event_at) AS latest_event_at FROM word_hourly_counts WHERE bucket_hour >= ?1 AND bucket_hour < ?2`).bind(bounds.currentStart, bounds.currentEnd).first(),
+    db.prepare(`SELECT ${sums} FROM word_hourly_counts WHERE bucket_hour >= ?1 AND bucket_hour < ?2`).bind(bounds.previousStart, bounds.previousEnd).first(),
+    db.prepare(`SELECT substr(bucket_hour, 1, 10) AS day, ${sums} FROM word_hourly_counts WHERE bucket_hour >= ?1 AND bucket_hour < ?2 GROUP BY substr(bucket_hour, 1, 10) ORDER BY day ASC`).bind(bounds.currentStart, bounds.currentEnd).all(),
+    db.prepare(`SELECT tool, ${sums} FROM word_hourly_counts WHERE bucket_hour >= ?1 AND bucket_hour < ?2 GROUP BY tool`).bind(bounds.currentStart, bounds.currentEnd).all(),
+    db.prepare(`SELECT device_class, ${sums} FROM word_hourly_counts WHERE bucket_hour >= ?1 AND bucket_hour < ?2 GROUP BY device_class`).bind(bounds.currentStart, bounds.currentEnd).all()
+  ]);
+  const byTotal = (a, b) => b.total - a.total;
+  return {
+    ready: true,
+    current: wordRow(current || {}),
+    previous: wordRow(previous || {}),
+    latest_event_at: (current && current.latest_event_at) || null,
+    daily: rows(daily).map((row) => ({ day: row.day, ...wordRow(row) })),
+    tools: rows(tools).map((row) => ({ tool: row.tool, ...wordRow(row) })).filter((row) => row.total > 0).sort(byTotal),
+    devices: rows(devices).map((row) => ({ device_class: row.device_class, ...wordRow(row) })).filter((row) => row.total > 0).sort(byTotal)
+  };
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   if (!allowedHost(request, env)) return json({ error: 'not_found' }, 404);
@@ -678,7 +709,7 @@ export async function onRequestGet(context) {
       GROUP BY device_class, tool
       HAVING SUM(writer_viewed) > 0 OR SUM(writer_arrived) > 0
     `).bind(bounds.currentStart, bounds.currentEnd).all() : Promise.resolve({ results: [] });
-  const [current, previous, handoffResult, toolResult, dailyResult, shareLoop, localeResult, deviceFunnelResult, continuationPathResult, growthRequestResult] = await Promise.all([
+  const [current, previous, handoffResult, toolResult, dailyResult, shareLoop, localeResult, deviceFunnelResult, continuationPathResult, growthRequestResult, words] = await Promise.all([
     summaryForWindow(db, bounds.currentStart, bounds.currentEnd),
     summaryForWindow(db, bounds.previousStart, bounds.previousEnd),
     db.prepare(`
@@ -739,7 +770,8 @@ export async function onRequestGet(context) {
     localePromise,
     deviceFunnelPromise,
     continuationPathsPromise,
-    growthRequestsPromise
+    growthRequestsPromise,
+    wordsForWindow(db, bounds)
   ]);
 
   const sessions = n(current, 'visits');
@@ -828,7 +860,8 @@ export async function onRequestGet(context) {
     card_studio_funnel: cardStudioSection(rows(toolResult)),
     continuation: continuationSection(current),
     continuation_paths: continuationPathSection(rows(continuationPathResult)),
-    growth_requests: growthRequestSection(rows(growthRequestResult))
+    growth_requests: growthRequestSection(rows(growthRequestResult)),
+    words
   });
 }
 

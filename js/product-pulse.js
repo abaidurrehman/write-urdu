@@ -25,6 +25,11 @@
     text_cleaner: 'Text Cleaner',
     bill_generator: 'Bill Generator',
     roman_converter: 'Roman Urdu converter',
+    text_to_speech: 'Text to Speech',
+    writing_templates: 'Writing templates',
+    audio_translator: 'Audio translator',
+    voice_translator: 'Voice translator',
+    document_translator: 'Document translator',
     content: 'Content page'
   };
 
@@ -576,6 +581,80 @@
     });
   }
 
+  function renderWords(data) {
+    var words = data.words || {};
+    var current = words.current || {};
+    var keys = ['total', 'per_day', 'typed', 'voice', 'pasted'];
+    var note = q('#wordCountNote');
+    var chart = q('#wordDailyChart');
+    var body = q('#wordToolRows');
+    if (!words.ready) {
+      keys.forEach(function (key) { var node = q('[data-word-kpi="' + key + '"]'); if (node) node.textContent = '—'; });
+      var waiting = q('[data-word-compare="total"]');
+      if (waiting) waiting.textContent = 'Counting starts with the first words after release';
+      if (chart) chart.innerHTML = '<div class="os-empty">No words counted yet.</div>';
+      if (body) body.innerHTML = '<tr><td colspan="5" class="os-empty">No words counted yet.</td></tr>';
+      return;
+    }
+    var values = { total: current.total, per_day: Math.round(Number(current.total || 0) / Math.max(1, Number(data.days || 1))), typed: current.typed, voice: current.voice, pasted: current.pasted };
+    keys.forEach(function (key) { var node = q('[data-word-kpi="' + key + '"]'); if (node) node.textContent = fmt(values[key]); });
+    var meta = q('[data-word-compare="total"]');
+    if (meta) {
+      var comparison = compareText(current.total, (words.previous || {}).total);
+      meta.textContent = comparison.text;
+      meta.classList.remove('is-up', 'is-down');
+      if (comparison.className) meta.classList.add(comparison.className);
+    }
+    if (note && words.latest_event_at) note.title = note.title.split(' Latest count')[0] + ' Latest count ' + new Date(words.latest_event_at).toLocaleString() + '.';
+
+    if (chart) {
+      chart.innerHTML = '';
+      var daily = words.daily || [];
+      if (!daily.length) chart.innerHTML = '<div class="os-empty">No words counted yet.</div>';
+      var max = Math.max.apply(null, daily.map(function (item) { return Number(item.total || 0); }).concat([1]));
+      daily.forEach(function (item) {
+        var day = document.createElement('div');
+        day.className = 'os-day';
+        day.title = item.day + ': ' + fmt(item.total) + ' words (' + fmt(item.typed) + ' typed, ' + fmt(item.voice) + ' spoken, ' + fmt(item.pasted) + ' pasted)';
+        var bars = document.createElement('div');
+        bars.className = 'os-day-bars';
+        var stack = document.createElement('div');
+        stack.className = 'os-word-stack';
+        [['typed', ''], ['voice', ' is-voice'], ['pasted', ' is-pasted']].forEach(function (part) {
+          var value = Number(item[part[0]] || 0);
+          if (!value) return;
+          var segment = document.createElement('div');
+          segment.className = 'os-word-part' + part[1];
+          segment.style.height = Math.max(1, (value / max) * 100) + '%';
+          stack.appendChild(segment);
+        });
+        bars.appendChild(stack);
+        var label = document.createElement('div');
+        label.className = 'os-day-label';
+        label.textContent = safeText(item.day).slice(5);
+        day.appendChild(bars);
+        day.appendChild(label);
+        chart.appendChild(day);
+      });
+    }
+
+    if (body) {
+      body.innerHTML = '';
+      var tools = words.tools || [];
+      if (!tools.length) body.innerHTML = '<tr><td colspan="5" class="os-empty">No words counted yet.</td></tr>';
+      tools.forEach(function (item) {
+        var row = document.createElement('tr');
+        [toolLabels[item.tool] || item.tool, fmt(item.typed), fmt(item.voice), fmt(item.pasted), fmt(item.total)].forEach(function (value, index) {
+          var cell = document.createElement('td');
+          cell.className = index === 0 ? 'os-tool-name' : 'num';
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        body.appendChild(row);
+      });
+    }
+  }
+
   function render(data) {
     if (!data.ready) {
       showBanner(data.message || 'Product telemetry is not ready yet.', false);
@@ -584,6 +663,7 @@
     hideBanner();
     renderKpis(data);
     renderOutcomes(data);
+    renderWords(data);
     renderVoiceCrossWorkspace(data);
     renderActivation(data);
     renderCardStudioFunnel(data);

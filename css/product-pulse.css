@@ -61,6 +61,7 @@ h1 { margin: 0; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.045em; line
 .os-grid > .span-4 { grid-column: span 4; min-width: 0; }
 .os-grid > .span-5 { grid-column: span 5; min-width: 0; }
 .os-grid > .span-6 { grid-column: span 6; min-width: 0; }
+.os-grid > .span-7 { grid-column: span 7; min-width: 0; }
 .os-grid > .span-8 { grid-column: span 8; min-width: 0; }
 .os-panel { padding: 20px; min-width: 0; }
 .os-panel.span-8 { grid-column: span 8; }
@@ -98,6 +99,14 @@ td.num, th.num { text-align: right; }
 .os-legend { display: flex; gap: 16px; color: var(--os-muted); font-size: 12px; margin-top: 12px; }
 .os-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; background: var(--os-green); }
 .os-legend span:last-child::before { opacity: .42; }
+.os-word-stack { width: 58%; min-width: 6px; height: 100%; display: flex; flex-direction: column-reverse; }
+.os-word-part { width: 100%; background: var(--os-green); }
+.os-word-part.is-voice { background: #2f6fb3; }
+.os-word-part.is-pasted { background: #c9a227; }
+.os-word-stack .os-word-part:last-child { border-radius: 4px 4px 0 0; }
+.os-word-legend span:last-child::before { opacity: 1; }
+.os-word-legend span:nth-child(2)::before { background: #2f6fb3; }
+.os-word-legend span:nth-child(3)::before { background: #c9a227; }
 
 .os-footer { margin-top: 20px; color: var(--os-muted); font-size: 12px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 
@@ -112,7 +121,7 @@ td.num, th.num { text-align: right; }
   .os-controls { width: 100%; justify-content: space-between; }
   .os-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .os-export-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .os-grid > .span-3, .os-grid > .span-4, .os-grid > .span-5, .os-grid > .span-6, .os-grid > .span-8, .os-panel.span-8, .os-panel.span-7, .os-panel.span-6, .os-panel.span-5, .os-panel.span-4, .os-panel.span-12 { grid-column: 1 / -1; }
+  .os-grid > .span-3, .os-grid > .span-4, .os-grid > .span-5, .os-grid > .span-6, .os-grid > .span-7, .os-grid > .span-8, .os-panel.span-8, .os-panel.span-7, .os-panel.span-6, .os-panel.span-5, .os-panel.span-4, .os-panel.span-12 { grid-column: 1 / -1; }
   .os-bar-row { grid-template-columns: 96px 1fr 42px; gap: 8px; }
   .os-daily { overflow-x: auto; }
   .os-day { min-width: 28px; }
