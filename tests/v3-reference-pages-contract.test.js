@@ -32,6 +32,9 @@ assert.doesNotMatch(features, /Local drafts and recent history/, 'Reference copy
 assert.match(editorFeatures, /editor-current-desktop\.png/, 'Formatting guide must show the current desktop editor');
 assert.match(editorFeatures, /editor-current-mobile\.png/, 'Formatting guide must retain a mobile editor example');
 assert.match(editorFeatures, /Noto Nastaliq Urdu/, 'Formatting guide must retain Urdu font guidance');
+for (const image of new Set([...editorFeatures.matchAll(/(?:src|srcset)="([^"]+\.png)"/g)].map(match => match[1]))) {
+  assert.ok(fs.existsSync(path.join(__dirname, '..', image.replace(/^\//, ''))), `Formatting guide image ${image} must exist`);
+}
 
 assert.match(css, /\.v3-reference-page \.reference-hero/, 'Shared reference hero styling is missing');
 assert.match(css, /data-wu-ad-placement="guide_after_answer"/, 'Reference CSS must preserve spacing around the canonical Learn ad');
