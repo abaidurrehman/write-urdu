@@ -47,7 +47,9 @@ async function registeredFieldIds(page, selector) {
 for (const { name, path, field } of [
   { name: 'Text to Speech', path: '/tools/urdu-text-to-speech', field: '#ttsText' },
   { name: 'Writing Templates', path: '/urdu-writing-templates', field: '[data-writing-template-editor]' },
-  { name: 'Urdu Writing Templates', path: '/urdu/urdu-writing-templates', field: '[data-writing-template-editor]' }
+  { name: 'Urdu Writing Templates', path: '/urdu/urdu-writing-templates', field: '[data-writing-template-editor]' },
+  { name: 'Voice Typing', path: '/tools/urdu-voice-typing', field: '#voiceTranscript' },
+  { name: 'Urdu Voice Typing', path: '/urdu/tools/urdu-voice-typing', field: '#voiceTranscript' }
 ]) {
   test(`${name} converts English letters in its Urdu box and can switch to direct typing`, async ({ page }) => {
     await openPage(page, path);
@@ -74,6 +76,27 @@ for (const { name, path, field } of [
   });
 }
 
+// The OCR page promises the image and its text stay on this device, so its
+// switch starts on direct typing; turning conversion on is one tap.
+test('Urdu OCR result box starts on direct typing and converts once switched on', async ({ page }) => {
+  await openPage(page, '/urdu-ocr');
+  const control = page.locator('[data-input-mode-control]');
+  await expect(control).toHaveAttribute('data-input-mode', 'direct');
+  const fields = await registeredFieldIds(page, '#ocrResult');
+  expect(fields).toEqual([{ id: 'ocrResult', registered: true }]);
+  const box = page.locator('#ocrResult');
+  await box.click();
+  await page.keyboard.type('naam ');
+  await expect(box).toHaveValue('naam ');
+
+  await control.locator('[data-input-mode-option="roman"]').click();
+  await expect(box).toHaveAttribute('data-input-mode', 'roman');
+  await box.click();
+  await box.press('Control+End');
+  await page.keyboard.type('mera ');
+  await expect(box).toHaveValue('naam میرا ');
+});
+
 test('Text to Speech counts the converted Urdu word, not the English letters', async ({ page }) => {
   await openPage(page, '/tools/urdu-text-to-speech');
   await registeredFieldIds(page, '#ttsText');
@@ -81,6 +104,38 @@ test('Text to Speech counts the converted Urdu word, not the English letters', a
   await page.keyboard.type('mera ');
   await expect(page.locator('#ttsText')).toHaveValue('میرا ');
   await expect(page.locator('[data-tts-count]')).toHaveText('5');
+});
+
+// Speak → correct with English letters → speak again, on one transcript.
+test('Voice Typing keeps an English-letter correction between two dictations', async ({ page }) => {
+  await page.addInitScript(() => {
+    class FakeRecognition {
+      start() { window.__recognition = this; queueMicrotask(() => { if (this.onstart) this.onstart(); }); }
+      stop() { queueMicrotask(() => { if (this.onend) this.onend(); }); }
+      abort() { queueMicrotask(() => { if (this.onend) this.onend(); }); }
+      emit(text) { if (this.onresult) this.onresult({ resultIndex: 0, results: [{ 0: { transcript: text }, isFinal: true, length: 1 }] }); }
+    }
+    window.SpeechRecognition = FakeRecognition;
+    window.webkitSpeechRecognition = FakeRecognition;
+  });
+  await openPage(page, '/tools/urdu-voice-typing');
+  await registeredFieldIds(page, '#voiceTranscript');
+  const box = page.locator('#voiceTranscript');
+
+  await page.locator('[data-voice-start]').click();
+  await page.evaluate(() => window.__recognition.emit('آج موسم اچھا ہے'));
+  await page.locator('[data-voice-stop]').click();
+  await expect(box).toHaveValue(/آج موسم اچھا ہے/);
+
+  await box.click();
+  await box.press('Control+End');
+  await page.keyboard.type(' mera ');
+  await expect(box).toHaveValue(/آج موسم اچھا ہے میرا $/);
+
+  await page.locator('[data-voice-start]').click();
+  await page.evaluate(() => window.__recognition.emit('دل خوش ہے'));
+  await page.locator('[data-voice-stop]').click();
+  await expect(box).toHaveValue(/آج موسم اچھا ہے میرا\s*دل خوش ہے/);
 });
 
 test('bill note and closing message convert with the other bill fields', async ({ page }) => {
