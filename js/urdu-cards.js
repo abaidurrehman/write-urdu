@@ -421,6 +421,8 @@
                 })
                 .then(function () {
                     function attach() {
+                        var shared = root.WriteUrduCardGalleryTransliteration;
+                        if (shared && typeof shared.attach === 'function') { shared.attach(); return; }
                         var control = root.writeUrduTransliterationControl;
                         if (control && document.contains(textarea) && typeof control.makeTransliteratable === 'function') {
                             try { control.makeTransliteratable([textarea.id]); } catch (error) { /* optional */ }
