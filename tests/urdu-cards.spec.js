@@ -131,6 +131,50 @@ test('WhatsApp Status sharing is lazy, branded and uses a 9:16 PNG file', async 
   expect(result.canvasCount).toBe(0);
 });
 
+// Google's loader behaves like this once the page has finished loading:
+// setOnLoadCallback waits for a load event that already happened, and only a
+// `callback` passed to google.load still runs.
+async function installLateGoogleLoader(page) {
+  await page.evaluate(() => {
+    window.__transliterationTargets = [];
+    window.__transliterationControls = 0;
+    window.google = {
+      load: (name, version, options) => { if (options && typeof options.callback === 'function') setTimeout(options.callback, 0); },
+      setOnLoadCallback: () => {},
+      elements: {
+        transliteration: {
+          LanguageCode: { ENGLISH: 'en', URDU: 'ur' },
+          TransliterationControl: function () {
+            window.__transliterationControls += 1;
+            this.makeTransliteratable = ids => { ids.forEach(id => { if (!window.__transliterationTargets.includes(id)) window.__transliterationTargets.push(id); }); };
+            this.enableTransliteration = () => {};
+            this.disableTransliteration = () => {};
+          }
+        }
+      }
+    };
+  });
+}
+
+test('Make it mine dialog starts English-letter conversion when opened after page load', async ({ page }) => {
+  await openCards(page);
+  await page.waitForLoadState('load');
+  await installLateGoogleLoader(page);
+  await page.locator('[data-urdu-cards-edit="dua-1"]').click();
+  await expect(page.locator('#urdu-cards-personalizer-text')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__transliterationTargets)).toContain('urdu-cards-personalizer-text');
+  expect(await page.evaluate(() => window.__transliterationControls)).toBe(1);
+});
+
+test('own-words box starts English-letter conversion when opened after page load', async ({ page }) => {
+  await openCards(page);
+  await page.waitForLoadState('load');
+  await installLateGoogleLoader(page);
+  await page.locator('[data-urdu-cards-start-choice="own-words"]').click();
+  await expect(page.locator('#urduCardsOwnText')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__transliterationTargets)).toContain('urduCardsOwnText');
+});
+
 test('Make it mine dialog offers the shared English letters / direct Urdu toggle', async ({ page }) => {
   await openCards(page);
   await page.locator('[data-urdu-cards-edit="dua-1"]').click();

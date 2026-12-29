@@ -19,7 +19,7 @@ const galleryHtml = fs.readFileSync(path.join(__dirname, '..', 'urdu-card-galler
 const gallerySource = fs.readFileSync(path.join(__dirname, '..', 'js', 'card-gallery-transliteration.js'), 'utf8');
 assert.match(source, /window\.WriteUrduBatchTransliteration\.watchField = watchField;/, 'Fields without a passage panel must be able to register for live corrections');
 assert.match(galleryHtml, /<script src="\/js\/batch-transliteration\.js" defer><\/script>\s*<script src="\/js\/card-gallery-transliteration\.js" defer><\/script>/, 'The Card Gallery loads the correction module before its transliteration setup');
-assert.match(gallerySource, /batch\.watchField\(root\.document\.getElementById\(id\), isRomanMode\)/, 'Card Gallery text boxes register for greeting and name corrections');
+assert.match(gallerySource, /batch\.watchField\(field, function \(\) \{ return field\.dataset\.inputMode !== 'direct'; \}\)/, 'Card Gallery text boxes register for greeting and name corrections');
 
 // Real provider outputs recorded on 2026-11-15 for fixed sample phrases.
 const PROVIDER = {
