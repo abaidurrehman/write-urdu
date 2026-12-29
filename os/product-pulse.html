@@ -65,6 +65,21 @@
         <div class="os-bars" id="outcomeBars"></div>
       </article>
 
+      <article class="os-card os-panel span-12" id="wordCountPanel">
+        <div class="os-panel-head"><h2>Urdu words written</h2><span class="os-panel-note" id="wordCountNote" title="Urdu words people add in any tool, counted in the browser and sent as three numbers when the page closes: typed (keyboard or English letters to Urdu), spoken (Voice) and pasted. Samples, templates, restored drafts and tool results are not counted. The writing itself is never sent.">All tools · counted in the browser · never the writing</span></div>
+        <section class="os-kpis" aria-label="Word count metrics">
+          <article class="os-card os-kpi"><div class="os-kpi-label">Words written</div><div class="os-kpi-value" data-word-kpi="total">—</div><div class="os-kpi-meta" data-word-compare="total">Loading…</div></article>
+          <article class="os-card os-kpi"><div class="os-kpi-label">Per day</div><div class="os-kpi-value" data-word-kpi="per_day">—</div><div class="os-kpi-meta">Average over the period</div></article>
+          <article class="os-card os-kpi"><div class="os-kpi-label">Typed</div><div class="os-kpi-value" data-word-kpi="typed">—</div><div class="os-kpi-meta">Keyboard and English letters → Urdu</div></article>
+          <article class="os-card os-kpi"><div class="os-kpi-label">Spoken</div><div class="os-kpi-value" data-word-kpi="voice">—</div><div class="os-kpi-meta">Speak Urdu</div></article>
+          <article class="os-card os-kpi"><div class="os-kpi-label">Pasted</div><div class="os-kpi-value" data-word-kpi="pasted">—</div><div class="os-kpi-meta">Brought in from elsewhere</div></article>
+        </section>
+        <div class="os-grid">
+          <div class="span-7"><div class="os-panel-head"><h2>Words per day</h2><span class="os-panel-note">UTC days</span></div><div class="os-daily" id="wordDailyChart" aria-label="Urdu words written per day"></div><div class="os-legend os-word-legend"><span>Typed</span><span>Spoken</span><span>Pasted</span></div></div>
+          <div class="span-5"><div class="os-table-wrap"><table><thead><tr><th>Tool</th><th class="num">Typed</th><th class="num">Spoken</th><th class="num">Pasted</th><th class="num">Total</th></tr></thead><tbody id="wordToolRows"></tbody></table></div></div>
+        </div>
+      </article>
+
       <article class="os-card os-panel span-12" id="voiceAccountPanel">
         <div class="os-panel-head"><h2>Voice &amp; Accounts</h2><span class="os-panel-note" id="voiceAccountNote">Anonymous voice sessions + aggregate account creation</span></div>
         <section class="os-kpis" aria-label="Voice and account metrics">

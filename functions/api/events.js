@@ -78,7 +78,8 @@ const EVENT_NAMES = new Set([
     'card_gallery_category_used',
     'card_gallery_design_selected',
     'card_gallery_handoff_started',
-    'card_gallery_destination_ready'
+    'card_gallery_destination_ready',
+    'words_added'
 ]);
 
 const TOOLS = new Set([
@@ -86,7 +87,8 @@ const TOOLS = new Set([
     'name_art', 'whatsapp_status', 'instagram_post', 'invoice_generator', 'qr_generator',
     'public_share', 'voice_typing', 'content', 'community_writing', 'card_gallery', 'urdu_cards',
     'wedding_invitation', 'typing_practice', 'inpage_converter', 'image_to_text', 'text_cleaner',
-    'bill_generator', 'roman_converter'
+    'bill_generator', 'roman_converter',
+    'text_to_speech', 'writing_templates', 'audio_translator', 'voice_translator', 'document_translator'
 ]);
 
 const FORMATS = new Set([
@@ -159,6 +161,12 @@ const CARD_GALLERY_BACKGROUNDS = new Set([
 ]);
 const CARD_GALLERY_CATEGORIES = new Set(['all', 'classic', 'pakistan', 'truck-art', 'poetry', 'nature', 'modern', 'wedding', 'luxury', 'love']);
 const CARD_GALLERY_TEXT_BUCKETS = new Set(['empty', 'short', 'medium', 'long']);
+
+// Daily word counts (words_added): how many Urdu words were typed, spoken or
+// pasted in one page visit. Numbers only; the text never leaves the browser.
+// Kept in their own table so the established hourly rollups are untouched.
+const WORD_COUNT_COLUMNS = ['words_typed', 'words_voice', 'words_pasted', 'reports'];
+const WORD_COUNT_LIMIT = 5000;
 
 const METRIC_COLUMNS = [
     'visits', 'engaged_visits', 'copies', 'exports', 'export_started', 'export_error',
@@ -300,6 +308,18 @@ const SCHEMA_STATEMENTS = [
         latest_event_at TEXT,
         PRIMARY KEY (bucket_hour, event_name, background_id, category, text_length_bucket, device_class, success_state)
     )`,
+    `CREATE TABLE IF NOT EXISTS word_hourly_counts (
+        bucket_hour TEXT NOT NULL,
+        tool TEXT NOT NULL,
+        locale TEXT NOT NULL,
+        device_class TEXT NOT NULL,
+        words_typed INTEGER NOT NULL DEFAULT 0,
+        words_voice INTEGER NOT NULL DEFAULT 0,
+        words_pasted INTEGER NOT NULL DEFAULT 0,
+        reports INTEGER NOT NULL DEFAULT 0,
+        latest_event_at TEXT,
+        PRIMARY KEY (bucket_hour, tool, locale, device_class)
+    )`,
     `CREATE TABLE IF NOT EXISTS product_telemetry_meta (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL,
@@ -332,6 +352,12 @@ function cleanRoute(value) {
     const route = String(value || '').trim().split('?')[0].split('#')[0];
     if (!/^\/[a-z0-9\/:_-]*$/i.test(route) || route.length > 120) return null;
     return route.replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
+}
+
+function wordCount(value) {
+    const count = Number(value);
+    if (!Number.isFinite(count) || count < 0) return 0;
+    return Math.min(WORD_COUNT_LIMIT, Math.floor(count));
 }
 
 function enumValue(value, allowed) {
@@ -376,6 +402,10 @@ function cleanEvent(input) {
     if (isCardGallery && !galleryTextBucket) return null;
     if ((eventName === 'card_gallery_category_used') && !galleryCategory) return null;
     if (/card_gallery_(design_selected|handoff_started)/.test(eventName) && (!backgroundId || !galleryCategory)) return null;
+    const wordsTyped = wordCount(input.words_typed);
+    const wordsVoice = wordCount(input.words_voice);
+    const wordsPasted = wordCount(input.words_pasted);
+    if (eventName === 'words_added' && !(wordsTyped + wordsVoice + wordsPasted)) return null;
 
     return {
         eventId,
@@ -410,7 +440,10 @@ function cleanEvent(input) {
         growthReleaseMarker,
         backgroundId,
         galleryCategory,
-        galleryTextBucket
+        galleryTextBucket,
+        wordsTyped,
+        wordsVoice,
+        wordsPasted
     };
 }
 
@@ -715,6 +748,7 @@ function aggregateEvents(events, now) {
     const continuationPaths = new Map();
     const growthRequests = new Map();
     const cardGalleryFunnel = new Map();
+    const wordCounts = new Map();
     const getDelta = (tool) => {
         if (!byTool.has(tool)) byTool.set(tool, emptyDelta(tool, now));
         return byTool.get(tool);
@@ -743,6 +777,17 @@ function aggregateEvents(events, now) {
     };
 
     events.forEach((event) => {
+        if (event.eventName === 'words_added') {
+            const deviceClass = event.deviceClass || 'unknown';
+            const key = [event.tool, event.locale, deviceClass].join('|');
+            const item = wordCounts.get(key) || { tool: event.tool, locale: event.locale, deviceClass, words_typed: 0, words_voice: 0, words_pasted: 0, reports: 0, latest_event_at: now };
+            item.words_typed += event.wordsTyped;
+            item.words_voice += event.wordsVoice;
+            item.words_pasted += event.wordsPasted;
+            item.reports += 1;
+            wordCounts.set(key, item);
+            return;
+        }
         applyEvent(getDelta(event.tool), event);
         applyEvent(getDelta('all'), event);
         applyEvent(getLocaleDelta(event.locale, event.tool), event);
@@ -810,7 +855,8 @@ function aggregateEvents(events, now) {
         handoffs: Array.from(handoffs.values()),
         continuationPaths: Array.from(continuationPaths.values()),
         growthRequests: Array.from(growthRequests.values()),
-        cardGalleryFunnel: Array.from(cardGalleryFunnel.values())
+        cardGalleryFunnel: Array.from(cardGalleryFunnel.values()),
+        wordCounts: Array.from(wordCounts.values())
     };
 }
 
@@ -900,6 +946,15 @@ function cardGalleryFunnelUpsert(db, bucket, item) {
         .bind(bucket, item.eventName, item.backgroundId, item.category, item.textLengthBucket, item.deviceClass, item.successState, item.events, item.latest_event_at);
 }
 
+function wordCountUpsert(db, bucket, item) {
+    const assignments = WORD_COUNT_COLUMNS.map((column) => `${column} = ${column} + excluded.${column}`)
+        .concat(['latest_event_at = MAX(COALESCE(latest_event_at, excluded.latest_event_at), excluded.latest_event_at)']);
+    return db.prepare(`INSERT INTO word_hourly_counts (bucket_hour, tool, locale, device_class, words_typed, words_voice, words_pasted, reports, latest_event_at)
+        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+        ON CONFLICT(bucket_hour, tool, locale, device_class) DO UPDATE SET ${assignments.join(', ')}`)
+        .bind(bucket, item.tool, item.locale, item.deviceClass, item.words_typed, item.words_voice, item.words_pasted, item.reports, item.latest_event_at);
+}
+
 export async function onRequestPost(context) {
     const { request, env } = context;
     if (!originAllowed(request)) return json(403, { error: 'origin_not_allowed' });
@@ -940,7 +995,8 @@ export async function onRequestPost(context) {
             .concat(aggregated.handoffs.map((item) => handoffUpsert(db, bucket, item)))
             .concat(aggregated.continuationPaths.map((item) => continuationPathUpsert(db, bucket, item)))
             .concat(aggregated.growthRequests.map((item) => growthRequestUpsert(db, bucket, item)))
-            .concat(aggregated.cardGalleryFunnel.map((item) => cardGalleryFunnelUpsert(db, bucket, item)));
+            .concat(aggregated.cardGalleryFunnel.map((item) => cardGalleryFunnelUpsert(db, bucket, item)))
+            .concat(aggregated.wordCounts.map((item) => wordCountUpsert(db, bucket, item)));
         await db.batch(statements);
         return json(202, { accepted: events.length, dropped, rollup_rows: statements.length });
     } catch (error) {

@@ -335,6 +335,14 @@
     document.addEventListener('write-urdu:outcome-navigation-ready', installWritingTemplatesFooterLink);
     document.addEventListener('write-urdu:outcome-navigation-ready', installPhraseLibraryFooterLink);
 
+    // Daily word totals for Product OS: counts only, never the writing.
+    if (!root.WriteUrduWordCount && !document.querySelector('script[src="/js/word-count.js"]')) {
+        var wordCountScript = document.createElement('script');
+        wordCountScript.src = '/js/word-count.js';
+        wordCountScript.async = true;
+        document.head.appendChild(wordCountScript);
+    }
+
     loadScript('/js/site-header-core.js', 'WriteUrduLocale', function () {
         installAccountControl();
         installHomeAccountDocuments();

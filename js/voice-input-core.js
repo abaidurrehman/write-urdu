@@ -104,6 +104,14 @@
             call('onState', state);
         }
 
+        // A content-free signal that dictated text is about to be inserted, so
+        // the daily word counter (js/word-count.js) can count it as spoken.
+        function announceSpokenText() {
+            try {
+                if (documentRef && host && typeof host.CustomEvent === 'function') documentRef.dispatchEvent(new host.CustomEvent('write-urdu:voice-text'));
+            } catch (error) { /* counting is optional */ }
+        }
+
         function handleResult(event) {
             if (destroyed || !event || !event.results) return;
             var interim = '';
@@ -116,6 +124,7 @@
                     if (processedFinalResults.indexOf(result) >= 0) continue;
                     processedFinalResults.push(result);
                     consecutiveNetworkErrors = 0;
+                    announceSpokenText();
                     call('onFinal', phrase);
                 } else {
                     interim += (interim ? ' ' : '') + phrase.trim();
