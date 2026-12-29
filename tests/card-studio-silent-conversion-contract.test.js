@@ -8,7 +8,7 @@ const path = require('node:path');
 const studio = fs.readFileSync(path.join(__dirname, '..', 'js', 'card-studio.js'), 'utf8');
 
 assert.match(studio, /function syncSilentConversions\(ids\)/, 'Card Studio must re-read fields after Google swaps a word silently');
-assert.match(studio, /control\.makeTransliteratable\(\['cardText', 'cardCanvasEditor'\]\);\s*syncSilentConversions\(\['cardText', 'cardCanvasEditor'\]\);/, 'Both the side text box and the canvas editor follow silent conversions');
+assert.match(studio, /control\.makeTransliteratable\(\['cardText', 'cardCanvasEditor', 'cardAttribution'\]\);\s*syncSilentConversions\(\['cardText', 'cardCanvasEditor', 'cardAttribution'\]\);/, 'The side text box, the canvas editor and the credit field follow silent conversions');
 assert.match(studio, /field\.dispatchEvent\(new Event\('input', \{ bubbles: true \}\)\)/, 'A silent swap is announced as a normal input event');
 assert.match(studio, /dataset\.cardSilentSyncBound/, 'Retrying Google typing must not bind the fields twice');
 
