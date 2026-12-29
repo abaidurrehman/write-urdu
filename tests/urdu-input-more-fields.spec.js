@@ -91,6 +91,22 @@ test('bill note and closing message convert with the other bill fields', async (
   await expect(page.locator('[data-preference="closingMessage"]')).toHaveAttribute('data-input-mode', 'roman');
 });
 
+test('bill preview shows the converted Urdu word without another key press', async ({ page }) => {
+  await openPage(page, '/urdu-bill-generator');
+  await registeredFieldIds(page, '[data-field="business.name"]');
+  await page.locator('[data-field="business.name"]').fill('');
+  await page.locator('[data-field="business.name"]').click();
+  await page.keyboard.type('mera ');
+  await expect(page.locator('[data-field="business.name"]')).toHaveValue('میرا ');
+  await expect(page.locator('[data-bill-preview]')).toContainText('میرا');
+  await expect(page.locator('[data-bill-preview]')).not.toContainText('mera');
+
+  await page.locator('[data-preference="closingMessage"]').evaluate(field => { const details = field.closest('details'); if (details) details.open = true; });
+  await page.locator('[data-preference="closingMessage"]').click();
+  await page.keyboard.type('mera ');
+  await expect(page.locator('.bill-closing')).toHaveText('میرا');
+});
+
 for (const path of ['/urdu-card-studio', '/urdu-whatsapp-status-maker', '/urdu-instagram-post-maker']) {
   test(`${path} credit field follows the card text switch`, async ({ page }) => {
     await openPage(page, path);

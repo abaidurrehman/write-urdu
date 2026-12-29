@@ -14,6 +14,8 @@ assert.match(read('js/bill-generator-urdu-input.js'), /data-item-field="descript
 assert.match(read('js/bill-generator-urdu-input.js'), /data-field="notes"\],\[data-preference="closingMessage"\]/, 'The bill note and closing message must convert English letters too');
 assert.match(bill, /data-input-mode-targets='[^']*\[data-field="notes"\],\[data-preference="closingMessage"\]'/, 'The bill switch must cover the note and closing message');
 
+assert.match(read('js/bill-generator-urdu-input.js'), /field\.dispatchEvent\(new Event\('input', \{ bubbles: true \}\)\)/, 'The bill preview must follow Google\'s silent word swaps');
+
 // Card credit follows the card text switch on Card Studio, WhatsApp Status and Instagram.
 assert.match(read('js/card-studio.js'), /makeTransliteratable\(\['cardText', 'cardCanvasEditor', 'cardAttribution'\]\)/, 'Card Studio must convert the credit field');
 ['urdu-card-studio.html', 'urdu/urdu-card-studio.html', 'js/social-direct-instagram.js', 'js/social-direct-workspace.js'].forEach(file => {

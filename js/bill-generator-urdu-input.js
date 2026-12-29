@@ -13,6 +13,24 @@
         return Array.prototype.slice.call(document.querySelectorAll(FIELD_SELECTOR));
     }
 
+    // Google's control swaps the typed word a moment after the key is released
+    // and fires no event, so the preview (driven by `input`) kept the last word
+    // in English letters. Re-read the field shortly after each key and announce
+    // a change as a normal `input`, as Card Studio does.
+    function syncSilentConversions(field) {
+        var lastSeen = field.value;
+        var timers = [];
+        field.addEventListener('input', function () { lastSeen = field.value; });
+        field.addEventListener('keyup', function () {
+            timers.forEach(function (timer) { root.clearTimeout(timer); });
+            timers = [350, 900].map(function (delay) {
+                return root.setTimeout(function () {
+                    if (field.value !== lastSeen) field.dispatchEvent(new Event('input', { bubbles: true }));
+                }, delay);
+            });
+        });
+    }
+
     function register() {
         if (!control) return;
         var ids = [];
@@ -20,6 +38,7 @@
             if (field.dataset.billUrduInput === 'true') return;
             if (!field.id) field.id = 'billUrduField' + (counter += 1);
             field.dataset.billUrduInput = 'true';
+            syncSilentConversions(field);
             ids.push(field.id);
         });
         if (ids.length) {
