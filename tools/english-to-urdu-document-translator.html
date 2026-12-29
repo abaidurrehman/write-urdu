@@ -17,10 +17,14 @@
     <link rel="icon" href="/image/logo10.png" type="image/png">
     <link rel="stylesheet" href="/css/site-header.css">
     <link rel="stylesheet" href="/css/document-translator.css">
+    <link rel="stylesheet" href="/css/input-mode.css">
     <script src="/site-header.js" defer></script>
     <script src="/js/site-runtime.js" defer></script>
     <script src="/js/text-handoff.js" defer></script>
     <script src="/js/document-translator.js" defer></script>
+    <script src="/google_jsapi.js"></script>
+    <script src="/js/input-mode.js" defer></script>
+    <script src="/js/urdu-field-input.js" defer></script>
     <script src="/js/product-telemetry.js" defer></script>
 </head>
 <body class="urdu-tool-page document-translator-page">
@@ -75,6 +79,7 @@
                         <label id="document-result-title" for="documentUrduResult">Urdu translation</label>
                         <span class="urdu-tool-helper" data-document-result-count>0 characters</span>
                     </div>
+                    <div class="input-mode-control" data-input-mode-control data-input-mode-storage="document-translator" data-input-mode-targets="#documentUrduResult" role="group" aria-label="Input mode"><span class="input-mode-title" data-input-mode-title>Input mode</span><button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">English letters → Urdu</button><button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">Type Urdu directly</button><span class="input-mode-note" data-input-mode-note></span></div>
                     <textarea id="documentUrduResult" class="urdu-tool-textarea" dir="rtl" lang="ur" spellcheck="false" data-document-result placeholder="Your editable Urdu translation appears here."></textarea>
                     <div class="urdu-tool-actions">
                         <button class="urdu-tool-button primary" type="button" data-document-copy disabled>Copy Urdu</button>

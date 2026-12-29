@@ -41,6 +41,30 @@
         });
     }
 
+    function isUrdu(field) {
+        return /^ur(-|$)/i.test(field.getAttribute('lang') || '');
+    }
+
+    // Google's control is page-wide. On pages where a box can switch between
+    // Urdu and English (data-input-mode-follow-lang), convert only while the
+    // focused box is Urdu and the switch is on English letters → Urdu.
+    function followLanguage(field) {
+        // Google's control marks every registered box right-to-left; an
+        // English box must stay left-to-right.
+        function keepEnglishLeftToRight() {
+            if (!isUrdu(field) && field.getAttribute('dir') !== 'ltr') field.setAttribute('dir', 'ltr');
+        }
+        keepEnglishLeftToRight();
+        if (root.MutationObserver) new root.MutationObserver(keepEnglishLeftToRight).observe(field, { attributes: true, attributeFilter: ['dir', 'lang'] });
+        field.addEventListener('focus', function () {
+            if (!control) return;
+            var on = field.dataset.inputMode !== 'direct' && isUrdu(field);
+            try {
+                if (on) control.enableTransliteration(); else control.disableTransliteration();
+            } catch (error) { /* direct typing keeps working */ }
+        });
+    }
+
     function register() {
         if (!control) return;
         var ids = [];
@@ -49,6 +73,7 @@
             if (!field.id) field.id = 'urduFieldInput' + (counter += 1);
             field.dataset.urduFieldInput = 'true';
             syncSilentConversions(field);
+            if (field.hasAttribute('data-input-mode-follow-lang')) followLanguage(field);
             ids.push(field.id);
         });
         if (ids.length) {

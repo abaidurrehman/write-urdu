@@ -128,6 +128,13 @@
             }
             return;
         }
+        // A box whose language the page switches (a translator's source can be
+        // Urdu or English) keeps its own lang, dir and keyboard settings; the
+        // field adapter only converts it while it is Urdu.
+        if (target.hasAttribute('data-input-mode-follow-lang')) {
+            target.dataset.inputMode = mode;
+            return;
+        }
         target.setAttribute('dir', mode === 'roman' ? 'rtl' : 'auto');
         // The editor remains Urdu-first in both modes; `dir="auto"` lets
         // English sentences naturally flow left-to-right when direct input is

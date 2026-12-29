@@ -22,6 +22,7 @@ window.google = {
         ids.forEach(function (id) {
           window.__registered.push(id);
           var field = document.getElementById(id);
+          field.setAttribute('dir', 'rtl'); // Google marks every registered box right-to-left
           field.addEventListener('keyup', function () {
             if (window.__transliterationEnabled && /mera $/.test(field.value)) field.value = field.value.replace(/mera $/, 'میرا ');
           });
@@ -49,7 +50,8 @@ for (const { name, path, field } of [
   { name: 'Writing Templates', path: '/urdu-writing-templates', field: '[data-writing-template-editor]' },
   { name: 'Urdu Writing Templates', path: '/urdu/urdu-writing-templates', field: '[data-writing-template-editor]' },
   { name: 'Voice Typing', path: '/tools/urdu-voice-typing', field: '#voiceTranscript' },
-  { name: 'Urdu Voice Typing', path: '/urdu/tools/urdu-voice-typing', field: '#voiceTranscript' }
+  { name: 'Urdu Voice Typing', path: '/urdu/tools/urdu-voice-typing', field: '#voiceTranscript' },
+  { name: 'Document Translator', path: '/tools/english-to-urdu-document-translator', field: '#documentUrduResult' }
 ]) {
   test(`${name} converts English letters in its Urdu box and can switch to direct typing`, async ({ page }) => {
     await openPage(page, path);
@@ -78,13 +80,16 @@ for (const { name, path, field } of [
 
 // The OCR page promises the image and its text stay on this device, so its
 // switch starts on direct typing; turning conversion on is one tap.
-test('Urdu OCR result box starts on direct typing and converts once switched on', async ({ page }) => {
-  await openPage(page, '/urdu-ocr');
+for (const { name, path, field } of [
+  { name: 'Urdu OCR', path: '/urdu-ocr', field: '#ocrResult' },
+  { name: 'Text Cleaner', path: '/urdu-text-cleaner', field: '#cleanerSource' }
+]) test(`${name} box starts on direct typing and converts once switched on`, async ({ page }) => {
+  await openPage(page, path);
   const control = page.locator('[data-input-mode-control]');
   await expect(control).toHaveAttribute('data-input-mode', 'direct');
-  const fields = await registeredFieldIds(page, '#ocrResult');
-  expect(fields).toEqual([{ id: 'ocrResult', registered: true }]);
-  const box = page.locator('#ocrResult');
+  const fields = await registeredFieldIds(page, field);
+  expect(fields).toEqual([{ id: field.slice(1), registered: true }]);
+  const box = page.locator(field);
   await box.click();
   await page.keyboard.type('naam ');
   await expect(box).toHaveValue('naam ');
@@ -96,6 +101,38 @@ test('Urdu OCR result box starts on direct typing and converts once switched on'
   await page.keyboard.type('mera ');
   await expect(box).toHaveValue('naam میرا ');
 });
+
+// Translators switch which box is Urdu. Only the box that is Urdu right now
+// converts; the English box keeps its language and is never converted.
+for (const { name, path, direction, urduFirst, englishFirst } of [
+  { name: 'Audio translator', path: '/tools/audio-to-text-translator', direction: { select: '#audioLanguage', flip: 'en' }, urduFirst: '#audioTranscript', englishFirst: '#audioTranslation' },
+  { name: 'Voice translator', path: '/tools/urdu-english-voice-translator', direction: { select: '#voiceTranslatorDirection', flip: 'en-ur' }, urduFirst: '#voiceTranslatorSource', englishFirst: '#voiceTranslatorResult' }
+]) {
+  test(`${name} converts only the box that is Urdu, in both directions`, async ({ page }) => {
+    await openPage(page, path);
+    await registeredFieldIds(page, urduFirst + ', ' + englishFirst);
+    const typeAtEnd = async (selector, text) => {
+      const box = page.locator(selector);
+      await box.click();
+      await box.press('Control+End');
+      await page.keyboard.type(text);
+      return box;
+    };
+
+    await expect(await typeAtEnd(urduFirst, 'mera ')).toHaveValue(/میرا $/);
+    await expect(await typeAtEnd(englishFirst, 'mera ')).toHaveValue(/mera $/);
+    await expect(page.locator(englishFirst)).toHaveAttribute('lang', 'en');
+    await expect(page.locator(englishFirst)).toHaveAttribute('dir', 'ltr');
+
+    await page.selectOption(direction.select, direction.flip);
+    await expect(page.locator(urduFirst)).toHaveAttribute('lang', 'en');
+    await expect(page.locator(englishFirst)).toHaveAttribute('lang', 'ur');
+    await page.locator(urduFirst).fill('');
+    await page.locator(englishFirst).fill('');
+    await expect(await typeAtEnd(urduFirst, 'mera ')).toHaveValue('mera ');
+    await expect(await typeAtEnd(englishFirst, 'mera ')).toHaveValue('میرا ');
+  });
+}
 
 test('Text to Speech counts the converted Urdu word, not the English letters', async ({ page }) => {
   await openPage(page, '/tools/urdu-text-to-speech');
