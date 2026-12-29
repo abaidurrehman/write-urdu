@@ -11,4 +11,20 @@ assert.match(bill, /data-input-mode-storage="bill"/, 'The bill generator must ex
 assert.match(bill, /js\/bill-generator-urdu-input\.js/, 'The bill generator must load the field adapter');
 assert.ok(!/TransliterationControl/.test(read('js/bill-generator.js')), 'bill-generator.js must not contain transliteration code');
 assert.match(read('js/bill-generator-urdu-input.js'), /data-item-field="description"/, 'The adapter must cover item descriptions');
+assert.match(read('js/bill-generator-urdu-input.js'), /data-field="notes"\],\[data-preference="closingMessage"\]/, 'The bill note and closing message must convert English letters too');
+assert.match(bill, /data-input-mode-targets='[^']*\[data-field="notes"\],\[data-preference="closingMessage"\]'/, 'The bill switch must cover the note and closing message');
+
+// Card credit follows the card text switch on Card Studio, WhatsApp Status and Instagram.
+assert.match(read('js/card-studio.js'), /makeTransliteratable\(\['cardText', 'cardCanvasEditor', 'cardAttribution'\]\)/, 'Card Studio must convert the credit field');
+['urdu-card-studio.html', 'urdu/urdu-card-studio.html', 'js/social-direct-instagram.js', 'js/social-direct-workspace.js'].forEach(file => {
+    assert.match(read(file), /data-input-mode-targets="#cardText,#cardCanvasEditor,#cardAttribution"/, file + ' switch must cover the credit field');
+});
+
+// Single-box tools mount the shared switch through js/urdu-field-input.js.
+[['tools/urdu-text-to-speech.html', '#ttsText'], ['urdu-writing-templates.html', '[data-writing-template-editor]'], ['urdu/urdu-writing-templates.html', '[data-writing-template-editor]']].forEach(([file, target]) => {
+    const html = read(file);
+    assert.ok(html.includes('data-input-mode-targets="' + target + '"'), file + ' must offer the shared input switch for ' + target);
+    assert.match(html, /<script src="\/google_jsapi\.js"><\/script>\s*<script src="\/js\/input-mode\.js" defer><\/script>\s*<script src="\/js\/urdu-field-input\.js" defer><\/script>/, file + ' must load the Google loader, the switch and the field adapter');
+});
+assert.ok(!/TransliterationControl/.test(read('js/urdu-text-to-speech.js')) && !/TransliterationControl/.test(read('js/writing-templates-runtime.js')), 'Tool scripts must not contain transliteration code');
 console.log('unified Urdu input fields contract passed');

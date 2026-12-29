@@ -26,6 +26,7 @@
     <link rel="icon" href="/image/logo10.png" type="image/png">
     <link rel="stylesheet" href="/css/site-header.css">
     <link rel="stylesheet" href="/css/writing-templates.css">
+    <link rel="stylesheet" href="/css/input-mode.css">
     <script src="/locale.config.js" defer></script>
     <script src="/js/locale-route.js" defer></script>
     <script src="/site-header.js" defer></script>
@@ -35,6 +36,9 @@
     <script src="/js/workspace-handoff.js" defer></script>
     <script src="/js/writing-template-catalog.js" defer></script>
     <script src="/js/writing-templates-runtime.js" defer></script>
+    <script src="/google_jsapi.js"></script>
+    <script src="/js/input-mode.js" defer></script>
+    <script src="/js/urdu-field-input.js" defer></script>
 </head>
 <body class="urdu-tool-page writing-templates-page">
     <nav class="navbar wu-static-site-nav" data-wu-static-shell="nav" aria-label="بنیادی نیویگیشن"><a class="wu-static-brand" href="/urdu/">رائٹ اردو</a><div class="wu-static-nav-groups"><div class="wu-static-nav-group" data-wu-static-nav-group="write"><strong>لکھیں</strong><a href="/urdu/">اردو لکھنا شروع کریں</a><a href="/roman-urdu-transliteration">رومن اردو کو اردو رسم الخط میں بدلیں</a><a href="/urdu/urdu-keyboard">اردو براہِ راست ٹائپ کریں</a><a href="/urdu/urdu-editor">اسائنمنٹ یا دستاویز فارمیٹ کریں</a><a href="/urdu/tools/urdu-voice-typing">بول کر اردو متن بنائیں</a><a href="/urdu-ocr">تصویر سے اردو متن نکالیں</a><a href="/urdu-text-cleaner">خراب یا بکھرا ہوا اردو متن درست کریں</a><a href="/tools/inpage-unicode-converter">پرانا InPage متن تبدیل کریں</a></div><div class="wu-static-nav-group" data-wu-static-nav-group="create"><strong>بنائیں</strong><a href="/urdu/urdu-cards">تیار شدہ اردو کارڈز دیکھیں</a><a href="/urdu/urdu-card-gallery">اپنے اردو متن کا مختلف ڈیزائنز میں موازنہ کریں</a><a href="/urdu/urdu-card-studio">شاعری، اقتباس یا اعلان کی تصویر بنائیں</a><a href="/urdu-whatsapp-status-maker">واٹس ایپ اسٹیٹس بنائیں</a><a href="/urdu-instagram-post-maker">انسٹاگرام پوسٹ بنائیں</a><a href="/urdu-name-art-maker">اردو نام آرٹ یا پروفائل تصویر بنائیں</a><a href="/stylish-urdu-text-generator">خوب صورت کاپی ہونے والا اردو متن بنائیں</a><a href="/urdu-templates">تیار ڈیزائن سے شروع کریں</a><a href="/qr-code-generator">متن یا لنک کو QR کوڈ بنائیں</a></div><div class="wu-static-nav-group" data-wu-static-nav-group="work"><strong>ٹولز</strong><a href="/urdu-invoice-generator">اردو یا انگریزی انوائس بنائیں</a><a href="/urdu-bill-generator">دکان کا بل یا رسید بنائیں</a><a href="/urdu/urdu-editor">رسمی اردو دستاویز تیار کریں</a><a href="/urdu-wedding-invitation-maker">شادی کا دعوت نامہ بنائیں</a></div><div class="wu-static-nav-group" data-wu-static-nav-group="learn"><strong>سیکھیں</strong><a href="/urdu-typing-practice">اردو ٹائپنگ کی مشق کریں اور رفتار ناپیں</a><a href="/urdu/urdu-alphabet">اردو حروف تہجی سیکھیں</a><a href="/urdu-fonts-nastaliq-vs-naskh">اردو فونٹ منتخب کریں</a><a href="/english-urdu-typing-tutorial">انگریزی سے اردو ٹائپنگ سیکھیں</a><a href="/urdu/how-to-write-urdu-on-photo">تصویر پر اردو لکھنا سیکھیں</a><a href="/how-to-share-urdu-writing-online">اردو تحریر آن لائن شیئر کرنا سیکھیں</a><a href="/write-urdu-documentation">رائٹ اردو دستاویزات دیکھیں</a><a href="/urdu/urdu-faq">عام سوالات کے جواب حاصل کریں</a></div></div></nav>
@@ -86,6 +90,7 @@
                     <p data-writing-template-editor-meta>خالی جگہوں میں اپنی درست معلومات لکھیں۔</p>
                 </div>
             </div>
+            <div class="input-mode-control" data-input-mode-control data-input-mode-storage="writing-templates" data-input-mode-targets="[data-writing-template-editor]" role="group" aria-label="تحریر کا طریقہ"><span class="input-mode-title" data-input-mode-title>تحریر کا طریقہ</span><button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">انگریزی حروف → اردو</button><button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">اردو یا انگریزی براہِ راست لکھیں</button><span class="input-mode-note" data-input-mode-note></span></div>
             <textarea class="writing-template-editor" dir="rtl" lang="ur" spellcheck="true" data-writing-template-editor aria-label="قابلِ ترمیم اردو تحریری سانچہ"></textarea>
             <div class="urdu-tool-actions writing-template-editor-actions">
                 <button class="urdu-tool-button primary" type="button" data-writing-template-writer>WriteUrdu میں استعمال کریں</button>

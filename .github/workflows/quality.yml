@@ -86,6 +86,7 @@ jobs:
           tests/card-gallery.spec.js
           tests/card-studio-silent-conversion.spec.js
           tests/urdu-cards.spec.js
+          tests/urdu-input-more-fields.spec.js
           tests/urdu-cards-own-words.spec.js
           tests/urdu-cards-social-formats.spec.js
           tests/home-featured-card.spec.js

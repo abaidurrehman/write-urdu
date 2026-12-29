@@ -10,11 +10,15 @@
   <link rel="icon" href="/image/logo10.png" type="image/png">
   <link rel="stylesheet" href="/css/site-header.css">
   <link rel="stylesheet" href="/css/urdu-text-to-speech.css">
+  <link rel="stylesheet" href="/css/input-mode.css">
   <script src="/locale.config.js" defer></script>
   <script src="/js/locale-route.js" defer></script>
   <script src="/site-header.js" defer></script>
   <script src="/js/site-runtime.js" defer></script>
   <script src="/js/urdu-text-to-speech.js" defer></script>
+  <script src="/google_jsapi.js"></script>
+  <script src="/js/input-mode.js" defer></script>
+  <script src="/js/urdu-field-input.js" defer></script>
 </head>
 <body class="urdu-tool-page urdu-text-to-speech-page">
   <nav class="navbar wu-static-site-nav" data-wu-static-shell="nav" aria-label="Primary navigation">
@@ -63,6 +67,7 @@
             <label id="tts-text-label" for="ttsText">Your Urdu text</label>
             <span class="urdu-tool-helper"><span data-tts-count>0</span> / 5000</span>
           </div>
+          <div class="input-mode-control" data-input-mode-control data-input-mode-storage="text-to-speech" data-input-mode-targets="#ttsText" role="group" aria-label="Input mode"><span class="input-mode-title" data-input-mode-title>Input mode</span><button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">English letters → Urdu</button><button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">Type Urdu directly</button><span class="input-mode-note" data-input-mode-note></span></div>
           <textarea id="ttsText" class="urdu-tool-textarea tts-textarea" dir="rtl" lang="ur" maxlength="5000" spellcheck="true" placeholder="یہاں اردو لکھیں یا پیسٹ کریں۔۔۔"></textarea>
           <div class="urdu-tool-actions tts-secondary-actions">
             <button class="urdu-tool-button" type="button" data-tts-sample>Try sample</button>

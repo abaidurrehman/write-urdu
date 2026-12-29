@@ -18,6 +18,7 @@ module.exports = defineConfig({
     'card-gallery.spec.js',
     'card-studio-silent-conversion.spec.js',
     'urdu-cards.spec.js',
+    'urdu-input-more-fields.spec.js',
     'urdu-cards-own-words.spec.js',
     'urdu-cards-social-formats.spec.js',
     'home-featured-card.spec.js',
