@@ -166,3 +166,48 @@ test('on-screen Urdu Keyboard keys count as typed words', async ({ page }) => {
   expect(events).toHaveLength(1);
   expect(events[0]).toMatchObject({ tool: 'urdu_keyboard', words_typed: 2 });
 });
+
+test('letting go of Ctrl or pressing Ctrl+Z is not writing, even when an editor restores text itself', async ({ page }) => {
+  await openPage(page, '/tools/urdu-text-to-speech');
+  const box = page.locator('#ttsText');
+  await box.fill('');
+  await box.click();
+  await page.keyboard.type('ایک دو ');
+  // Wait past the two-second typing window so only the Ctrl presses are near the restores.
+  await page.waitForTimeout(2500);
+  const restore = () => page.evaluate(() => {
+    const field = document.querySelector('#ttsText');
+    field.value += 'تین چار پانچ ';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  // Rich editors handle undo themselves: the key is pressed, then the text comes back by script.
+  await page.keyboard.down('Control');
+  await page.keyboard.up('Control');
+  await restore();
+  await page.waitForTimeout(2500);
+  await page.keyboard.down('Control');
+  await page.keyboard.press('z');
+  await page.keyboard.up('Control');
+  await restore();
+  await page.waitForTimeout(1000);
+
+  const events = await sentWordEvents(page);
+  expect(events).toHaveLength(1);
+  expect(events[0].words_typed).toBe(2);
+});
+
+test('a large jump right after a key press is not counted as typing', async ({ page }) => {
+  await openPage(page, '/tools/urdu-text-to-speech');
+  const box = page.locator('#ttsText');
+  await box.fill('');
+  await box.click();
+  await page.keyboard.type('ایک ');
+  await page.evaluate(() => {
+    const field = document.querySelector('#ttsText');
+    field.value += Array.from({ length: 50 }, () => 'لفظ').join(' ') + ' ';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitForTimeout(1000);
+
+  expect((await page.evaluate(() => window.WriteUrduWordCount.totals())).typed).toBeLessThanOrEqual(1);
+});
