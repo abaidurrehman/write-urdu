@@ -23,10 +23,12 @@ assert.match(read('js/card-studio.js'), /makeTransliteratable\(\['cardText', 'ca
 });
 
 // Single-box tools mount the shared switch through js/urdu-field-input.js.
-[['tools/urdu-text-to-speech.html', '#ttsText'], ['urdu-writing-templates.html', '[data-writing-template-editor]'], ['urdu/urdu-writing-templates.html', '[data-writing-template-editor]']].forEach(([file, target]) => {
+[['tools/urdu-text-to-speech.html', '#ttsText'], ['urdu-writing-templates.html', '[data-writing-template-editor]'], ['urdu/urdu-writing-templates.html', '[data-writing-template-editor]'], ['tools/urdu-voice-typing.html', '#voiceTranscript'], ['urdu/tools/urdu-voice-typing.html', '#voiceTranscript'], ['urdu-ocr.html', '#ocrResult']].forEach(([file, target]) => {
     const html = read(file);
     assert.ok(html.includes('data-input-mode-targets="' + target + '"'), file + ' must offer the shared input switch for ' + target);
-    assert.match(html, /<script src="\/google_jsapi\.js"><\/script>\s*<script src="\/js\/input-mode\.js" defer><\/script>\s*<script src="\/js\/urdu-field-input\.js" defer><\/script>/, file + ' must load the Google loader, the switch and the field adapter');
+    assert.match(html, /<script src="\/?google_jsapi\.js"><\/script>\s*<script src="\/?js\/input-mode\.js" defer><\/script>\s*<script src="\/?js\/urdu-field-input\.js" defer><\/script>/, file + ' must load the Google loader, the switch and the field adapter');
 });
-assert.ok(!/TransliterationControl/.test(read('js/urdu-text-to-speech.js')) && !/TransliterationControl/.test(read('js/writing-templates-runtime.js')), 'Tool scripts must not contain transliteration code');
+['js/urdu-text-to-speech.js', 'js/writing-templates-runtime.js', 'js/urdu-voice-typing.js', 'js/urdu-ocr.js'].forEach(file => {
+    assert.ok(!/TransliterationControl/.test(read(file)), file + ' must not contain transliteration code');
+});
 console.log('unified Urdu input fields contract passed');

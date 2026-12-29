@@ -28,6 +28,9 @@
     <script src="/js/unified-urdu-input.js" defer></script>
     <script src="/js/batch-transliteration.js" defer></script>
     <script src="/js/urdu-voice-typing.js" defer></script>
+    <script src="/google_jsapi.js"></script>
+    <script src="/js/input-mode.js" defer></script>
+    <script src="/js/urdu-field-input.js" defer></script>
     <script src="/js/product-telemetry.js" defer></script>
     <script src="/js/voice-account-analytics.js" defer></script>
     <script src="/js/ads.js" defer></script>
@@ -103,6 +106,7 @@
                         <button type="button" data-batch-action hidden data-wu-l10n="home.batchAction">Convert passage to Urdu script</button>
                         <span data-batch-status role="status" aria-live="polite"></span>
                     </div>
+                    <div class="input-mode-control" data-input-mode-control data-input-mode-storage="voice-typing" data-input-mode-targets="#voiceTranscript" role="group" aria-label="Input mode"><span class="input-mode-title" data-input-mode-title>Input mode</span><button type="button" class="input-mode-option" data-input-mode-option="roman" aria-pressed="true">English letters → Urdu</button><button type="button" class="input-mode-option" data-input-mode-option="direct" aria-pressed="false">Type Urdu directly</button><span class="input-mode-note" data-input-mode-note></span></div>
                     <textarea id="voiceTranscript" class="urdu-tool-textarea" dir="rtl" lang="ur" spellcheck="true" maxlength="100000" placeholder="آپ کی اردو یہاں نظر آئے گی۔"></textarea>
                     <div class="urdu-tool-actions">
                         <button class="urdu-tool-button primary" type="button" data-voice-copy disabled data-wu-l10n="tools.urdu-voice-typing.copyButton">متن کاپی کریں</button>
