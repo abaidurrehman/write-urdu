@@ -32,6 +32,7 @@ module.exports = {
         'home.batchPrompt': 'طویل رومن اردو متن معلوم ہوا۔ کیا اسے اردو رسم الخط میں تبدیل کیا جائے؟',
         'home.batchAction': 'حصے کو اردو رسم الخط میں تبدیل کریں',
         'home.editorLabel': 'اردو لکھنے کا ایڈیٹر',
+        'home.editorCopy': '<i class="far fa-copy" aria-hidden="true"></i> کاپی',
         'home.cardSubtitle': 'آن لائن اردو لکھیں — رومن اردو اور اردو ان پٹ کے درمیان تبدیل کرنے کے لیے Ctrl+G دبائیں',
         'home.howToTitle': 'انگریزی حروف کی مدد سے اردو کیسے لکھیں',
         'home.howToList': '<li>ایڈیٹر میں انگریزی حروف کی مدد سے اردو کا کوئی لفظ لکھیں، مثلاً <em>mera</em>۔</li>' +
@@ -624,7 +625,8 @@ module.exports = {
       ['aria-hidden="true"></i> More</summary>', 'aria-hidden="true"></i> مزید</summary>'],
       ['aria-label="Urdu typing status and editor controls"', 'aria-label="اردو ٹائپنگ کی حالت اور ایڈیٹر کنٹرولز"'],
       ['aria-label="Input mode"', 'aria-label="لکھنے کا طریقہ"'],
-      ['title="Clear all typed Urdu text"', 'title="تمام لکھا ہوا اردو متن صاف کریں"']
+      ['title="Clear all typed Urdu text"', 'title="تمام لکھا ہوا اردو متن صاف کریں"'],
+      ['title="Copy your Urdu text"', 'title="اپنا اردو متن کاپی کریں"']
     ],
     '/urdu-keyboard': [
       ['Type Urdu directly—no installation required', 'اردو براہِ راست لکھیں — کسی تنصیب کی ضرورت نہیں'],

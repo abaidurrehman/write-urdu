@@ -33,9 +33,16 @@ for (const page of [home, urduHome]) {
 assert.match(mobileCss, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/,'English letters, direct Urdu and Voice must remain one compact input-choice row');
 assert.match(mobileCss, /min-height:\s*44px !important/, 'Mobile input methods must keep accessible touch targets');
 
-assert.match(serviceWorker, /write-urdu-shell-v124/, 'Mobile activation release must retain the current app-shell generation');
+assert.match(serviceWorker, /write-urdu-shell-v125/, 'Mobile activation release must retain the current app-shell generation');
 assert.match(serviceWorker, /\.\/css\/mobile-home-task-first\.css/, 'Mobile activation CSS must be explicitly precached for a deterministic rollout');
 assert.match(mobileSpec, /160 CSS px[\s\S]*375x667/i, 'Repair spec must retain the hardest first-viewport acceptance floor');
 assert.match(mobileSpec, /Do not autofocus on page load/i, 'Repair must not game activation by forcing the software keyboard open');
+
+// 2026-12-30: phones get a Copy on the editor strip once the box holds text; it must not change the empty box.
+for (const page of [home, urduHome]) {
+  assert.match(page, /class="wu-basic-strip-copy"\s+data-clipboard-target="#transliterateTextarea"[^>]*hidden>/, 'The editor-strip Copy must reuse the shared copy action and start hidden');
+}
+assert.match(mobileCss, /#demo\[data-wu-has-content="true"\] > \.wu-basic-strip-copy/, 'The editor-strip Copy shows only once the box holds text');
+assert.match(read('js', 'basic-writer-command-toolbar.js'), /getElementById\('demo'\)[\s\S]{0,120}data-wu-has-content/, 'The toolbar content sync must mark the editor box too');
 
 console.log('Mobile editor activation source contract passed.');

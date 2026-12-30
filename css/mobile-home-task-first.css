@@ -152,6 +152,42 @@
     line-height: 1.25 !important;
   }
 
+  /* Toolbar Copy sits ~390px above the first line and leaves the screen once
+     the keyboard opens, so the editor strip carries its own Copy while the box
+     holds text. It sits inside the strip's existing height: the empty box and
+     restored drafts do not move. The hit area runs into the textarea's top
+     padding so the compact button is still easy to tap. */
+  body.wu-v2-shell[data-wu-core-workspace="basic"] #demo {
+    position: relative !important;
+  }
+
+  body.wu-v2-shell[data-wu-core-workspace="basic"] #demo[data-wu-has-content="true"] > .wu-basic-strip-copy {
+    position: absolute !important;
+    top: 2px !important;
+    inset-inline-end: 6px !important;
+    z-index: 2 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 26px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    background: var(--wu-color-brand-strong) !important;
+    font-size: .8rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+  }
+
+  body.wu-v2-shell[data-wu-core-workspace="basic"] #demo[data-wu-has-content="true"] > .wu-basic-strip-copy::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -2px -4px -16px !important;
+  }
+
   /* A stronger bounded canvas solves the reported "where do I type?" problem
      without changing editor/transliteration ownership. */
   body.wu-v2-shell[data-wu-core-workspace="basic"] #demo {
