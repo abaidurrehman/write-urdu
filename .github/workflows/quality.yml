@@ -73,6 +73,7 @@ jobs:
           tests/outcome-navigation.spec.js
           tests/rich-editor-mobile-activation.spec.js
           tests/rich-editor-copy.spec.js
+          tests/urdu-ocr-flow.spec.js
           tests/clear-button-contrast.spec.js
           tests/urdu-rich-editor-labels.spec.js
           tests/urdu-pages-english-sweep.spec.js

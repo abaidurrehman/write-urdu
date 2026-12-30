@@ -115,3 +115,25 @@ Also measure browser-side:
 ## Product gate
 
 The MVP can ship as a free browser utility because the preflight shows credible utility on clean printed Urdu and the UI makes limitations explicit. Further OCR expansion must be driven by real fixture quality and product usage rather than stronger marketing claims.
+
+## Browser re-benchmark — 2026-12-30
+
+Why: Product Pulse showed 260 Image to Text visits in 30 days with 0 recorded outcomes. In a live phone probe, one clean Arial (Naskh-style) image, 900×260 px with two lines, came back as only `ہے۔` under PSM 11. The page still reported success.
+
+Method: `benchmarks/urdu-ocr/browser-psm-benchmark.js` runs Tesseract.js 7.0.0 with `urd` and the LSTM engine in Chromium, which is the same runtime the page uses. It used 26 fixture types, each rendered in Arial and in the site's Noto Nastaliq Urdu: 13 tight crops and 13 padded variants with a large blank area below the text. The fixture types are short, sentence, two lines, paragraph, Western numerals, Eastern numerals, mixed English, punctuation, low resolution (16 px), dark screenshot, chat bubble, 2° rotation and blur.
+
+Mean character error rate (each fixture capped at 1), with fixtures above CER 0.5 listed:
+
+| Mode | Naskh | Nastaliq |
+|---|---|---|
+| PSM 11 sparse (default) | 0.126 — rotated+pad | 0.299 — mixed English, short+pad, mixed English+pad, rotated+pad |
+| PSM 3 auto | 0.159 — low-res, low-res+pad | 0.386 — 9 fixtures |
+| PSM 6 block | 0.167 — chat bubble ×2, rotated+pad | 0.336 — 6 fixtures |
+
+Findings:
+
+- PSM 11 stays the best single default. PSM 3 is clearly worse on Nastaliq.
+- Automatic two-mode selection was not a reliable win. Picking by confidence, by length, or by confidence × length gained a little on Naskh, lost a little on Nastaliq, and doubled the reading time.
+- Tesseract confidence does not flag dropped lines: the `ہے۔` fragment scored 92.
+
+Decision: keep PSM 11. After a sparse result the page offers "Text missing? Read as a full page", which re-reads the image with PSM 3 when the person asks. On the failing image above, that returned both lines.
