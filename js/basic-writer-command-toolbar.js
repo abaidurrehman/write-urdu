@@ -709,6 +709,9 @@
         var enabled = hasContent();
         var anchor = enabled && surface.getAttribute('data-wu-has-content') !== 'true' ? captureEditorAnchor() : null;
         surface.setAttribute('data-wu-has-content', enabled ? 'true' : 'false');
+        // Phones show a Copy on the editor's own strip once the box holds text (css/mobile-home-task-first.css).
+        var editorFrame = root.document.getElementById('demo');
+        if (editorFrame) editorFrame.setAttribute('data-wu-has-content', enabled ? 'true' : 'false');
         surface.querySelectorAll('[data-wu-basic-content-action]').forEach(function (button) {
             if ('disabled' in button) button.disabled = !enabled;
             button.setAttribute('aria-disabled', enabled ? 'false' : 'true');

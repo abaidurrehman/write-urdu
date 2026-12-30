@@ -43,6 +43,7 @@ module.exports = defineConfig({
     'rich-editor-mobile-activation.spec.js',
     'clear-button-contrast.spec.js',
     'rich-editor-copy.spec.js',
+    'basic-writer-phone-copy.spec.js',
     'urdu-ocr-flow.spec.js',
     'urdu-rich-editor-labels.spec.js',
     'urdu-pages-english-sweep.spec.js',
