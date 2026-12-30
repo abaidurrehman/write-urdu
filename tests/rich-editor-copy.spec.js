@@ -70,6 +70,43 @@ test('on phones Copy text is on the first row of the Tools card', async ({ page,
   expect(tops.copy).toBeLessThanOrEqual(tops.word);
 });
 
+// The Tools card copy sits below the editor on phones (y≈885 on a Pixel 7, past the fold), so it is off-screen while
+// writing. 30 Dec 2026: 18 copies from 56 phone writers vs 269 from 102 on desktop. A second Copy sits on the editor's
+// title strip, right above the formatting toolbar, so it shares the screen with the first lines of the document.
+const stripCopy = page => page.locator('.rich-editor-strip-copy');
+
+test('on phones Copy sits on the editor title strip, next to the first lines of the document', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone layout');
+  await openRichEditor(page);
+  await page.evaluate(text => window.tinymce.get('basic-example').setContent('<p>' + text + '</p>'), TEXT);
+  const button = stripCopy(page);
+  await expect(button).toBeVisible();
+  const box = await page.evaluate(() => {
+    const r = el => el.getBoundingClientRect();
+    const copy = r(document.querySelector('.rich-editor-strip-copy'));
+    const label = r(document.querySelector('label[for="basic-example"]'));
+    const frame = r(document.querySelector('.tox-edit-area__iframe'));
+    return { copyTop: copy.top, copyBottom: copy.bottom, copyHeight: copy.height, labelTop: label.top, labelBottom: label.bottom, contentTop: frame.top };
+  });
+  expect(box.copyTop).toBeGreaterThanOrEqual(box.labelTop - 1);
+  expect(box.copyBottom).toBeLessThanOrEqual(box.labelBottom + 1);
+  expect(box.copyHeight).toBeGreaterThanOrEqual(40);
+  // Copy and the first line fit together even when the phone keyboard leaves ~300px of screen.
+  expect(box.contentTop - box.copyTop).toBeLessThanOrEqual(150);
+
+  await button.click();
+  await expect(page.locator('#appNotifications')).toContainText('Urdu text copied to the clipboard.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(TEXT);
+  await expect.poll(() => page.evaluate(() => window.__outcomes)).toContain('copy_completed');
+});
+
+test('computers keep a single Copy text, in the Tools card', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'computer layout');
+  await openRichEditor(page);
+  await expect(stripCopy(page)).toBeHidden();
+  await expect(page.locator('[data-write-urdu-copy]:visible')).toHaveCount(1);
+});
+
 test('the Urdu Rich Editor labels and confirms Copy text in Urdu', async ({ page }) => {
   await openRichEditor(page, '/urdu/urdu-editor.html');
   await page.evaluate(text => window.tinymce.get('basic-example').setContent('<p>' + text + '</p>'), TEXT);
