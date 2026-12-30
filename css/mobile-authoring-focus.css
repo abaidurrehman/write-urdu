@@ -93,6 +93,35 @@
     font-size: .78rem !important;
     font-weight: 700 !important;
     line-height: 1.25 !important;
+    min-height: 52px !important;
+    padding-inline-end: 112px !important;
+  }
+
+  /* The Tools card Copy text follows the document and is off-screen while
+     writing, so a second Copy sits on the title strip, right above TinyMCE's
+     toolbar. It scrolls with the strip: nothing is pinned over the caret. */
+  body.wu-v2-shell.rich-editor-page .col-12.col-md-9 > div[style*="min-height:300px"] {
+    position: relative !important;
+  }
+
+  body.wu-v2-shell.rich-editor-page .rich-editor-strip-copy {
+    position: absolute !important;
+    top: 6px !important;
+    inset-inline-end: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    min-width: 96px !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    color: #fff !important;
+    background: var(--wu-color-brand-strong) !important;
+    font-size: .9rem !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
   }
 
   body.wu-v2-shell.rich-editor-page .tox.tox-tinymce {

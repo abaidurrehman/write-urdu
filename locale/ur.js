@@ -717,6 +717,7 @@ module.exports = {
       ['title="Switch to the basic editor"', 'title="بنیادی ایڈیٹر کھولیں"'],
       ['<i class="far fa-file-pdf" aria-hidden="true"></i> PDF (print quality)', '<i class="far fa-file-pdf" aria-hidden="true"></i> پرنٹ کے معیار کی PDF'],
       ['aria-label="Publish to the community"', 'aria-label="کمیونٹی میں شائع کریں"'],
+      ['<i class="fa fa-copy" aria-hidden="true"></i> Copy</button>', '<i class="fa fa-copy" aria-hidden="true"></i> کاپی</button>'],
       ['<i class="fa fa-copy" aria-hidden="true"></i> Copy text', '<i class="fa fa-copy" aria-hidden="true"></i> متن کاپی کریں'],
       ['title="Copy your document to paste into WhatsApp, Word or email"', 'title="اپنی دستاویز کاپی کریں تاکہ WhatsApp، Word یا ای میل میں پیسٹ کر سکیں"'],
       ['<i class="far fa-file-word" aria-hidden="true"></i> Word', '<i class="far fa-file-word" aria-hidden="true"></i> Word دستاویز'],
