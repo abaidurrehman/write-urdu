@@ -19,6 +19,7 @@ module.exports = defineConfig({
     'card-studio-silent-conversion.spec.js',
     'urdu-cards.spec.js',
     'urdu-input-more-fields.spec.js',
+    'urdu-keyboard-english-letters.spec.js',
     'rich-editor-font-menu.spec.js',
     'word-count.spec.js',
     'urdu-cards-own-words.spec.js',

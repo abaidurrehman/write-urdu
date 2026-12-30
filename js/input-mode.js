@@ -230,7 +230,10 @@
         var alertDismiss = alert.querySelector('[data-input-mode-alert-dismiss]');
         var unavailable = mode === 'roman' && providerUnavailable;
         var privacy = mode === 'roman' && !unavailable && privacyNoticeShowing;
-        var hidden = mode !== 'direct' && !unavailable && !privacy;
+        // "Conversion is off" only matters where conversion is the normal setting.
+        // Boxes that start in direct typing (Urdu Keyboard, OCR, Text Cleaner) skip it.
+        var directIsDefault = root.getAttribute('data-input-mode-default') === 'direct';
+        var hidden = (mode !== 'direct' || directIsDefault) && !unavailable && !privacy;
         var compact = privacy && compactPrivacyNotice();
         var message = text(unavailable ? 'unavailableAlert' : (privacy ? (compact ? 'privacyNoticeShort' : 'privacyNotice') : 'directAlert'));
         var actionLabel = text(unavailable || privacy ? 'switchToDirect' : 'switchToRoman');
