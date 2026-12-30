@@ -61,7 +61,9 @@ const activeFontFormatsLine = editor.split(/\r?\n/).find(line => /^\s*font_forma
 assert.ok(activeFontFormatsLine, 'Rich Editor active font_formats line must exist');
 assert.match(activeFontFormatsLine, /Noto Nastaliq Urdu;Noto Naskh Arabic;Amiri;Harmattan;Katibeh;Lateef;Scheherazade;Tajawal;/, 'Rich Editor active Urdu font list changed');
 assert.doesNotMatch(activeFontFormatsLine, /Qadreeregular/, 'Qadreeregular must not be treated as active runtime font');
-assert.match(editorFeatures, /Qadreeregular/, 'Slice 0 captured the documentation mismatch; Slice 1B runtime removes it while the guide is reconciled separately');
+// The guide's font list now matches the Rich Editor font menu (font registry order); Qadreeregular is not offered.
+assert.doesNotMatch(editorFeatures, /Qadreeregular/, 'Formatting guide must not list Qadreeregular, which the editor does not offer');
+assert.match(editorFeatures, /<li>Noto Nastaliq Urdu<\/li><li>Noto Naskh Arabic<\/li><li>Amiri<\/li><li>Lateef<\/li><li>Scheherazade New<\/li><li>Tajawal<\/li><li>Harmattan<\/li><li>Katibeh<\/li>/, 'Formatting guide font list must match the Rich Editor font menu');
 
 assert.match(cardStudioJs, /document\.fonts\.load\(/, 'Card Studio must explicitly load selected fonts');
 assert.match(cardStudioJs, /ensureProjectFonts\(\)\.then\(function \(\) \{ return drawCard\(\{ export: true \}\); \}\)/, 'Card Studio export must await project fonts before draw');
