@@ -34,6 +34,33 @@ test('homepage keeps one contextual card after writer with exactly two actions',
   expect(new Set(artwork).size).toBeLessThanOrEqual(1);
 });
 
+test('featured card text uses its background text colour and the art spans the card column', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openHome(page);
+  const look = await page.evaluate(() => {
+    const section = document.querySelector('[data-home-featured-card]');
+    const card = window.WriteUrduCardsData.getCardById(section.dataset.featuredCardId);
+    const background = window.WriteUrduCardBackgroundRegistry.getBackgroundById(card.backgroundId);
+    const probe = document.createElement('span');
+    probe.style.color = background.textColor;
+    document.body.appendChild(probe);
+    const expected = getComputedStyle(probe).color;
+    probe.remove();
+    const text = section.querySelector('[data-home-featured-card-text]');
+    const art = section.querySelector('[data-home-featured-card-art]').getBoundingClientRect();
+    const actions = section.querySelector('.home-featured-card-actions').getBoundingClientRect();
+    return {
+      color: getComputedStyle(text).color,
+      expected,
+      shadow: getComputedStyle(text).textShadow,
+      widthGap: Math.abs(art.width - actions.width)
+    };
+  });
+  expect(look.color).toBe(look.expected);
+  expect(look.shadow).not.toBe('none');
+  expect(look.widthGap).toBeLessThanOrEqual(1);
+});
+
 test('desktop places a compact featured card beside the typing instructions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openHome(page);

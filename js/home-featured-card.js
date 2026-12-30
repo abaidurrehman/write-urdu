@@ -88,6 +88,7 @@
         safeArea.style.bottom = insets.bottom;
         safeArea.style.left = insets.left;
         safeArea.style.textAlign = background.preferredAlign;
+        text.style.color = background.textColor;
         text.textContent = card.textUr;
         art.dataset.textTier = core.previewTextTier(card.textUr);
 
