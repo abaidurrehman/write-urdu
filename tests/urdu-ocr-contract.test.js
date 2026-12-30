@@ -29,6 +29,10 @@ assert.ok(js.includes("var MAX_FILE_BYTES = 12 * 1024 * 1024"), 'OCR must bound 
 assert.ok(js.includes("var MAX_PIXELS = 20 * 1000 * 1000"), 'OCR must bound image pixels');
 assert.ok(js.includes("Tesseract.createWorker('urd'"), 'OCR must request the Urdu recognition model');
 assert.ok(js.includes('SPARSE_TEXT'), 'OCR MVP should use the benchmark-selected sparse-text segmentation mode');
+assert.ok(js.includes("FULL_PAGE_MODE = '3'"), 'People who see missing lines can ask for a full-page reading (2026-12 browser benchmark)');
+assert.ok(html.includes('data-ocr-full-page hidden'), 'The full-page reading is offered only after a sparse result');
+assert.ok(/trackOutcome\('copy_completed'/.test(js), 'Copying extracted text must record a copy outcome (260 visits, 0 outcomes before 2026-12-30)');
+assert.ok(/Telemetry\.engage\(\)/.test(js), 'Starting an extraction must engage the session');
 assert.ok(js.includes("handoff('/urdu-text-cleaner')"), 'OCR result must hand off to the cleaner');
 assert.ok(js.includes("handoff('/')"), 'OCR result must hand off to the basic editor');
 assert.ok(!/fetch\s*\(\s*['"]\/api\//.test(js), 'OCR implementation must not upload image/text to a WriteUrdu API');

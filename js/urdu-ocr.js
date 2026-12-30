@@ -22,6 +22,7 @@
     var copyButton = root.querySelector('[data-ocr-copy]');
     var cleanButton = root.querySelector('[data-ocr-clean]');
     var editorButton = root.querySelector('[data-ocr-editor]');
+    var fullPageButton = root.querySelector('[data-ocr-full-page]');
     var result = root.querySelector('#ocrResult');
     var progress = root.querySelector('[data-ocr-progress]');
     var progressBar = root.querySelector('[data-ocr-progress-bar]');
@@ -35,6 +36,23 @@
     var workerPromise = null;
     var runToken = 0;
     var busy = false;
+
+    // Sparse-text reading (PSM 11) won the 2026-08 CLI and 2026-12 browser benchmarks, but on some images it drops
+    // whole lines and Tesseract still reports high confidence, so the page cannot tell. People who see missing text
+    // can ask for a full-page reading (PSM 3) themselves.
+    var SPARSE_MODE = '11';
+    var FULL_PAGE_MODE = '3';
+
+    function telemetry() {
+        return window.WriteUrduTelemetry || null;
+    }
+
+    // On phones the Extract button and the result sit below the fold; bring each into view when it becomes the
+    // next thing to use.
+    function revealOnPhone(element) {
+        if (!element || !window.matchMedia || !window.matchMedia('(max-width: 767px)').matches) return;
+        try { element.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (error) { element.scrollIntoView(); }
+    }
 
     function setNotice(message, type) {
         notice.textContent = message || '';
@@ -70,6 +88,7 @@
         copyButton.disabled = true;
         cleanButton.disabled = true;
         editorButton.disabled = true;
+        if (fullPageButton) fullPageButton.hidden = true;
     }
 
     function revokePreview() {
@@ -84,6 +103,7 @@
         fileInput.disabled = busy;
         clearButton.disabled = busy && !selected;
         cancelButton.hidden = !busy;
+        if (fullPageButton) fullPageButton.disabled = busy;
     }
 
     function validateFile(file) {
@@ -130,6 +150,7 @@
             resetResult();
             hideProgress();
             startButton.disabled = false;
+            revealOnPhone(startButton);
         }).catch(function (error) {
             selected = null;
             preview.hidden = true;
@@ -218,9 +239,12 @@
         });
     }
 
-    function startOcr() {
+    function startOcr(fullPage) {
         if (busy || !selected) return;
+        fullPage = fullPage === true;
         var token = ++runToken;
+        var Telemetry = telemetry();
+        if (Telemetry && typeof Telemetry.engage === 'function') Telemetry.engage();
         setBusy(true);
         resetResult();
         setNotice('');
@@ -230,12 +254,17 @@
 
         Promise.all([ensureWorker(token), loadImageForOcr(selected)]).then(function (values) {
             if (token !== runToken) return null;
-            setProgress(.02, 'Reading Urdu text');
-            return values[0].recognize(values[1]);
+            setProgress(.02, fullPage ? 'Reading the whole page' : 'Reading Urdu text');
+            var ocrWorker = values[0];
+            return ocrWorker.setParameters({ tessedit_pageseg_mode: fullPage ? FULL_PAGE_MODE : SPARSE_MODE }).then(function () {
+                if (token !== runToken) return null;
+                return ocrWorker.recognize(values[1]);
+            });
         }).then(function (response) {
             if (!response || token !== runToken) return;
             var text = String(response.data && response.data.text || '').replace(/\r\n?/g, '\n').trim();
             result.value = text;
+            if (fullPageButton) fullPageButton.hidden = fullPage;
             if (!text) {
                 setStatus('No text detected');
                 setNotice('No useful Urdu text was detected. Try a clearer crop, a higher-resolution image, or text with stronger contrast.', 'error');
@@ -247,6 +276,7 @@
             editorButton.disabled = false;
             setStatus('Text extracted');
             setNotice('Urdu text extracted in about ' + seconds.toFixed(1) + ' seconds. OCR can make mistakes—review names, numbers and punctuation before using it.', 'success');
+            revealOnPhone(result);
         }).catch(function (error) {
             if (token !== runToken) return;
             setStatus('OCR failed');
@@ -298,7 +328,11 @@
             result.select();
             promise = document.execCommand('copy') ? Promise.resolve() : Promise.reject(new Error('copy'));
         }
-        promise.then(function () { setNotice('Extracted Urdu text copied to the clipboard.', 'success'); })
+        promise.then(function () {
+            setNotice('Extracted Urdu text copied to the clipboard.', 'success');
+            var Telemetry = telemetry();
+            if (Telemetry && typeof Telemetry.trackOutcome === 'function') Telemetry.trackOutcome('copy_completed', { format: 'clipboard', success: true });
+        })
             .catch(function () { setNotice('Copy was blocked. Select the result and copy it manually.', 'error'); });
     }
 
@@ -318,7 +352,8 @@
     }
 
     fileInput.addEventListener('change', function () { if (fileInput.files && fileInput.files[0]) selectFile(fileInput.files[0]); });
-    startButton.addEventListener('click', startOcr);
+    startButton.addEventListener('click', function () { startOcr(false); });
+    if (fullPageButton) fullPageButton.addEventListener('click', function () { startOcr(true); });
     cancelButton.addEventListener('click', cancelOcr);
     clearButton.addEventListener('click', clearAll);
     copyButton.addEventListener('click', copyText);
