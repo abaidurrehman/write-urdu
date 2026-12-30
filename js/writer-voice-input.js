@@ -351,6 +351,9 @@
         var toolbar = root.document.querySelector('.keyboard-actions');
         if (!textarea || !toolbar || !toolbar.parentNode || root.document.querySelector('[data-wu-voice-widget]')) return;
         if (!root.WriteUrduUnifiedInput) return;
+        // With the English letters / direct switch on the page, Speak Urdu joins that
+        // card (mountInputModeTextTargets) instead of a separate voice-only card.
+        if (root.document.querySelector('[data-input-mode-control][data-input-mode-targets="#write"]')) return;
 
         ensureStyles();
 
