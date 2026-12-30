@@ -26,12 +26,15 @@ assert.match(css, /\.tox\.tox-tinymce[\s\S]*?height:\s*clamp\(320px, 58dvh, 460p
 assert.match(css, /\.tox\.tox-tinymce:focus-within/, 'Rich document surface must expose a visible focus state');
 assert.match(css, /rich-editor-page #clear[\s\S]*?position:\s*static !important/, 'Legacy absolute Clear placement must be neutralized once the completion toolbar moves after TinyMCE');
 
+assert.match(css, /\.rich-editor-strip-copy[\s\S]*?display:\s*inline-flex !important/, 'Phones must show the editor-strip Copy beside the document (the Tools card copy is off-screen while writing)');
+
 for (const page of [rich, urduRich]) {
+  assert.match(page, /class="rich-editor-strip-copy" data-write-urdu-copy hidden/, 'The editor-strip Copy must reuse the shared copy action and stay hidden on computers');
   assert.match(page, /label class="sr-only" for="basic-example"/, 'Rich Editor must retain the semantic label that the mobile layer reveals');
   assert.match(page, /id="basic-example"/, 'Rich Editor must keep the source-owned TinyMCE target');
 }
 
-assert.match(sw, /write-urdu-shell-v123/, 'M3/M4 must stay on the current authoring shell generation');
+assert.match(sw, /write-urdu-shell-v124/, 'M3/M4 must stay on the current authoring shell generation');
 assert.match(sw, /\.\/css\/v2-shell\.css/, 'PWA shell must explicitly refresh the stylesheet that imports mobile authoring focus');
 assert.match(sw, /\.\/css\/mobile-authoring-focus\.css/, 'PWA shell must cache the M3/M4 mobile authoring layer');
 
