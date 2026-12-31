@@ -31,6 +31,7 @@ module.exports = defineConfig({
     'whatsapp-status-discovery.spec.js',
     'whatsapp-status-mobile-order.spec.js',
     'card-studio-mobile-hierarchy.spec.js',
+    'card-studio-phone-use-cases.spec.js',
     'seo-acquisition.spec.js',
     'roman-urdu-converter.spec.js',
     'urdu-keyboard-reference.spec.js',

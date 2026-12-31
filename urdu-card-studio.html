@@ -130,6 +130,17 @@
                         <span><strong data-card-i18n="emptyCueTitle">Start here</strong><span data-card-i18n="emptyCueBody"> Type in this field; your words appear on the card preview.</span></span>
                         <button type="button" class="card-studio-empty-cue-dismiss" data-card-empty-cue-dismiss data-card-i18n="emptyCueDismiss">Got it</button>
                     </div>
+                    <!-- Phones only: shortcuts to the Format step's starting points, which sit below the card there. Right above the text box; card-studio-ui keeps it there after the input controls move in (WU-UXR-002, Slice O follow-up). -->
+                    <div class="card-studio-use-case-shortcuts" data-card-use-case-shortcuts role="group" aria-label="What are you making?" hidden>
+                        <span class="card-studio-use-case-shortcuts-label" data-card-use-case-shortcuts-label>What are you making?</span>
+                        <div class="card-studio-use-case-shortcuts-row">
+                            <button type="button" class="card-studio-use-case-shortcut" data-card-use-case-shortcut="quote" aria-pressed="false">Quote / Poetry</button>
+                            <button type="button" class="card-studio-use-case-shortcut" data-card-use-case-shortcut="social" aria-pressed="false">Social post</button>
+                            <button type="button" class="card-studio-use-case-shortcut" data-card-use-case-shortcut="story" aria-pressed="false">Status / Story</button>
+                            <button type="button" class="card-studio-use-case-shortcut" data-card-use-case-shortcut="greeting" aria-pressed="false">Greeting</button>
+                            <button type="button" class="card-studio-use-case-shortcut" data-card-use-case-shortcut="notice" aria-pressed="false">Notice</button>
+                        </div>
+                    </div>
                     <textarea class="card-studio-textarea" id="cardText" data-card-step-focus dir="rtl" lang="ur" data-card-field="text.value" placeholder="لکھنا شروع کریں"></textarea>
                     <!-- The convert prompt and button come first, directly under the field (WU-UXR-002 Slice B, CARD-UX-022). -->
                     <div class="batch-transliteration-panel" data-batch-transliteration data-batch-input-mode="card" data-batch-target="#cardText" role="region" aria-labelledby="card-batch-transliteration-title">

@@ -31,11 +31,12 @@ test('on load only the active step is shown, so the background collection waits 
   await expect(page.locator('[data-card-built-in-library]')).toBeHidden();
   // The Content step leads with the text box: the only controls before it are the "Start here" cue and the
   // shared input-mode choice (English letters / Voice / Type Urdu directly) that every writer shows above its field.
+  // On phones the starting-point shortcuts (Slice O follow-up, prepared 2026-12-30) also sit just above the field.
   const before = await page.evaluate(() => {
     const panel = [...document.querySelectorAll('[data-card-step-panel][data-card-step="content"]')].find(node => !node.hidden);
     const controls = [...panel.querySelectorAll('textarea, input, select, button, a[href]')].filter(node => node.getClientRects().length > 0);
     const index = controls.findIndex(node => node.id === 'cardText');
-    return index < 0 ? null : controls.slice(0, index).filter(node => !node.matches('[data-card-empty-cue-dismiss], .input-mode-option')).map(node => node.outerHTML.slice(0, 80));
+    return index < 0 ? null : controls.slice(0, index).filter(node => !node.matches('[data-card-empty-cue-dismiss], .input-mode-option, [data-card-use-case-shortcut]')).map(node => node.outerHTML.slice(0, 80));
   });
   expect(before).toEqual([]);
 });

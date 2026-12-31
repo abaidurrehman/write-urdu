@@ -86,6 +86,15 @@
             var copy = useCaseCopy[button.dataset.cardUseCase || button.dataset.cardRoleEntry]; if (!copy) return;
             setText(button.querySelector('strong'), copy[0]); setText(button.querySelector('small'), copy[1]);
         });
+        // Phone shortcuts to the same starting points, under the Content text box (WU-UXR-002, Slice O follow-up).
+        var shortcuts = root.querySelector('[data-card-use-case-shortcuts]');
+        if (shortcuts) {
+            setText(shortcuts.querySelector('[data-card-use-case-shortcuts-label]'), tu('formatTitle'));
+            shortcuts.setAttribute('aria-label', tu('formatTitle'));
+            shortcuts.querySelectorAll('[data-card-use-case-shortcut]').forEach(function (button) {
+                var copy = useCaseCopy[button.dataset.cardUseCaseShortcut]; if (copy) setText(button, copy[0]);
+            });
+        }
         setText(root.querySelector('[data-card-content-action="sample"]'), tu('sample'));
         setText(root.querySelector('[data-card-content-action="clear"]'), tu('clear'));
     }
@@ -133,12 +142,7 @@
         });
         root.querySelectorAll('[data-card-step-panel]').forEach(function (panel) { panel.hidden = panel.dataset.cardStep !== ui.activeStep; });
         syncAdvancedVisibility();
-        var activeUseCase = app && app.getState && app.getState().useCase;
-        root.querySelectorAll('[data-card-use-case]').forEach(function (button) {
-            var selected = Boolean(activeUseCase) && button.dataset.cardUseCase === activeUseCase;
-            button.classList.toggle('is-selected', selected);
-            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-        });
+        markUseCase(app && app.getState && app.getState().useCase);
     }
     // Slice O: the site header stays at the top on phones, so the card preview sticks just below it. Measured
     // before each step scroll too, because the header is built after start-up.
@@ -150,6 +154,14 @@
     }
     // A step tap takes the person to that step: scroll its first visible panel into view and focus its
     // first control, so on phones the step bar actually reaches the text box (WU-UXR-002 Slice E, CARD-UX-001).
+    // The phone starting-point row sits right above the text box. The voice and input-mode controls are moved in
+    // front of the text box at start-up, so the row is re-seated after them; landing on the text box then shows the
+    // row in the gap under the card.
+    function seatUseCaseShortcuts() {
+        var row = root.querySelector('[data-card-use-case-shortcuts]');
+        var field = root.querySelector('#cardText');
+        if (row && field && field.parentNode && field.previousElementSibling !== row) field.parentNode.insertBefore(row, field);
+    }
     function revealStep(step) {
         var panel = Array.prototype.find.call(root.querySelectorAll('[data-card-step-panel][data-card-step="' + step + '"]'), function (node) {
             return !node.hidden && node.getClientRects().length > 0;
@@ -158,6 +170,7 @@
         var reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         // On phones (Slice O) Content lands on the text box itself, just below the card preview.
         if (root.hasAttribute('data-card-phone-layout')) syncPhoneStickyTop();
+        if (step === 'content') seatUseCaseShortcuts();
         var field = step === 'content' && root.hasAttribute('data-card-phone-layout') ? root.querySelector('#cardText') : null;
         var scrollTarget = field && field.getClientRects().length ? field : panel;
         if (scrollTarget.scrollIntoView) scrollTarget.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
@@ -181,6 +194,14 @@
         commitEditing(); ui.mode = mode; syncAdvancedVisibility();
         announce(mode === 'quick' ? tu('quickOn') : tu('advancedOn'));
     }
+    // The Format tiles and their phone shortcuts show the same selected starting point.
+    function markUseCase(useCase) {
+        root.querySelectorAll('[data-card-use-case], [data-card-use-case-shortcut]').forEach(function (item) {
+            var selected = Boolean(useCase) && (item.dataset.cardUseCase || item.dataset.cardUseCaseShortcut) === useCase;
+            item.classList.toggle('is-selected', selected);
+            item.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
+    }
     function selectUseCase(event) {
         var button = event.currentTarget;
         var useCase = button.dataset.cardUseCase;
@@ -202,11 +223,7 @@
         var ownPhoto = before.background && before.background.type === 'image' && !before.background.libraryId;
         var backgrounds = window.WriteUrduCardStudioBackgroundLibrary;
         if (preset.backgroundId && !ownPhoto && backgrounds && typeof backgrounds.applyById === 'function') backgrounds.applyById(preset.backgroundId);
-        root.querySelectorAll('[data-card-use-case]').forEach(function (item) {
-            var selected = item.dataset.cardUseCase === useCase;
-            item.classList.toggle('is-selected', selected);
-            item.setAttribute('aria-pressed', selected ? 'true' : 'false');
-        });
+        markUseCase(useCase);
         if (app.syncControls) app.syncControls();
         if (app.requestRender) app.requestRender();
         announce(tu('useCaseApplied', { name: button.querySelector('strong').textContent }));
@@ -405,6 +422,7 @@
         }
         window.addEventListener('resize', queueStickyTop);
         window.addEventListener('load', queueStickyTop);
+        window.addEventListener('load', seatUseCaseShortcuts);
         window.addEventListener('scroll', queueStickyTop, { passive: true });
         apply();
         if (typeof phone.addEventListener === 'function') phone.addEventListener('change', apply);
@@ -423,6 +441,13 @@
         root.querySelectorAll('[data-card-ui-mode]').forEach(function (button) { button.addEventListener('click', function () { setMode(button.dataset.cardUiMode); }); });
         root.querySelectorAll('.card-studio-skip').forEach(function (link) { link.addEventListener('click', function (event) { event.preventDefault(); setStep('content'); }); });
         root.querySelectorAll('[data-card-use-case]').forEach(function (button) { button.addEventListener('click', selectUseCase); });
+        // A shortcut presses the real tile, so presets, undo and the template_used count stay in one place.
+        root.querySelectorAll('[data-card-use-case-shortcut]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var tile = root.querySelector('[data-card-use-case="' + button.dataset.cardUseCaseShortcut + '"]');
+                if (tile) tile.click();
+            });
+        });
         root.querySelectorAll('[data-card-content-action]').forEach(function (button) { button.addEventListener('click', contentAction); });
         root.querySelectorAll('[data-card-ui-action]').forEach(function (button) {
             button.addEventListener('click', function () {

@@ -24,6 +24,14 @@ assert.match(css, /WU-UXR-002 Slice O/, 'phone hierarchy styles are labelled');
 assert.match(css, /@media\(max-width:767px\)[^]*\.card-studio-preview\{[^}]*position:sticky/, 'sticky preview on phones');
 assert.match(css, /scroll-margin-top:calc\(/, 'step panels land below the sticky preview');
 
+// Follow-up (prepared 2026-12-30): phone shortcuts to the Format step's starting points, above the Content text box.
+const page = read('urdu-card-studio.html');
+assert.match(page, /data-card-use-case-shortcuts[^>]*hidden/, 'the starting-point shortcuts are hidden unless the phone layout shows them');
+['quote', 'social', 'story', 'greeting', 'notice'].forEach((id) => assert.match(page, new RegExp('data-card-use-case-shortcut="' + id + '"'), id + ' shortcut'));
+assert.match(ui, /function seatUseCaseShortcuts\(\)/, 'the shortcut row is kept right above the text box after the input controls move in');
+assert.match(ui, /\[data-card-use-case="' \+ button\.dataset\.cardUseCaseShortcut/, 'a shortcut presses the real Format tile, so template_used is counted once');
+assert.match(css, /\[data-card-phone-layout\] \.card-studio-use-case-shortcuts\{display:block!important/, 'shortcuts show on phones only');
+
 const spec = read('specs/WU-UXR-002-card-studio-ux-remediation.md');
 assert.match(spec, /D-UX2-1[^\n]*2026-12-25[^\n]*phones only/, 'phone-only Card Studio approval is recorded in the spec');
 console.log('Card Studio mobile hierarchy contract passed');

@@ -88,7 +88,8 @@ test.describe('phones', () => {
     const read = () => page.evaluate(() => ({ y: scrollY, field: document.querySelector('#cardText').getBoundingClientRect().top, preview: document.querySelector('.card-studio-preview').getBoundingClientRect().bottom }));
     await page.waitForTimeout(600);
     let r = await read();
-    for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); const next = await read(); if (next.y === r.y) { r = next; break; } r = next; }
+    // The step scroll is corrected once the sticky card is re-measured, so wait until it has been still for 800 ms.
+    for (let i = 0, still = 0; i < 40 && still < 4; i++) { await page.waitForTimeout(200); const next = await read(); still = next.y === r.y ? still + 1 : 0; r = next; }
     expect(r.field).toBeGreaterThanOrEqual(r.preview - 1);
     expect(r.field).toBeLessThan(780 - 120);
   });
