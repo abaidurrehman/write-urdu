@@ -408,6 +408,7 @@ After the activation review:
 - [ ] Check GSC/external demand.
 - [ ] Write a feature contract only if demand/product fit are strong.
 - [ ] Otherwise remain Hold.
+- [ ] `WU-TYPING-001` desktop first-screen layout ([spec](WU-TYPING-001-typing-practice-desktop-first-screen.md)): read the desktop engagement baseline on 2027-01-05 (early read 49%), then build if the case holds. Judge 7 days after release: keep at +8 points.
 
 ## P1.9 — Multimodal Urdu Input & Conversion Platform
 
